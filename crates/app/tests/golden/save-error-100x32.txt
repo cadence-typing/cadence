@@ -1,65 +1,65 @@
 00 normal |  ● words <version>  
-   2×#7c868e/#0a0d10/ 7×#85d0b4/#0a0d10/bold 69×#d6dce0/#0a0d10/ 22×#7c868e/#0a0d10/
+   2×#ada79e/#201e1c/ 7×#eda06e/#201e1c/bold 69×#efebe3/#201e1c/ 22×#ada79e/#201e1c/
 01 normal |────────────────────────────────────────────────────────────────────────────────────────────────────
-   78×#3a424a/#0a0d10/ 22×#7c868e/#0a0d10/
+   100×#53504b/#201e1c/
 02 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 03 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 04 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 05 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 06 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 07 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 08 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 09 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 10 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 11 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 12 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 13 normal |                                                cat                                                 
-   48×#d6dce0/#0a0d10/ 1×#85d0b4/#0a0d10/bold+reverse 2×#7c868e/#0a0d10/ 49×#d6dce0/#0a0d10/
+   48×#efebe3/#201e1c/ 1×#eda06e/#201e1c/bold+reverse 2×#ada79e/#201e1c/ 49×#efebe3/#201e1c/
 14 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 15 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 16 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 17 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 18 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 19 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 20 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 21 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 22 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 23 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 24 normal |                              Normal text · native scaling unavailable                              
-   2×#d6dce0/#0a0d10/ 96×#e0b26a/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 96×#e8c272/#201e1c/ 2×#efebe3/#201e1c/
 25 normal |                                                                                                    
-   2×#d6dce0/#0a0d10/ 96×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 96×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 26 normal |                                                                                                    
-   100×#d6dce0/#0a0d10/
+   100×#efebe3/#201e1c/
 27 normal |  Save failed: fixture fault: the save service refuses; no checkpoint acknowledged. Paused; r       
-   2×#d6dce0/#0a0d10/ 96×#ed8780/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 96×#eb958d/#201e1c/ 2×#efebe3/#201e1c/
 28 normal |  retries. Ctrl-C twice requests an unsuccessful exit; the unacknowledged tail may be lost.         
-   2×#d6dce0/#0a0d10/ 96×#ed8780/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 96×#eb958d/#201e1c/ 2×#efebe3/#201e1c/
 29 normal |                                                                                                    
-   2×#d6dce0/#0a0d10/ 96×#ed8780/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 96×#eb958d/#201e1c/ 2×#efebe3/#201e1c/
 30 normal | ERROR  words                        │ phase 1/1 │ fix 0 │ -- WPM │ acc -- │ 1:00 left │ SAVE ERROR 
-   7×#ed8780/#101418/bold+reverse 30×#d6dce0/#101418/ 1×#3a424a/#101418/ 11×#7c868e/#101418/ 1×#3a424a/#101418/ 7×#7c868e/#101418/ 1×#3a424a/#101418/ 8×#85d0b4/#101418/ 1×#3a424a/#101418/ 8×#d6dce0/#101418/ 1×#3a424a/#101418/ 11×#d6dce0/#101418/ 1×#3a424a/#101418/bold 12×#ed8780/#28343a/bold
+   7×#eb958d/#2a2826/bold+reverse 30×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 11×#ada79e/#2a2826/ 1×#53504b/#2a2826/ 7×#ada79e/#2a2826/ 1×#53504b/#2a2826/ 8×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 8×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 11×#efebe3/#2a2826/ 1×#53504b/#2a2826/bold 12×#eb958d/#352725/bold
 31 normal | r retry save  Ctrl-C x2 exit (tail at risk)                                                        
-   1×#7c868e/#0a0d10/ 12×#d6dce0/#0a0d10/ 87×#7c868e/#0a0d10/
+   1×#ada79e/#201e1c/ 12×#efebe3/#201e1c/ 87×#ada79e/#201e1c/
 cursor visible=false column=0 row=0

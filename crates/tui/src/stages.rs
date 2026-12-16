@@ -73,7 +73,7 @@ fn landing(
         minimal(
             buffer,
             area,
-            "Make room for a little practice.",
+            "Today's practice",
             "Begin session",
             view,
             palette,
@@ -93,7 +93,7 @@ fn landing(
         area.height >= 12 && (!view.learning.goals.is_empty() || view.learning.probe_today),
     );
     let height = brand
-        .saturating_add(gap.saturating_mul(5))
+        .saturating_add(gap.saturating_mul(4))
         .saturating_add(6)
         .saturating_add(purpose_rows)
         .saturating_add(baseline)
@@ -104,14 +104,8 @@ fn landing(
     text(
         buffer,
         take(&mut body, 1),
-        "Make room for a little practice.",
-        emphasis(palette),
-    );
-    text(
-        buffer,
-        take(&mut body, 1),
         format!(
-            "{} allocated · practice at your pace{}",
+            "Today's practice  ·  {}{}",
             Time(seconds),
             if view.numpad_off {
                 " · numpad off"
@@ -119,16 +113,16 @@ fn landing(
                 ""
             }
         ),
-        style(palette, Role::Muted),
+        emphasis(palette),
     );
-    take(&mut body, gap);
+    take(&mut body, 1);
     route(buffer, take(&mut body, 2), &view.phases, palette);
     take(&mut body, gap);
     purpose(
         buffer,
         take(&mut body, purpose_rows),
         view.phases.first(),
-        "UP FIRST",
+        "Start here",
         palette,
     );
     take(&mut body, gap);
@@ -262,7 +256,7 @@ pub(crate) fn targets_line(learning: &cadence_engine::LearningView, width: u16) 
     if groups.is_empty()
         || (!learning.adaptive && learning.targets.iter().all(|g| g.skills.is_empty()))
     {
-        let long = "No per-key history yet: this session teaches Cadence your slips.";
+        let long = "No per-key history yet. Today's slips will guide later sessions.";
         return if long.chars().count() <= usize::from(width) {
             long.to_string()
         } else {
@@ -567,9 +561,16 @@ fn action(buffer: &mut Buffer, area: Rect, label: &str, view: &PreparedView, pal
         buffer,
         area,
         label,
-        style(palette, Role::Focus)
-            .bg(palette.color(Role::SelectedBackground))
-            .add_modifier(Modifier::BOLD),
+        style(
+            palette,
+            if view.durability.is_failed() {
+                Role::Error
+            } else {
+                Role::Focus
+            },
+        )
+        .bg(palette.color(Role::Background))
+        .add_modifier(Modifier::BOLD | Modifier::REVERSED),
     );
 }
 
@@ -620,7 +621,7 @@ fn style(palette: Palette, role: Role) -> Style {
 }
 
 fn emphasis(palette: Palette) -> Style {
-    style(palette, Role::Focus).add_modifier(Modifier::BOLD)
+    style(palette, Role::Text).add_modifier(Modifier::BOLD)
 }
 
 /// Compact rate unit for one-line summaries.

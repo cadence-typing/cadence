@@ -1,37 +1,37 @@
 00 normal |  TODAY   Train   Numpad   Progress <version>  
-   2×#d6dce0/#0a0d10/ 5×#85d0b4/#0a0d10/bold+underline 3×#d6dce0/#0a0d10/ 5×#7c868e/#0a0d10/ 3×#d6dce0/#0a0d10/ 6×#7c868e/#0a0d10/ 3×#d6dce0/#0a0d10/ 8×#7c868e/#0a0d10/ 3×#d6dce0/#0a0d10/ 22×#7c868e/#0a0d10/
+   2×#efebe3/#201e1c/ 5×#eda06e/#201e1c/bold+underline 3×#efebe3/#201e1c/ 5×#ada79e/#201e1c/ 3×#efebe3/#201e1c/ 6×#ada79e/#201e1c/ 3×#efebe3/#201e1c/ 8×#ada79e/#201e1c/ 3×#efebe3/#201e1c/ 22×#ada79e/#201e1c/
 01 normal |────────────────────────────────────────────────────────────
-   38×#3a424a/#0a0d10/ 22×#7c868e/#0a0d10/
+   60×#53504b/#201e1c/
 02 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 03 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 04 normal |                          cadence                           
-   26×#d6dce0/#0a0d10/ 7×#85d0b4/#0a0d10/bold 27×#d6dce0/#0a0d10/
-05 normal |              Make room for a little practice.              
-   2×#d6dce0/#0a0d10/ 56×#85d0b4/#0a0d10/bold 2×#d6dce0/#0a0d10/
-06 normal |           1:00 allocated · practice at your pace           
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   26×#efebe3/#201e1c/ 7×#efebe3/#201e1c/bold 27×#efebe3/#201e1c/
+05 normal |                  Today's practice  ·  1:00                 
+   2×#efebe3/#201e1c/ 56×#efebe3/#201e1c/bold 2×#efebe3/#201e1c/
+06 normal |                                                            
+   60×#efebe3/#201e1c/
 07 normal |                           ○ words                          
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 08 normal |                                                            
-   60×#d6dce0/#0a0d10/
-09 normal |                      UP FIRST · words                      
-   2×#d6dce0/#0a0d10/ 56×#85d0b4/#0a0d10/ 2×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
+09 normal |                     Start here · words                     
+   2×#efebe3/#201e1c/ 56×#eda06e/#201e1c/ 2×#efebe3/#201e1c/
 10 normal |     Broad vocabulary while Cadence records your slips.     
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 11 normal |         Local history · 0 completed · 0 unfinished         
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 12 normal |                   No per-key history yet.                  
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 13 normal |                    Enter  Begin session                    
-   18×#d6dce0/#0a0d10/ 24×#85d0b4/#28343a/bold 18×#d6dce0/#0a0d10/
+   18×#efebe3/#201e1c/ 24×#eda06e/#201e1c/bold+reverse 18×#efebe3/#201e1c/
 14 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 15 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 16 normal | READY  today / baseline                │ 1:00 plan │ local 
-   7×#85d0b4/#101418/bold+reverse 33×#d6dce0/#101418/ 1×#3a424a/#101418/ 11×#d6dce0/#101418/ 1×#3a424a/#101418/ 7×#7c868e/#101418/
+   7×#eda06e/#2a2826/bold+reverse 33×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 11×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 7×#ada79e/#2a2826/
 17 normal | Enter begin  q quit  ? help  Tab / → next screen           
-   1×#7c868e/#0a0d10/ 11×#d6dce0/#0a0d10/ 48×#7c868e/#0a0d10/
+   1×#ada79e/#201e1c/ 11×#efebe3/#201e1c/ 48×#ada79e/#201e1c/
 cursor visible=false column=0 row=0

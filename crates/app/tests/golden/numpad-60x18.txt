@@ -1,37 +1,37 @@
 00 normal |  ● numpad <version>  
-   2×#7c868e/#0a0d10/ 8×#85d0b4/#0a0d10/bold 28×#d6dce0/#0a0d10/ 22×#7c868e/#0a0d10/
+   2×#ada79e/#201e1c/ 8×#eda06e/#201e1c/bold 28×#efebe3/#201e1c/ 22×#ada79e/#201e1c/
 01 normal |────────────────────────────────────────────────────────────
-   38×#3a424a/#0a0d10/ 22×#7c868e/#0a0d10/
+   60×#53504b/#201e1c/
 02 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 03 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 04 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 05 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 06 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 07 normal |                            0123                            
-   28×#d6dce0/#0a0d10/ 2×#85d0b4/#0a0d10/ 1×#85d0b4/#0a0d10/bold+reverse 1×#7c868e/#0a0d10/ 28×#d6dce0/#0a0d10/
+   28×#efebe3/#201e1c/ 2×#8ccba6/#201e1c/ 1×#eda06e/#201e1c/bold+reverse 1×#ada79e/#201e1c/ 28×#efebe3/#201e1c/
 08 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 09 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 10 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 11 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 12 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 13 normal |          Normal text · native scaling unavailable          
-   2×#d6dce0/#0a0d10/ 56×#e0b26a/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#e8c272/#201e1c/ 2×#efebe3/#201e1c/
 14 normal |                next key ‘2’ · Enter submits                
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 15 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 16 normal | TYPE  numpad  │ -- digits/min │ acc -- │ 0:59 left │ saved 
-   6×#85d0b4/#101418/bold+reverse 9×#d6dce0/#101418/ 1×#3a424a/#101418/ 15×#85d0b4/#101418/ 1×#3a424a/#101418/ 8×#d6dce0/#101418/ 1×#3a424a/#101418/ 11×#d6dce0/#101418/ 1×#3a424a/#101418/ 7×#7c868e/#101418/
+   6×#eda06e/#2a2826/bold+reverse 9×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 15×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 8×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 11×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 7×#ada79e/#2a2826/
 17 normal | Enter submit  Esc pause  Ctrl-C end & review               
-   1×#7c868e/#0a0d10/ 12×#d6dce0/#0a0d10/ 47×#7c868e/#0a0d10/
+   1×#ada79e/#201e1c/ 12×#efebe3/#201e1c/ 47×#ada79e/#201e1c/
 cursor visible=false column=0 row=0

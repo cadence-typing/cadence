@@ -1,37 +1,37 @@
 00 normal |  ● words <version>  
-   2×#7c868e/#0a0d10/ 7×#85d0b4/#0a0d10/bold 29×#d6dce0/#0a0d10/ 22×#7c868e/#0a0d10/
+   2×#ada79e/#201e1c/ 7×#eda06e/#201e1c/bold 29×#efebe3/#201e1c/ 22×#ada79e/#201e1c/
 01 normal |────────────────────────────────────────────────────────────
-   38×#3a424a/#0a0d10/ 22×#7c868e/#0a0d10/
+   60×#53504b/#201e1c/
 02 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 03 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 04 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 05 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 06 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 07 normal |                            cxt                             
-   28×#d6dce0/#0a0d10/ 1×#85d0b4/#0a0d10/ 1×#ed8780/#0a0d10/underline+reverse 1×#85d0b4/#0a0d10/bold+reverse 29×#d6dce0/#0a0d10/
+   28×#efebe3/#201e1c/ 1×#8ccba6/#201e1c/ 1×#eb958d/#201e1c/underline+reverse 1×#eda06e/#201e1c/bold+reverse 29×#efebe3/#201e1c/
 08 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 09 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 10 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 11 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 12 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 13 normal |              Correction needed · expected ‘a’              
-   2×#d6dce0/#0a0d10/ 56×#ed8780/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#eb958d/#352725/ 2×#efebe3/#201e1c/
 14 normal |            Follow the caret · Backspace corrects           
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 15 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 16 normal | TYPE  words  │ fix 0 │ -- WPM │ acc -- │ 0:59 left │ saved 
-   6×#85d0b4/#101418/bold+reverse 8×#d6dce0/#101418/ 1×#3a424a/#101418/ 7×#7c868e/#101418/ 1×#3a424a/#101418/ 8×#85d0b4/#101418/ 1×#3a424a/#101418/ 8×#d6dce0/#101418/ 1×#3a424a/#101418/ 11×#d6dce0/#101418/ 1×#3a424a/#101418/ 7×#7c868e/#101418/
+   6×#eda06e/#2a2826/bold+reverse 8×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 7×#ada79e/#2a2826/ 1×#53504b/#2a2826/ 8×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 8×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 11×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 7×#ada79e/#2a2826/
 17 normal | Esc pause  Ctrl-C end & review  F2 text size (NORMAL*)     
-   1×#7c868e/#0a0d10/ 9×#d6dce0/#0a0d10/ 50×#7c868e/#0a0d10/
+   1×#ada79e/#201e1c/ 9×#efebe3/#201e1c/ 50×#ada79e/#201e1c/
 cursor visible=false column=0 row=0

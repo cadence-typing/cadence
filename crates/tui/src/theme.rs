@@ -73,40 +73,41 @@ impl Palette {
         }
     }
 
-    /// The shipped `cadence-dark` palette: neutral readable text with a
-    /// restrained mint accent (approved visual direction).
+    /// Alder charcoal. Copper locates the current action, not past success.
+    /// See docs/rfcs/2026-12-16-alder-terminal-palette.md for provenance.
+    /// Borders, error and selected surfaces are opaque blends on paper.
     #[must_use]
     pub const fn cadence_dark() -> Self {
         Self::from_ordered([
-            Color::Rgb(10, 13, 16),
-            Color::Rgb(16, 20, 24),
-            Color::Rgb(214, 220, 224),
-            Color::Rgb(124, 134, 142),
-            Color::Rgb(58, 66, 74),
-            Color::Rgb(133, 208, 180),
-            Color::Rgb(133, 208, 180),
-            Color::Rgb(237, 135, 128),
-            Color::Rgb(64, 32, 32),
-            Color::Rgb(224, 178, 106),
-            Color::Rgb(40, 52, 58),
+            Color::Rgb(32, 30, 28),
+            Color::Rgb(42, 40, 38),
+            Color::Rgb(239, 235, 227),
+            Color::Rgb(173, 167, 158),
+            Color::Rgb(83, 80, 75),
+            Color::Rgb(237, 160, 110),
+            Color::Rgb(140, 203, 166),
+            Color::Rgb(235, 149, 141),
+            Color::Rgb(53, 39, 37),
+            Color::Rgb(232, 194, 114),
+            Color::Rgb(51, 41, 33),
         ])
     }
 
-    /// The shipped `cadence-light` palette.
+    /// Alder paper. Paint an explicit ground even on a dark terminal.
     #[must_use]
     pub const fn cadence_light() -> Self {
         Self::from_ordered([
-            Color::Reset,
-            Color::Rgb(246, 247, 244),
-            Color::Rgb(38, 44, 48),
-            Color::Rgb(110, 118, 124),
-            Color::Rgb(196, 202, 206),
-            Color::Rgb(31, 122, 93),
-            Color::Rgb(31, 122, 93),
-            Color::Rgb(188, 66, 60),
-            Color::Rgb(246, 216, 214),
-            Color::Rgb(156, 116, 32),
-            Color::Rgb(224, 230, 232),
+            Color::Rgb(247, 244, 237),
+            Color::Rgb(253, 251, 246),
+            Color::Rgb(29, 35, 32),
+            Color::Rgb(86, 94, 87),
+            Color::Rgb(195, 194, 188),
+            Color::Rgb(154, 74, 30),
+            Color::Rgb(47, 101, 72),
+            Color::Rgb(150, 51, 41),
+            Color::Rgb(240, 225, 217),
+            Color::Rgb(133, 92, 14),
+            Color::Rgb(241, 229, 218),
         ])
     }
 
