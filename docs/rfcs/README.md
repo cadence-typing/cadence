@@ -72,3 +72,4 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Alder colour in the terminal](2026-12-16-alder-terminal-palette.md) | accepted | not-started | [#117](https://github.com/cadence-typing/cadence/issues/117) |
 | — | [Enforce the Cadence dependency order with Tauten](2026-12-16-enforced-layers.md) | accepted | not-started | [#118](https://github.com/cadence-typing/cadence/issues/118) |
 | — | [Show the next action in the terminal and on the website](2026-12-16-session-and-site.md) | accepted | not-started | [#119](https://github.com/cadence-typing/cadence/issues/119) · [site #1](https://github.com/cadence-typing/cadence-typing.github.io/issues/1) |
+| — | [Refresh the locked JSON reader and Serde family](2026-12-16-serde-refresh.md) | accepted | not-started | [#120](https://github.com/cadence-typing/cadence/issues/120) |
