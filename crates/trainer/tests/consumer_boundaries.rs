@@ -286,12 +286,13 @@ fn pace_rejects_invented_counts_and_handles_full_width_evidence() -> TestResult 
             &policy.pace,
             Track::Words,
             Some(u64::MAX),
-            &[recap(invalid)]
+            &[recap(invalid)],
+            Default::default()
         )
         .is_err()
     );
     assert_eq!(
-        cadence_trainer::pace_decision(&policy.pace, Track::Words, None, &[])?,
+        cadence_trainer::pace_decision(&policy.pace, Track::Words, None, &[], Default::default())?,
         Decision::NoBaseline
     );
     // Full-width stored counters (the persisted maximum) never overflow the
@@ -310,7 +311,8 @@ fn pace_rejects_invented_counts_and_handles_full_width_evidence() -> TestResult 
             &policy.pace,
             Track::Words,
             Some(u64::MAX),
-            &[recap(full.clone()), recap(full)]
+            &[recap(full.clone()), recap(full)],
+            Default::default()
         )?,
         Decision::Steady
     );

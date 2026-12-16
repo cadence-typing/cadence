@@ -3,6 +3,7 @@
 mod checkpoints;
 mod config;
 mod config_write;
+mod daily;
 mod disk;
 mod learning;
 mod schema;

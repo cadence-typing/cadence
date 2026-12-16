@@ -4,6 +4,11 @@ User-visible changes per release. Design decisions live in the [RFC registry](do
 
 ## [Unreleased]
 
+- Daily practice once again learns from full-keypad sessions. Switching operator practice on or off preserves word reviews, number-row and prose history while keeping keypad pace and samples separate (#109).
+- A due prose probe no longer splits or replaces a standalone Rust, shell or imported pack. The probe stays due for standard practice (#110).
+- Dark and light now use Alder charcoal and paper. Copper marks the cursor and actions; correctly typed text is green. Today shows the duration up front and review leads with first-pass accuracy (#117, #119). No scoring change.
+- Updated the locked Serde family and JSON parser after the offline advisory gate refused the previous versions (#120).
+
 ## [0.1.0-rc.2] — The whole numeric keypad (2026-11-27)
 
 Design: [RFC: full numeric keypad practice](docs/rfcs/2026-11-27-full-numeric-keypad-practice.md), [decision 0010](docs/decisions/0010-full-keypad-by-default.md). Tracking: [#101](https://github.com/cadence-typing/cadence/issues/101).

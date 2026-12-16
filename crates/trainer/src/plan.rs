@@ -193,6 +193,8 @@ pub struct ProbeInputs<'a> {
 /// Pace evidence for the planner (#62).
 #[derive(Debug, Clone, Copy)]
 pub struct PaceInputs<'a> {
+    /// The layout and keypad mode for the next session.
+    pub basis: cadence_core::comparison::PracticeBasis,
     /// Recent sessions, newest first, as stored.
     pub recent: &'a [cadence_core::progress::SessionRecap],
     /// The latest suggested pace per typing track.
@@ -422,10 +424,11 @@ pub fn pace_baseline(
     policy: &crate::policy::PacePolicy,
     track: cadence_core::progress::Track,
     recent: &[cadence_core::progress::SessionRecap],
+    basis: cadence_core::comparison::PracticeBasis,
 ) -> Option<u64> {
     let mut paces: Vec<u64> = recent
         .iter()
-        .filter(|recap| recap.content_class == cadence_core::progress::ContentClass::Standard)
+        .filter(|recap| basis.matches(recap.layout, recap.content_class, track))
         .flat_map(|recap| recap.tracks.iter())
         .filter(|t| {
             t.track == track
@@ -471,13 +474,14 @@ fn pace_goals(
             .iter()
             .find(|(stored, _)| *stored == track)
             .map(|(_, cpm)| *cpm)
-            .or_else(|| pace_baseline(&policy.pace, track, pace.recent));
-        let (target_cpm, moved) = match pace_decision(&policy.pace, track, previous, pace.recent)? {
-            Decision::NoBaseline => (None, PaceMove::NoBaseline),
-            Decision::Steady => (previous, PaceMove::Steady),
-            Decision::Raise(raised) => (Some(raised), PaceMove::Raised),
-            Decision::Lower(lowered) => (Some(lowered), PaceMove::Lowered),
-        };
+            .or_else(|| pace_baseline(&policy.pace, track, pace.recent, pace.basis));
+        let (target_cpm, moved) =
+            match pace_decision(&policy.pace, track, previous, pace.recent, pace.basis)? {
+                Decision::NoBaseline => (None, PaceMove::NoBaseline),
+                Decision::Steady => (previous, PaceMove::Steady),
+                Decision::Raise(raised) => (Some(raised), PaceMove::Raised),
+                Decision::Lower(lowered) => (Some(lowered), PaceMove::Lowered),
+            };
         goals.push(PaceRecord {
             track,
             target_cpm,
@@ -558,13 +562,14 @@ pub fn pace_decision(
     track: cadence_core::progress::Track,
     target: Option<u64>,
     recent: &[cadence_core::progress::SessionRecap],
+    basis: cadence_core::comparison::PracticeBasis,
 ) -> Result<cadence_core::pace::Decision, PlanError> {
     let mut blocks = Vec::new();
     // Pack sessions (#85) are never pace evidence.
     for (session, recap) in recent
         .iter()
         .rev()
-        .filter(|recap| recap.content_class == cadence_core::progress::ContentClass::Standard)
+        .filter(|recap| basis.matches(recap.layout, recap.content_class, track))
         .enumerate()
     {
         for progress in recap.tracks.iter().filter(|t| t.track == track) {

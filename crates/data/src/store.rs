@@ -8,10 +8,11 @@ use std::path::Path;
 use std::time::Duration;
 
 use cadence_core::SessionId;
-use cadence_core::learning::{HistoricSession, LearnerHistory, PaceTargets, ProbeHistory};
+use cadence_core::comparison::PracticeBasis;
+use cadence_core::learning::{LearnerHistory, PaceTargets, ProbeHistory};
 use cadence_core::progress::{
     Checkpoint, Evidence, HistorySummary, ProgressStatus, RECENT_SESSION_CAPACITY, SaveKey,
-    SessionRecap, Track,
+    SessionRecap,
 };
 use cadence_kernel::checkpoint::{Admission, Receipt, admit};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
@@ -24,19 +25,6 @@ pub use crate::records::StoredSession;
 pub use crate::schema::SUPPORTED_SCHEMA;
 use crate::{records, schema};
 
-/// A letter or letter-pair skill on the main lane: the same keys on every
-/// layout (#77).
-fn letters_only(key: cadence_core::learning::SkillKey) -> bool {
-    use cadence_core::learning::{KeyLane, Skill};
-    let letter =
-        |unit: cadence_core::TrainingChar| unit.get().is_ascii_lowercase() || unit.get() == '\'';
-    key.lane == KeyLane::Main
-        && match key.skill {
-            Skill::Unit(unit) => letter(unit),
-            Skill::Bigram(first, second) => letter(first) && letter(second),
-        }
-}
-
 /// Startup facts; history counts never imply restoration of an interrupted word.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoreBootstrap {
@@ -48,6 +36,8 @@ pub struct StoreBootstrap {
     pub learner: LearnerHistory,
     /// Shown probes, the last comparable strata and sessions since a probe.
     pub probes: ProbeHistory,
+    /// Recent compatible daily blocks, excluding packs before windowing.
+    pub pace_recent: Vec<SessionRecap>,
     /// The latest suggested pace per typing track (#62).
     pub pace_targets: PaceTargets,
 }
@@ -132,7 +122,7 @@ impl ProgressStore {
     /// # Errors
     /// Rejects corrupt rows and exhausted identity space rather than clamping either.
     pub fn bootstrap(&self, learner_window: usize) -> Result<StoreBootstrap, StoreError> {
-        self.bootstrap_for(learner_window, None)
+        self.bootstrap_for(learner_window, PracticeBasis::default())
     }
 
     /// The layout that adopted the sessions recorded before layouts were
@@ -296,7 +286,7 @@ impl ProgressStore {
     pub fn bootstrap_for(
         &self,
         learner_window: usize,
-        layout: Option<cadence_core::Layout>,
+        basis: PracticeBasis,
     ) -> Result<StoreBootstrap, StoreError> {
         let adopter = self.adopter()?;
         let all = self.session_history()?;
@@ -314,68 +304,10 @@ impl ProgressStore {
             .collect();
         let mut history = HistorySummary::default();
         let mut maximum = 0_u64;
-        let mut probes = ProbeHistory::default();
-        let mut pace_targets: PaceTargets = Vec::new();
-        // Pack sessions (imported text, code: #85) never feed pace goals,
-        // probe due-ness, the learner model or the review ladder; their
-        // recaps keep their class, so comparisons separate them too.
-        let standard = |session: &&StoredSession| {
-            session.checkpoint.progress.content_class
-                == cadence_core::progress::ContentClass::Standard
-        };
-        for session in sessions.iter().filter(standard) {
-            let checkpoint = &session.checkpoint;
-            for record in session.learning.iter().flat_map(|l| l.pace.iter()) {
-                if let Some(cpm) = record.target_cpm {
-                    pace_targets.retain(|(track, _)| *track != record.track);
-                    pace_targets.push((record.track, cpm));
-                }
-            }
-            if let Some(probe) = session.learning.as_ref().and_then(|l| l.probe) {
-                probes.shown.insert(probe.passage);
-                if probe.comparable {
-                    probes.last_comparable_strata = Some(probe.strata);
-                    history.comparable_probes = history.comparable_probes.saturating_add(1);
-                    history.last_comparable_probe = checkpoint
-                        .progress
-                        .tracks
-                        .iter()
-                        .find(|t| t.track == Track::Benchmark)
-                        .cloned();
-                }
-                probes.completed_with_prose_since = 0;
-            } else if checkpoint.progress.status == ProgressStatus::Completed
-                && checkpoint
-                    .progress
-                    .tracks
-                    .iter()
-                    .any(|t| t.track == Track::Prose && t.first_attempted > 0)
-            {
-                probes.completed_with_prose_since =
-                    probes.completed_with_prose_since.saturating_add(1);
-            }
-        }
-        let mut learner: Vec<HistoricSession> = sessions
-            .iter()
-            .rev()
-            .filter(standard)
-            .filter_map(|session| {
-                let checkpoint = &session.checkpoint;
-                let effective = checkpoint.progress.layout.or(adopter);
-                session.learning.clone().map(|mut learning| {
-                    if layout.is_some() && effective != layout {
-                        learning.skills.retain(|key, _| letters_only(*key));
-                    }
-                    HistoricSession {
-                        session: checkpoint.key.session,
-                        day: checkpoint.progress.day,
-                        learning,
-                    }
-                })
-            })
-            .take(learner_window)
-            .collect();
-        learner.reverse();
+        let (pace_targets, probes) =
+            crate::daily::targets_and_probes(&sessions, adopter, basis, &mut history)?;
+        let learner = crate::daily::learner(&sessions, adopter, basis, learner_window);
+        let pace_recent = crate::daily::pace_recent(&sessions, adopter, basis);
         // Sessions arrive in day/session order; keep the newest ones that
         // recorded any typing, finished or not (the status is carried).
         history.recent = sessions
@@ -428,7 +360,8 @@ impl ProgressStore {
         Ok(StoreBootstrap {
             next_session,
             history,
-            learner: LearnerHistory { sessions: learner },
+            learner,
+            pace_recent,
             probes,
             pace_targets,
         })

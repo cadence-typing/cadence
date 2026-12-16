@@ -43,7 +43,7 @@ fn session_with(positions: u64, correct: u64, content: u64) -> SessionRecap {
 /// Newest first, as stored.
 fn decide(target: Option<u64>, oldest_first: &[SessionRecap]) -> Decision {
     let recent: Vec<SessionRecap> = oldest_first.iter().rev().cloned().collect();
-    pace_decision(&policy(), Track::Words, target, &recent).unwrap()
+    pace_decision(&policy(), Track::Words, target, &recent, Default::default()).unwrap()
 }
 
 #[test]
@@ -178,7 +178,8 @@ fn a_pack_session_is_never_pace_evidence() {
         with_pack.push(sloppy);
     }
     assert_eq!(decide(Some(200), &with_pack), decide(Some(200), &standard));
-    let baseline =
-        |recaps: &[SessionRecap]| crate::plan::pace_baseline(&policy(), Track::Words, recaps);
+    let baseline = |recaps: &[SessionRecap]| {
+        crate::plan::pace_baseline(&policy(), Track::Words, recaps, Default::default())
+    };
     assert_eq!(baseline(&with_pack), baseline(&standard));
 }

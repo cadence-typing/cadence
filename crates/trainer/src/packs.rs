@@ -128,6 +128,9 @@ pub fn pack_session(
     let (Some(phase), None) = (practice.next(), practice.next()) else {
         return Err("a pack session is a single-track plan".into());
     };
+    if phase.phase != crate::Phase::Prose || plan.probe != ProbePlan::NotDue {
+        return Err("a pack requires an unsplit prose phase without a transfer probe".into());
+    }
     let needed = phase
         .seconds
         .checked_mul(units_per_second)

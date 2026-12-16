@@ -373,7 +373,13 @@ fn a_new_layout_adopts_letters_once_and_starts_symbols_empty() -> TestResult {
         store: &ProgressStore,
         layout: Layout,
     ) -> Result<Vec<SkillKey>, Box<dyn std::error::Error>> {
-        let bootstrap = store.bootstrap_for(60, Some(layout))?;
+        let bootstrap = store.bootstrap_for(
+            60,
+            cadence_core::comparison::PracticeBasis {
+                layout: Some(layout),
+                ..Default::default()
+            },
+        )?;
         Ok(bootstrap
             .learner
             .sessions
@@ -386,7 +392,16 @@ fn a_new_layout_adopts_letters_once_and_starts_symbols_empty() -> TestResult {
     let uk = skills(&store, Layout::Uk)?;
     assert!(uk.contains(&letters), "letters history adopted");
     assert!(!uk.contains(&digit), "number-row skills start empty on UK");
-    let recaps = store.bootstrap_for(60, Some(Layout::Uk))?.history.recent;
+    let recaps = store
+        .bootstrap_for(
+            60,
+            cadence_core::comparison::PracticeBasis {
+                layout: Some(Layout::Uk),
+                ..Default::default()
+            },
+        )?
+        .history
+        .recent;
     assert_eq!(recaps.first().and_then(|r| r.layout), Some(Layout::Us));
     // A UK session's own digit skills are UK history.
     save(&mut store, 2, Some(Layout::Uk))?;

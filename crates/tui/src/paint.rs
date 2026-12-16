@@ -113,14 +113,23 @@ fn header_bar(buffer: &mut Buffer, area: Rect, view: &PreparedView, palette: Pal
         .borders(Borders::BOTTOM)
         .border_style(style(palette, Role::Border))
         .render(area, buffer);
-    let [left, right] =
-        Layout::horizontal([Constraint::Min(1), Constraint::Length(22)]).areas(area);
+    // Keep the rule below the breadcrumb uniform: a paragraph styles its
+    // entire rectangle, even the otherwise empty line under the version.
+    let row = Rect::new(area.x, area.y, area.width, 1);
+    let [left, right] = Layout::horizontal([Constraint::Min(1), Constraint::Length(22)]).areas(row);
     // During practice the header answers "where am I in today's session".
     let route = matches!(view.screen, ScreenView::Practice { .. })
         .then(|| route_line(view, palette))
         .filter(|line| u16::try_from(line.width()).is_ok_and(|w| w <= left.width));
     if let Some(line) = route {
         Paragraph::new(line).render(left, buffer);
+    } else if let ScreenView::Practice { status, .. } = &view.screen {
+        Paragraph::new(format!(
+            "  {}/{}  {}",
+            status.phase_position, status.phase_count, status.phase_label
+        ))
+        .style(style(palette, Role::Focus).add_modifier(Modifier::BOLD))
+        .render(left, buffer);
     } else if view.mode == ViewMode::Ready && view.setup.is_none() {
         // The start screen's destinations (#80).
         Paragraph::new(crate::destinations::tabs(
@@ -130,7 +139,7 @@ fn header_bar(buffer: &mut Buffer, area: Rect, view: &PreparedView, palette: Pal
         .render(left, buffer);
     } else {
         Paragraph::new(label)
-            .style(style(palette, Role::Focus).add_modifier(Modifier::BOLD))
+            .style(style(palette, Role::Text).add_modifier(Modifier::BOLD))
             .render(left, buffer);
     }
     Paragraph::new(concat!(env!("CARGO_PKG_VERSION"), "  "))

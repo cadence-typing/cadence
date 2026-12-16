@@ -814,7 +814,11 @@ fn goal_plan(
             prose: &bank,
             learner: &learner,
             probes: None,
-            pace: Some(PaceInputs { recent, targets }),
+            pace: Some(PaceInputs {
+                recent,
+                targets,
+                basis: Default::default(),
+            }),
             numeric: crate::numeric::NumericOptions::default(),
         },
         4,
@@ -858,7 +862,7 @@ fn pace_goals_raise_hold_and_wait_for_a_baseline() {
         (Some(200), PaceMove::Steady)
     );
     assert_eq!(
-        pace_baseline(&policy_v4().pace, Track::Words, &strong),
+        pace_baseline(&policy_v4().pace, Track::Words, &strong, Default::default()),
         Some(200)
     );
 }

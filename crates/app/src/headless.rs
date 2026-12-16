@@ -194,10 +194,6 @@ impl StoreServices {
     fn daily(&self, track: Option<(Phase, u64)>) -> Result<Engine, String> {
         let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())
             .map_err(|error| error.to_string())?;
-        let bootstrap = self
-            .store
-            .bootstrap(policy.learning.history_window())
-            .map_err(|error| error.to_string())?;
         let loaded = cadence_data::config_write::reload(&self.config).map_err(|errors| {
             errors
                 .iter()
@@ -210,8 +206,14 @@ impl StoreServices {
             options.track = Some(phase);
             options.minutes = Some(minutes);
         }
-        let engine = crate::build_engine(&options, &policy, &bootstrap, self.day)
+        let basis = crate::session::practice_basis(&options, Some(options.layout));
+        let bootstrap = self
+            .store
+            .bootstrap_for(policy.learning.history_window(), basis)
             .map_err(|error| error.to_string())?;
+        let engine = crate::build_engine(&options, &policy, &bootstrap, self.day)
+            .map_err(|error| error.to_string())?
+            .with_layout(options.layout, crate::session::content_class(&options));
         self.with_settings(engine)
     }
 }

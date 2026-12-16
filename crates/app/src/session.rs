@@ -46,6 +46,23 @@ pub(crate) fn content_class(options: &cli::Options) -> cadence_core::progress::C
     }
 }
 
+/// Identify the daily evidence partition independently of the displayed
+/// session class (a pack never becomes its own daily history source).
+pub(crate) fn practice_basis(
+    options: &cli::Options,
+    layout: Option<cadence_core::Layout>,
+) -> cadence_core::comparison::PracticeBasis {
+    use cadence_core::comparison::{Keypad, PracticeBasis};
+    PracticeBasis {
+        layout,
+        keypad: if options.numeric.operators {
+            Keypad::Full
+        } else {
+            Keypad::Plain
+        },
+    }
+}
+
 /// The store, plan and engine for the config file as it is now.
 fn prepare(
     options: &cli::Options,
@@ -88,7 +105,7 @@ fn prepare(
     let (worker, bootstrap) = SaveWorker::open(
         options.profile.clone(),
         policy.learning.history_window(),
-        layout,
+        practice_basis(&options, layout),
         audit,
     )?;
     let engine = crate::build_engine(&options, policy, &bootstrap, day)?

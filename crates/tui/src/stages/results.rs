@@ -342,7 +342,7 @@ fn result_row(buffer: &mut Buffer, area: Rect, row: Row<'_>, palette: Palette) {
     } = row;
     let ([name, accuracy, pace, fixes, change], extra) = result_columns(area, detail);
     Paragraph::new(track_label(report.track))
-        .style(style(palette, Role::Focus))
+        .style(style(palette, Role::Text))
         .render(name, buffer);
     let current_accuracy = track_accuracy(report).ok().flatten();
     Paragraph::new(current_accuracy.map_or_else(|| "\u{2014}".to_string(), percent_label))

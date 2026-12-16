@@ -73,14 +73,14 @@ pub(super) fn paint(
     };
     let tiles = [
         Tile {
-            heading: "CORRECT SPEED",
-            value: speed,
-            note: speed_change.unwrap_or_else(|| note.to_string()),
-        },
-        Tile {
             heading: "FIRST-PASS ACCURACY",
             value: accuracy,
             note: accuracy_change.unwrap_or_else(|| "Mistakes stay counted".to_string()),
+        },
+        Tile {
+            heading: "CORRECT SPEED",
+            value: speed,
+            note: speed_change.unwrap_or_else(|| note.to_string()),
         },
     ];
     let [left, _, right] = Layout::horizontal([
@@ -192,7 +192,7 @@ fn logical_panel(panel: Rect, y: u16) -> Rect {
 
 fn number(buffer: &mut Buffer, area: Rect, tile: &Tile, palette: Palette) {
     let role = if tile.value.is_some() {
-        Role::Focus
+        Role::Text
     } else {
         Role::Muted
     };

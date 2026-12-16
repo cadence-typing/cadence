@@ -2,7 +2,7 @@
 rfc: 2026-12-16-session-and-site
 title: Show the next action in the terminal and on the website
 status: accepted
-implementation: not-started
+implementation: complete
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-16
@@ -29,3 +29,5 @@ A screenshot alone goes unreadably small on phones. A working browser trainer wo
 ## Decision log
 
 2026-12-16 — Accepted under agent default. The owner requested a broader revision across the app and website. Keep the release and proof boundaries visible. No unresolved owner blocker.
+
+2026-12-16 — Implementation: `292afd3` and [site PR #2](https://github.com/cadence-typing/cadence-typing.github.io/pull/2). Local Chrome preview checked in both schemes, desktop (1440) and mobile (360 and 390), including the installer disclosure and links from the missing-page screen. No deployment or new release asserted.

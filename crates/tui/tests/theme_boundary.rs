@@ -98,6 +98,86 @@ fn practice_with_a_slip() -> Result<Engine, Box<dyn std::error::Error>> {
     Ok(engine)
 }
 
+/// Relative luminance for opaque sRGB cells (WCAG 2.2).
+fn luminance(color: ratatui::style::Color) -> f64 {
+    let ratatui::style::Color::Rgb(r, g, b) = color else {
+        panic!("unresolved colour {color:?}")
+    };
+    let linear = |c: u8| {
+        let v = f64::from(c) / 255.0;
+        if v <= 0.04045 {
+            v / 12.92
+        } else {
+            ((v + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+}
+
+#[test]
+fn alder_text_contrasts_on_its_surfaces_and_paints_the_gutters()
+-> Result<(), Box<dyn std::error::Error>> {
+    use cadence_engine::view::{TextSize, TextSupport};
+    use cadence_tui::theme::SemanticRole as Role;
+    let mut view = practice_with_a_slip()?.prepare(MonoTick::from_us(10_000_000));
+    for palette in [Palette::cadence_light(), Palette::cadence_dark()] {
+        assert_ne!(palette.color(Role::Focus), palette.color(Role::Correct));
+        for bg in [
+            Role::Background,
+            Role::Panel,
+            Role::SelectedBackground,
+            Role::ErrorBackground,
+        ] {
+            for fg in [
+                Role::Text,
+                Role::Muted,
+                Role::Focus,
+                Role::Correct,
+                Role::Error,
+                Role::Warning,
+            ] {
+                let a = luminance(palette.color(fg));
+                let b = luminance(palette.color(bg));
+                let contrast = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+                assert!(contrast >= 4.5, "{fg:?} on {bg:?}: {contrast}");
+            }
+        }
+        for (width, height, support) in [
+            (60, 18, TextSupport::NormalOnly),
+            (100, 32, TextSupport::DoubleHeight),
+        ] {
+            view.text_support = support;
+            view.text_size = TextSize::Large;
+            let area = Rect::new(0, 0, width, height);
+            let mut buffer = Buffer::empty(area);
+            let mut rows = vec![LineRendition::Normal; usize::from(height)];
+            paint(&mut buffer, area, &view, palette, &mut rows);
+            assert_eq!(
+                rows.contains(&LineRendition::DoubleHeightTop),
+                support == TextSupport::DoubleHeight
+            );
+            for cell in buffer.content() {
+                assert_ne!(cell.bg, ratatui::style::Color::Reset);
+            }
+            assert_eq!(buffer[(0, 2)].bg, palette.color(Role::Background));
+            assert!(
+                buffer
+                    .content()
+                    .iter()
+                    .any(|c| c.fg == palette.color(Role::Correct))
+            );
+            assert!(
+                buffer
+                    .content()
+                    .iter()
+                    .any(|c| c.fg == palette.color(Role::Focus)
+                        && c.modifier.contains(Modifier::REVERSED))
+            );
+        }
+    }
+    Ok(())
+}
+
 /// With every colour the terminal's default, correct, wrong, caret and
 /// upcoming text still differ by modifier.
 #[test]
