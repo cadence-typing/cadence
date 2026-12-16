@@ -10,6 +10,7 @@ description = "SQLite writer/reader adapter, configuration, corpus loading/impor
 
 [package.metadata.tauten]
 tier = "edge"
+layer = "adapters"
 
 [lints]
 workspace = true

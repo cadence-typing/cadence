@@ -10,6 +10,7 @@ description = "Versioned NDJSON commands, deterministic fixtures/clock, trace/re
 
 [package.metadata.tauten]
 tier = "edge"
+layer = "driver"
 
 [lints]
 workspace = true

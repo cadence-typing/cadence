@@ -10,6 +10,7 @@ publish.workspace = true
 
 [package.metadata.tauten]
 tier = "kernel"
+layer = "kernel"
 
 # No dependencies: the proof gate translates this crate on its own, and
 # anything it depended on would be trusted.

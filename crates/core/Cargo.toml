@@ -10,6 +10,7 @@ description = "Pure domain foundations: typed identities, checked time/units, er
 
 [package.metadata.tauten]
 tier = "core"
+layer = "core"
 
 [lints]
 workspace = true

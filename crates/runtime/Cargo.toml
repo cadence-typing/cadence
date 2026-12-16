@@ -10,6 +10,7 @@ description = "Bounded event transport, worker pool, effect execution, clocks, c
 
 [package.metadata.tauten]
 tier = "edge"
+layer = "runtime"
 
 [lints]
 workspace = true

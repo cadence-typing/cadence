@@ -10,6 +10,7 @@ description = "Pure layout/paint from prepared view models; shared Ratatui draw 
 
 [package.metadata.tauten]
 tier = "edge"
+layer = "adapters"
 
 [lints]
 workspace = true

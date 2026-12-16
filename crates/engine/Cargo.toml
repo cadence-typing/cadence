@@ -10,6 +10,7 @@ description = "Sole application-state reducer, UI navigation state, effect reque
 
 [package.metadata.tauten]
 tier = "core"
+layer = "reducer"
 
 [lints]
 workspace = true
