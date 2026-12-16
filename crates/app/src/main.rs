@@ -286,19 +286,27 @@ pub(crate) fn build_engine(
         &pack,
         cadence_trainer::probe::MINIMUM_PROBES,
     )?;
-    let learner = LearnerModel::from_history(
-        &bootstrap.learner,
-        policy,
-        UtcDay::from_days_since_epoch(day)?,
-        options.numeric,
-    )?;
+    // Resolve standalone practice before planning. In particular, a due
+    // transfer probe must never split (or replace) a pack's prose phase.
+    let standalone = options.pack.as_deref();
+    let learner = if standalone.is_some() {
+        LearnerModel::cold(policy)
+    } else {
+        LearnerModel::from_history(
+            &bootstrap.learner,
+            policy,
+            UtcDay::from_days_since_epoch(day)?,
+            options.numeric,
+        )?
+    };
     let budget = match options.minutes {
         Some(minutes) => minutes
             .checked_mul(SECONDS_PER_MINUTE)
             .ok_or("duration overflow")?,
         None => policy.session.default_budget_seconds,
     };
-    let disabled: Vec<Phase> = match options.track {
+    let track = standalone.map(|_| Phase::Prose).or(options.track);
+    let disabled: Vec<Phase> = match track {
         Some(selected) => policy
             .session
             .phase_order
@@ -318,19 +326,22 @@ pub(crate) fn build_engine(
         pack: &pack,
         prose: &prose,
         learner: &learner,
-        probes: Some(cadence_trainer::ProbeInputs {
-            bank: &probes,
-            history: &bootstrap.probes,
-        }),
-        pace: Some(cadence_trainer::PaceInputs {
-            recent: &bootstrap.history.recent,
+        probes: standalone
+            .is_none()
+            .then_some(cadence_trainer::ProbeInputs {
+                bank: &probes,
+                history: &bootstrap.probes,
+            }),
+        pace: standalone.is_none().then_some(cadence_trainer::PaceInputs {
+            basis: session::practice_basis(options, Some(options.layout)),
+            recent: &bootstrap.pace_recent,
             targets: &bootstrap.pace_targets,
         }),
         numeric: options.numeric,
     };
     let plan = build_session_plan(policy, inputs, seed, &disabled, budget)?;
     // A pack session (#85): the same single-track plan, over the pack.
-    let Some(name) = &options.pack else {
+    let Some(name) = standalone else {
         return Ok(Engine::new_plan(plan)?);
     };
     let pack = load_pack(name, options)?;
