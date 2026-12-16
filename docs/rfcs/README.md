@@ -70,5 +70,5 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Personal transition coaching in daily practice](2026-12-16-personal-transition-coaching.md) | accepted | not-started | [#107](https://github.com/cadence-typing/cadence/issues/107) |
 | — | [Adaptive code practice and fresh snippet checks](2026-12-16-adaptive-code-practice.md) | accepted | not-started | [#108](https://github.com/cadence-typing/cadence/issues/108) |
 | — | [Alder colour in the terminal](2026-12-16-alder-terminal-palette.md) | accepted | not-started | [#117](https://github.com/cadence-typing/cadence/issues/117) |
-| — | [Enforce the Cadence dependency order with Tauten](2026-12-16-enforced-layers.md) | accepted | not-started | [#118](https://github.com/cadence-typing/cadence/issues/118) |
+| — | [Enforce the Cadence dependency order with Tauten](2026-12-16-enforced-layers.md) | accepted | in-progress | [#118](https://github.com/cadence-typing/cadence/issues/118) |
 | — | [Show the next action in the terminal and on the website](2026-12-16-session-and-site.md) | accepted | not-started | [#119](https://github.com/cadence-typing/cadence/issues/119) · [site #1](https://github.com/cadence-typing/cadence-typing.github.io/issues/1) |

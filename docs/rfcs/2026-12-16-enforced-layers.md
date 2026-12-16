@@ -2,7 +2,7 @@
 rfc: 2026-12-16-enforced-layers
 title: Enforce the Cadence dependency order with Tauten
 status: accepted
-implementation: not-started
+implementation: in-progress
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-16
@@ -36,6 +36,10 @@ Amend the [Tauten adoption](2026-11-24-tauten-and-lean-kernel.md). Keep the curr
 | tooling | xtask | edge · gates only |
 
 TAU-T004 checks layer order, not every permissible edge. Keep `xtask boundary` as the narrower allowlist, validate the expected tier/layer for every member, use Cargo-resolved names rather than dependency spelling, and check build and target-specific edges too. Preserve the explicit dev-fixture exception. No new baselines. Calibrate with a forbidden dependency, a renamed/conditional edge and wrong tier, then check the real graph, Clippy and Tauten. The release check cannot be satisfied by the positive run alone.
+
+## Calibration (#118)
+
+On 2026-12-16, `cargo xtask boundary` accepted the workspace. In an isolated copy, moving the TUI to the core layer made `cargo tauten check --structure-only` exit 1 with TAU-T004 (TUI → reducer). A `cfg(windows)` build dependency renamed to `history` was rejected as `cadence-tui -> cadence-data` by the exact graph check. Unit tests also cover missing metadata and wrong tiers. The manifest change at `6c342d4` requires fresh proof evidence; this calibration does not establish any kernel claim.
 
 ## Compatibility and decision log
 
