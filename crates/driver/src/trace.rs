@@ -235,6 +235,18 @@ fn first_difference(expected: &Value, actual: &Value, path: &str) -> Option<Stri
     }
 }
 
+/// Keep the parse location without putting the malformed input in the report.
+fn trace_value(text: &str, number: usize, kind: &str, actual: &Value) -> Result<Value, Divergence> {
+    serde_json::from_str(text).map_err(|error| {
+        divergence(
+            number,
+            &format!("malformed {kind} at column {}", error.column()),
+            Value::Null,
+            actual.clone(),
+        )
+    })
+}
+
 /// Replays a trace on `host`, returning each capture response for the
 /// caller to keep, or the earliest divergence.
 ///
@@ -248,9 +260,10 @@ pub fn replay(trace: &str, host: &mut impl Host) -> Result<Vec<Map<String, Value
     let (_, first) = lines
         .next()
         .ok_or_else(|| divergence(1, "empty trace", Value::Null, Value::Null))?;
-    let header: Value = serde_json::from_str(first)
-        .map_err(|_| divergence(1, "malformed header", Value::Null, Value::Null))?;
-    if header["type"] != "header" || header["trace_version"] != 1 {
+    let header = trace_value(first, 1, "header", &Value::Null)?;
+    if header.get("type").and_then(Value::as_str) != Some("header")
+        || header.get("trace_version").and_then(Value::as_u64) != Some(1)
+    {
         return Err(divergence(
             1,
             "not a version-1 trace header",
@@ -258,14 +271,13 @@ pub fn replay(trace: &str, host: &mut impl Host) -> Result<Vec<Map<String, Value
             Value::Null,
         ));
     }
-    let record_content = header["record_content"] == true;
-    let recorded_build = header["build"].as_str().unwrap_or("").to_string();
+    let record_content = header.get("record_content").and_then(Value::as_bool) == Some(true);
+    let recorded_build = header.get("build").and_then(Value::as_str).unwrap_or("");
     let mut protocol = Protocol::new();
     let mut captures = Vec::new();
     while let Some((number, text)) = lines.next() {
-        let record: Value = serde_json::from_str(text)
-            .map_err(|_| divergence(number, "malformed trace line", Value::Null, Value::Null))?;
-        if record["type"] != "request" {
+        let record = trace_value(text, number, "trace line", &Value::Null)?;
+        if record.get("type").and_then(Value::as_str) != Some("request") {
             return Err(divergence(
                 number,
                 "expected a request line",
@@ -273,9 +285,23 @@ pub fn replay(trace: &str, host: &mut impl Host) -> Result<Vec<Map<String, Value
                 Value::Null,
             ));
         }
-        let request = serde_json::to_vec(&record["line"]).unwrap_or_default();
-        let actual: Value =
-            serde_json::from_str(&protocol.handle(&request, host)).unwrap_or(Value::Null);
+        let line = record
+            .get("line")
+            .ok_or_else(|| divergence(number, "missing request body", Value::Null, Value::Null))?;
+        let request = serde_json::to_vec(line).map_err(|error| {
+            divergence(
+                number,
+                &format!("cannot encode request: {error}"),
+                Value::Null,
+                Value::Null,
+            )
+        })?;
+        let actual = trace_value(
+            &protocol.handle(&request, host),
+            number.saturating_add(1),
+            "driver response",
+            &Value::Null,
+        )?;
         let mut actual = redact(&actual, record_content);
         let Some((response_number, response_text)) = lines.next() else {
             return Err(divergence(
@@ -285,15 +311,8 @@ pub fn replay(trace: &str, host: &mut impl Host) -> Result<Vec<Map<String, Value
                 actual,
             ));
         };
-        let expected: Value = serde_json::from_str(response_text).map_err(|_| {
-            divergence(
-                response_number,
-                "malformed trace line",
-                Value::Null,
-                actual.clone(),
-            )
-        })?;
-        if expected["type"] != "response" {
+        let mut expected = trace_value(response_text, response_number, "trace line", &actual)?;
+        if expected.get("type").and_then(Value::as_str) != Some("response") {
             return Err(divergence(
                 response_number,
                 "expected a response line",
@@ -301,30 +320,35 @@ pub fn replay(trace: &str, host: &mut impl Host) -> Result<Vec<Map<String, Value
                 actual,
             ));
         }
+        let expected = expected.get_mut("line").ok_or_else(|| {
+            divergence(
+                response_number,
+                "missing response body",
+                Value::Null,
+                actual.clone(),
+            )
+        })?;
         // The replaying build may be newer: its version is not a divergence
         // (the header records the recording build).
         if let (Some(recorded), Some(result)) = (
-            expected["line"]["result"]["version"].as_str(),
+            expected.pointer("/result/version").and_then(Value::as_str),
             actual.get_mut("result").and_then(Value::as_object_mut),
         ) && result.contains_key("version")
         {
             result.insert("version".into(), Value::String(recorded.to_string()));
         }
-        let mut expected = expected;
-        if let Some(line) = expected.get_mut("line") {
-            normalise_version(line, &recorded_build);
-        }
+        normalise_version(expected, recorded_build);
         normalise_version(&mut actual, env!("CARGO_PKG_VERSION"));
-        if expected["line"] != actual {
-            let path = first_difference(&expected["line"], &actual, "response").unwrap_or_default();
+        if *expected != actual {
+            let path = first_difference(expected, &actual, "response").unwrap_or_default();
             return Err(divergence(
                 response_number,
                 &format!("first difference at {path}"),
-                expected["line"].clone(),
+                expected.take(),
                 actual,
             ));
         }
-        if let Some(result) = actual["result"].as_object()
+        if let Some(result) = actual.get("result").and_then(Value::as_object)
             && result.contains_key("frame")
         {
             captures.push(result.clone());
@@ -363,6 +387,34 @@ mod tests {
 
     /// A newer build differs from an older trace only in the header's
     /// version, of any length; any other change still shows.
+    #[test]
+    fn malformed_records_report_the_line_without_echoing_bad_input() {
+        let header = r#"{"type":"header","trace_version":1,"record_content":false}"#;
+        let request = r#"{"type":"request","line":{"v":1,"id":"1","op":"hello","args":{}}}"#;
+        for (line, trace) in [
+            (1, "{private".to_string()),
+            (2, format!("{header}\n{{private")),
+            (3, format!("{header}\n{request}\n{{private")),
+        ] {
+            let mut host = Counts {
+                first_correct: 0,
+                revision: 0,
+            };
+            let failure = replay(&trace, &mut host).unwrap_err();
+            assert_eq!(failure.line, line);
+            assert!(failure.reason.contains("column"));
+            assert!(!failure.report().contains("private"));
+        }
+        let mut host = Counts {
+            first_correct: 0,
+            revision: 0,
+        };
+        let missing =
+            replay(&format!("{header}\n{{\"type\":\"request\"}}"), &mut host).unwrap_err();
+        assert_eq!(missing.reason, "missing request body");
+        assert_eq!(host.revision, 0);
+    }
+
     #[test]
     fn only_the_version_is_normalised() {
         let text = |version: &str, tail: &str| json!({"result": {"text": format!("  TODAY   Train{:>30}  \nbody {tail}", version)}});

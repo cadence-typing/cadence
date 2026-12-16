@@ -351,17 +351,14 @@ impl Services for StoreServices {
         }
         // The profile directory is host-specific: diagnostics name the file
         // relative to it, so a journey replays identically anywhere.
-        match cadence_runtime::config_worker::answer(Some(&self.config), request.clone()) {
-            cadence_engine::jobs::JobOutcome::Failed(reason) => {
-                let profile = self
-                    .config
-                    .parent()
-                    .map(|dir| format!("{}/", dir.display()))
-                    .unwrap_or_default();
-                cadence_engine::jobs::JobOutcome::Failed(reason.replace(&profile, "<profile>/"))
-            }
-            other => other,
+        let mut answer =
+            cadence_runtime::config_worker::answer(Some(&self.config), request.clone());
+        if let cadence_engine::jobs::JobOutcome::Failed(reason) = &mut answer
+            && let Some(dir) = self.config.parent()
+        {
+            *reason = reason.replace(&format!("{}/", dir.display()), "<profile>/");
         }
+        answer
     }
 
     fn history(

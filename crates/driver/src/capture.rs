@@ -67,7 +67,22 @@ fn colour(color: Color) -> String {
         Color::Reset => "reset".to_string(),
         Color::Rgb(r, g, b) => format!("#{r:02x}{g:02x}{b:02x}"),
         Color::Indexed(index) => format!("indexed:{index}"),
-        named => format!("{named:?}").to_lowercase(),
+        Color::Black
+        | Color::Red
+        | Color::Green
+        | Color::Yellow
+        | Color::Blue
+        | Color::Magenta
+        | Color::Cyan
+        | Color::Gray
+        | Color::DarkGray
+        | Color::LightRed
+        | Color::LightGreen
+        | Color::LightYellow
+        | Color::LightBlue
+        | Color::LightMagenta
+        | Color::LightCyan
+        | Color::White => format!("{color:?}").to_lowercase(),
     }
 }
 
