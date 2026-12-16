@@ -2,7 +2,7 @@
 rfc: 2026-12-16-serde-refresh
 title: Refresh the locked JSON reader and Serde family
 status: accepted
-implementation: not-started
+implementation: complete
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-16
@@ -24,3 +24,5 @@ No kernel dependency, policy, schema, exported field or wire change. Treat parsi
 ## Decision log
 
 2026-12-16 — Accepted under agent default, [#120](https://github.com/cadence-typing/cadence/issues/120). Keep the [dependency policy](../dependencies.md) intact. No unresolved design blocker.
+
+2026-12-16 — `170a3e0` changed only the four locked versions and checksums. After `./ci prepare`, offline quality, headless and persistence gates passed without an advisory exception. Re-recorded journeys change presentation, build IDs and the startup view digest, not score counters.

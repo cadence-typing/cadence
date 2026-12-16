@@ -69,7 +69,7 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Full numeric keypad practice](2026-11-27-full-numeric-keypad-practice.md) | accepted | complete | [#101](https://github.com/cadence-typing/cadence/issues/101) |
 | — | [Personal transition coaching in daily practice](2026-12-16-personal-transition-coaching.md) | accepted | not-started | [#107](https://github.com/cadence-typing/cadence/issues/107) |
 | — | [Adaptive code practice and fresh snippet checks](2026-12-16-adaptive-code-practice.md) | accepted | not-started | [#108](https://github.com/cadence-typing/cadence/issues/108) |
-| — | [Alder colour in the terminal](2026-12-16-alder-terminal-palette.md) | accepted | not-started | [#117](https://github.com/cadence-typing/cadence/issues/117) |
+| — | [Alder colour in the terminal](2026-12-16-alder-terminal-palette.md) | accepted | complete | [#117](https://github.com/cadence-typing/cadence/issues/117) |
 | — | [Enforce the Cadence dependency order with Tauten](2026-12-16-enforced-layers.md) | accepted | not-started | [#118](https://github.com/cadence-typing/cadence/issues/118) |
-| — | [Show the next action in the terminal and on the website](2026-12-16-session-and-site.md) | accepted | not-started | [#119](https://github.com/cadence-typing/cadence/issues/119) · [site #1](https://github.com/cadence-typing/cadence-typing.github.io/issues/1) |
-| — | [Refresh the locked JSON reader and Serde family](2026-12-16-serde-refresh.md) | accepted | not-started | [#120](https://github.com/cadence-typing/cadence/issues/120) |
+| — | [Show the next action in the terminal and on the website](2026-12-16-session-and-site.md) | accepted | complete | [#119](https://github.com/cadence-typing/cadence/issues/119) · [site #1](https://github.com/cadence-typing/cadence-typing.github.io/issues/1) |
+| — | [Refresh the locked JSON reader and Serde family](2026-12-16-serde-refresh.md) | accepted | complete | [#120](https://github.com/cadence-typing/cadence/issues/120) |

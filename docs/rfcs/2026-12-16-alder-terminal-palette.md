@@ -2,7 +2,7 @@
 rfc: 2026-12-16-alder-terminal-palette
 title: Alder colour in the terminal
 status: accepted
-implementation: not-started
+implementation: complete
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-16
@@ -37,3 +37,5 @@ Keep `dark` as default and `light` as an explicit paper ground even in a dark te
 ## Decision log
 
 2026-12-16 — Accepted under agent default at the owner's request, [#117](https://github.com/cadence-typing/cadence/issues/117). No unresolved blocker.
+
+2026-12-16 — Implemented in `292afd3`. `theme_boundary` checks foreground contrast on all four grounds, painted gutters, normal and native cursor treatments, and colourless error cues. The shared capture suite and PTY gate passed. These are not measurements of a particular monitor or a user's terminal settings.
