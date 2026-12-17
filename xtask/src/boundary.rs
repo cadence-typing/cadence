@@ -1,197 +1,205 @@
-//! Architecture boundary enforcement (A-01).
-//!
-//! The allowed dependency edges are transcribed from the workspace table
-//! in docs/03-architecture.md. Parsing each member's manifest and
-//! asserting the edges keeps the architecture contract executable instead
-//! of aspirational; `cargo xtask boundary` runs it in the `quality` gate.
+//! A-01: Tauten checks tier and layer order. Cadence additionally restricts
+//! the exact dependency graph, even between adapters in the same layer.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::process::Command;
 
-/// Allowed internal dependency edges, keyed by crate name. An edge not
-/// listed here is a violation; absence of an edge is always allowed.
-const ALLOWED_EDGES: &[(&str, &[&str])] = &[
-    // The kernel is the innermost crate: no workspace dependency at all.
-    ("cadence-kernel", &[]),
-    // core depends only on the kernel.
-    ("cadence-core", &["cadence-kernel"]),
-    ("cadence-trainer", &["cadence-core"]),
-    ("cadence-engine", &["cadence-core", "cadence-trainer"]),
-    // data may use engine port DTOs when necessary (A-01).
-    (
-        "cadence-data",
-        &[
-            "cadence-kernel",
-            "cadence-core",
-            "cadence-trainer",
-            "cadence-engine",
-        ],
-    ),
-    ("cadence-tui", &["cadence-engine", "cadence-core"]),
-    (
-        "cadence-runtime",
-        &[
-            "cadence-engine",
-            "cadence-data",
-            "cadence-core",
-            "cadence-trainer",
-        ],
-    ),
-    (
-        "cadence-driver",
-        &[
-            "cadence-engine",
-            "cadence-runtime",
-            "cadence-tui",
-            "cadence-core",
-        ],
-    ),
-    // Composition root may depend on every library crate (decision
-    // 0004); ownership prohibitions from A-01 still apply.
-    (
+use serde::Deserialize;
+
+struct Member {
+    name: &'static str,
+    tier: &'static str,
+    layer: &'static str,
+    allowed: &'static [&'static str],
+}
+
+const fn member(
+    name: &'static str,
+    tier: &'static str,
+    layer: &'static str,
+    allowed: &'static [&'static str],
+) -> Member {
+    Member {
+        name,
+        tier,
+        layer,
+        allowed,
+    }
+}
+
+const KERNEL: &str = "cadence-kernel";
+const CORE: &str = "cadence-core";
+const TRAINER: &str = "cadence-trainer";
+const ENGINE: &str = "cadence-engine";
+const DATA: &str = "cadence-data";
+const TUI: &str = "cadence-tui";
+const RUNTIME: &str = "cadence-runtime";
+const DRIVER: &str = "cadence-driver";
+
+/// Innermost first, with the two adapters deliberately at the same depth.
+const MEMBERS: &[Member] = &[
+    member(KERNEL, "kernel", "kernel", &[]),
+    member(CORE, "core", "core", &[KERNEL]),
+    member(TRAINER, "core", "planning", &[CORE]),
+    member(ENGINE, "core", "reducer", &[CORE, TRAINER]),
+    member(DATA, "edge", "adapters", &[KERNEL, CORE, TRAINER, ENGINE]),
+    member(TUI, "edge", "adapters", &[ENGINE, CORE]),
+    member(RUNTIME, "edge", "runtime", &[ENGINE, DATA, CORE, TRAINER]),
+    member(DRIVER, "edge", "driver", &[ENGINE, RUNTIME, TUI, CORE]),
+    member(
         "cadence",
-        &[
-            "cadence-core",
-            "cadence-engine",
-            "cadence-trainer",
-            "cadence-runtime",
-            "cadence-driver",
-            "cadence-tui",
-            "cadence-data",
-        ],
+        "edge",
+        "application",
+        &[CORE, ENGINE, TRAINER, RUNTIME, DRIVER, TUI, DATA],
     ),
-    // xtask owns gate/receipt tooling; it may read core/trainer types
-    // to run the corpus/verify gates. It is never a runtime dependency
-    // of the application (A-01 "must not own" column).
-    ("xtask", &["cadence-core", "cadence-trainer"]),
+    member("xtask", "edge", "tooling", &[CORE, TRAINER]),
 ];
 
-/// Parses workspace member manifests and asserts every internal edge is
-/// allowed. External dependencies are unconstrained here; licence and
-/// pin audits are separate gates.
+#[derive(Deserialize)]
+struct Workspace {
+    packages: Vec<Package>,
+    metadata: serde_json::Value,
+}
+
+#[derive(Deserialize)]
+struct Package {
+    name: String,
+    dependencies: Vec<Dependency>,
+    metadata: serde_json::Value,
+}
+
+#[derive(Deserialize)]
+struct Dependency {
+    // Cargo reports the actual package here, with any alias in `rename`.
+    name: String,
+    kind: Option<String>,
+}
+
+/// Ask Cargo for every member and its declared dependencies, including
+/// inactive targets, inherited names, optional and build dependencies.
+/// No lock update, registry access or per-platform graph pruning.
 pub fn check() -> Result<(), String> {
-    let root = workspace_root()?;
-    let members = member_manifests(&root)?;
-    let mut violations = Vec::new();
-    for (name, deps) in &members {
-        let allowed = ALLOWED_EDGES
+    let output = Command::new(env!("CARGO"))
+        .args([
+            "metadata",
+            "--format-version=1",
+            "--locked",
+            "--offline",
+            "--no-deps",
+        ])
+        .output()
+        .map_err(|e| format!("cargo metadata: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "cargo metadata failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+    let workspace =
+        serde_json::from_slice(&output.stdout).map_err(|e| format!("cargo metadata: {e}"))?;
+    validate(&workspace)
+}
+
+fn validate(workspace: &Workspace) -> Result<(), String> {
+    let mut layers: Vec<_> = MEMBERS.iter().map(|m| m.layer).collect();
+    layers.dedup();
+    if workspace.metadata.pointer("/tauten/layers") != Some(&serde_json::json!(layers)) {
+        return Err(format!("expected Tauten layers in order: {layers:?}"));
+    }
+    let mut unseen: BTreeSet<_> = MEMBERS.iter().map(|m| m.name).collect();
+    for package in &workspace.packages {
+        let name = package.name.as_str();
+        let expected = MEMBERS
             .iter()
-            .find(|(allowed_name, _)| allowed_name == name)
-            .map(|(_, allowed)| *allowed)
-            .ok_or_else(|| {
-                format!("unknown workspace crate {name:?}: register it in ALLOWED_EDGES")
-            })?;
-        for dep in deps {
-            if dep.starts_with("cadence") && !allowed.contains(&dep.as_str()) {
-                violations.push(format!("{name} -> {dep} is not an allowed edge"));
+            .find(|m| m.name == name)
+            .ok_or_else(|| format!("unknown workspace member {name}"))?;
+        if !unseen.remove(name) {
+            return Err(format!("duplicate workspace member {name}"));
+        }
+        for (key, wanted) in [("tier", expected.tier), ("layer", expected.layer)] {
+            let actual = package
+                .metadata
+                .pointer(&format!("/tauten/{key}"))
+                .and_then(serde_json::Value::as_str);
+            if actual != Some(wanted) {
+                return Err(format!(
+                    "{name}: expected Tauten {key} {wanted}, got {actual:?}"
+                ));
+            }
+        }
+        for dep in &package.dependencies {
+            // Test fixtures may assemble several layers. No production or
+            // build dependency is permitted in the translated kernel.
+            if dep.kind.as_deref() == Some("dev") {
+                continue;
+            }
+            let internal = MEMBERS.iter().any(|m| m.name == dep.name);
+            if name == KERNEL || (internal && !expected.allowed.contains(&dep.name.as_str())) {
+                return Err(format!("{name} -> {} is not an allowed edge", dep.name));
             }
         }
     }
-    for (name, _) in ALLOWED_EDGES {
-        if !members.contains_key(*name) {
-            violations.push(format!("declared crate {name:?} is not a workspace member"));
-        }
+    if !unseen.is_empty() {
+        return Err(format!("missing workspace members: {unseen:?}"));
     }
-    if violations.is_empty() {
-        Ok(())
-    } else {
-        Err(format!(
-            "architecture boundary violations (docs/03-architecture.md A-01):\n  {}",
-            violations.join("\n  ")
-        ))
-    }
+    Ok(())
 }
 
-/// Workspace root, located relative to this executable's manifest dir.
-fn workspace_root() -> Result<PathBuf, String> {
-    let mut dir = std::env::var("CARGO_MANIFEST_DIR")
-        .map(PathBuf::from)
-        .map_err(|_unset| "CARGO_MANIFEST_DIR not set; run via cargo xtask".to_string())?;
-    dir.pop();
-    Ok(dir)
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-use std::path::PathBuf;
-
-/// Maps each member crate name to its internal dependency names.
-fn member_manifests(root: &Path) -> Result<BTreeMap<String, Vec<String>>, String> {
-    let workspace_path = root.join("Cargo.toml");
-    let text = std::fs::read_to_string(&workspace_path)
-        .map_err(|error| format!("cannot read {}: {error}", workspace_path.display()))?;
-    let value: toml::Table = text
-        .parse()
-        .map_err(|error| format!("cannot parse {}: {error}", workspace_path.display()))?;
-    let mut members: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    let globs: Vec<String> = value
-        .get("workspace")
-        .and_then(|w| w.get("members"))
-        .and_then(|m| m.as_array())
-        .map(|entries| {
-            entries
+    fn workspace() -> Workspace {
+        let mut layers: Vec<_> = MEMBERS.iter().map(|m| m.layer).collect();
+        layers.dedup();
+        Workspace {
+            packages: MEMBERS
                 .iter()
-                .filter_map(|entry| entry.as_str().map(String::from))
-                .collect()
-        })
-        .ok_or_else(|| "workspace members missing".to_string())?;
-    for glob in globs {
-        let pattern = root.join(&glob);
-        let matched: Vec<PathBuf> = expand_member_pattern(&pattern)?;
-        for manifest_dir in matched {
-            let path = manifest_dir.join("Cargo.toml");
-            let text = std::fs::read_to_string(&path)
-                .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
-            let value: toml::Table = text
-                .parse()
-                .map_err(|error| format!("cannot parse {}: {error}", path.display()))?;
-            let name = value
-                .get("package")
-                .and_then(|p| p.get("name"))
-                .and_then(|n| n.as_str())
-                .ok_or_else(|| format!("package name missing in {}", path.display()))?
-                .to_string();
-            let mut deps: Vec<String> = Vec::new();
-            // Test fixtures may assemble several layers; only shipping
-            // dependencies are constrained by the runtime graph.
-            for section in ["dependencies", "build-dependencies"] {
-                if let Some(map) = value.get(section).and_then(|d| d.as_table()) {
-                    for key in map.keys() {
-                        if key.starts_with("cadence") {
-                            deps.push(key.clone());
-                        }
-                    }
-                }
-            }
-            if !deps.is_empty() {
-                members.entry(name).or_default().extend(deps);
-            } else {
-                members.entry(name).or_default();
-            }
+                .map(|m| Package {
+                    name: m.name.to_owned(),
+                    dependencies: Vec::new(),
+                    metadata: serde_json::json!({"tauten":{"tier":m.tier,"layer":m.layer}}),
+                })
+                .collect(),
+            metadata: serde_json::json!({"tauten":{"layers":layers}}),
         }
     }
-    Ok(members)
-}
 
-/// Expands one workspace-member entry: a literal directory resolves to
-/// itself; a trailing `crates/*` style pattern expands to child
-/// directories containing a manifest. Unknown shapes resolve to nothing
-/// and are caught by the membership check in [`check`].
-fn expand_member_pattern(pattern: &Path) -> Result<Vec<PathBuf>, String> {
-    if pattern.is_dir() {
-        return Ok(vec![pattern.to_path_buf()]);
-    }
-    let Some(parent) = pattern.parent() else {
-        return Ok(Vec::new());
-    };
-    if pattern.file_name().and_then(|name| name.to_str()) != Some("*") {
-        return Ok(Vec::new());
-    }
-    let mut hits = Vec::new();
-    let read = std::fs::read_dir(parent)
-        .map_err(|error| format!("cannot read {}: {error}", parent.display()))?;
-    for entry in read.flatten() {
-        if entry.path().join("Cargo.toml").is_file() {
-            hits.push(entry.path());
+    #[test]
+    fn missing_or_wrong_authority_is_not_just_a_change_of_label() {
+        let mut ws = workspace();
+        assert!(validate(&ws).is_ok());
+        let original = ws.packages[0].metadata.clone();
+        for invalid in [
+            serde_json::Value::Null,
+            serde_json::json!({"tauten":{"tier":"edge","layer":"kernel"}}),
+            serde_json::json!({"tauten":{"tier":"kernel","layer":"core"}}),
+        ] {
+            ws.packages[0].metadata = invalid;
+            assert!(validate(&ws).is_err());
         }
+        ws.packages[0].metadata = original;
+        ws.metadata = serde_json::Value::Null;
+        assert!(validate(&ws).is_err());
     }
-    Ok(hits)
+
+    #[test]
+    fn renamed_target_build_edge_cannot_cross_between_adapters() -> Result<(), String> {
+        let mut ws = workspace();
+        let dependency: Dependency = serde_json::from_value(serde_json::json!({
+            "name": DATA, "rename":"history", "kind":"build", "target":"cfg(windows)"
+        }))
+        .map_err(|e| e.to_string())?;
+        let tui = ws
+            .packages
+            .iter_mut()
+            .find(|p| p.name == TUI)
+            .ok_or("missing tui")?;
+        tui.dependencies.push(dependency);
+        assert_eq!(
+            validate(&ws),
+            Err(format!("{TUI} -> {DATA} is not an allowed edge"))
+        );
+        Ok(())
+    }
 }

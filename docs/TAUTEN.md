@@ -12,7 +12,7 @@ established. Read the badge column literally.
 
 | What | Pin | Why |
 |---|---|---|
-| `cargo-tauten` | crates.io `0.2.0`, installed with `cargo +1.98.0 install --locked --version 0.2.0 cargo-tauten` | The version `tauten/docs/ADOPTING.md` documents for the advisory trial and CI check; a released, checksummed crate rather than a git revision. |
+| `cargo-tauten` | crates.io `0.10.0` for check, `0.2.0` for proofs | Layer-aware check (#118); keep the existing proof runner and its recorded inputs separate. |
 | Rust for the tool only | `1.98.0` (already present via rustup; not the default) | cargo-tauten 0.2.0 declares `rust-version = 1.98`. The product keeps `rust-toolchain.toml` at 1.97.1 and its Docker image unchanged. Run the tool as `cargo +1.98.0 tauten ...`. |
 | Proof image | `ghcr.io/tauten-dev/proofs-toolchain:lean-4.35.0-aeneas-c5eb4a2-charon-8cae8fd`, local image id `sha256:5c1fd168f399e028db85e4a76c8e742abc7bdf93207e5270e54b36636b40a2d8` | The image tauten's own recipe pins: Lean v4.35.0, Aeneas nightly-2026.11.07-c5eb4a2, Charon 8cae8fd on nightly-2026-09-17, mathlib per `proofs/lake-manifest.json`. linux/amd64, about 20 GB unpacked. |
 | Machine-model lemmas | `proofs/Proofs/TautenMachine.lean`, `TautenAssumption.lean`, copied from the 0.2.0 templates | Unused by the Cadence claims today; the gate audits them with everything else. |
@@ -23,7 +23,9 @@ product gates (`docker/docker-compose.yml`); it is a separate, explicitly
 networked step. Making it a pinned offline Compose service is an open item
 (see "Limits").
 
-## Tiers
+## Tiers and layers
+
+[Decision #118](rfcs/2026-12-16-enforced-layers.md) adds a second axis: tiers restrict authority, layers restrict dependencies even within a tier. The root manifest orders kernel → core → planning → reducer → adapters → runtime → driver → application → tooling, innermost first. TAU-T004 forbids depending on later layers. `cargo xtask boundary` checks the precise member assignments and edge list using offline Cargo metadata, including renamed, target-specific and build dependencies. Test fixtures may use dev dependencies across layers.
 
 `cargo tauten init` proposes `core` for every library crate and `edge` for
 binaries; the analysis supports a finer split, and the one structural change
@@ -54,14 +56,18 @@ it either way.
 
 ```console
 # the tool (Rust 1.98.0 for the tool only)
-cargo +1.98.0 install --locked --version 0.2.0 cargo-tauten
+cargo +1.98.0 install --locked --version 0.10.0 cargo-tauten
 cargo +1.98.0 tauten check                          # structure + Clippy; must exit 0
 cargo +1.98.0 tauten check --format json            # one diagnostic per line
 cargo +1.98.0 tauten explain TAU-N002
-# the proof gate (Docker, pinned image)
-cargo +1.98.0 tauten proofs extract                 # does the kernel still translate?
-cargo +1.98.0 tauten proofs try --mutants settle-forgives-correction
-cargo +1.98.0 tauten proofs                         # full gate; records proofs/claims.json
+# The proof gate (Docker, pinned image). Cargo can prefer its own bin
+# directory over PATH, so invoke the proof runner by absolute path.
+cargo +1.98.0 install --locked --version 0.2.0 --root "$PWD/target/proof-tools" cargo-tauten
+runner="$PWD/target/proof-tools/bin/cargo-tauten"
+"$runner" tauten --version                          # must print cargo-tauten 0.2.0
+"$runner" tauten proofs extract                     # does the kernel still translate?
+"$runner" tauten proofs try --mutants settle-forgives-correction
+"$runner" tauten proofs                             # full gate; records proofs/claims.json
 sh proofs/refresh.sh                                # regenerate proofs/Extracted after a kernel edit (run cargo fmt first)
 # the product gates, unchanged
 cargo clippy --workspace --all-targets --locked

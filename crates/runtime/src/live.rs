@@ -202,7 +202,7 @@ fn translate(event: Event) -> EventKind {
         Event::Resize(columns, rows) => EventKind::Resized { columns, rows },
         Event::Paste(_) => EventKind::PasteRejected,
         Event::FocusLost => EventKind::FocusLost,
-        _ => EventKind::Key(Key::Other),
+        Event::Mouse(_) | Event::FocusGained => EventKind::Key(Key::Other),
     }
 }
 
@@ -239,6 +239,22 @@ fn translate_key(key: KeyEvent) -> Key {
         KeyCode::Down => Key::Arrow(Direction::Down),
         KeyCode::Left => Key::Arrow(Direction::Left),
         KeyCode::Right => Key::Arrow(Direction::Right),
-        _ => Key::Other,
+        KeyCode::Home
+        | KeyCode::End
+        | KeyCode::PageUp
+        | KeyCode::PageDown
+        | KeyCode::Delete
+        | KeyCode::Insert
+        | KeyCode::F(_)
+        | KeyCode::Null
+        | KeyCode::CapsLock
+        | KeyCode::ScrollLock
+        | KeyCode::NumLock
+        | KeyCode::PrintScreen
+        | KeyCode::Pause
+        | KeyCode::Menu
+        | KeyCode::KeypadBegin
+        | KeyCode::Media(_)
+        | KeyCode::Modifier(_) => Key::Other,
     }
 }

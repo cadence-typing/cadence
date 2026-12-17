@@ -13,6 +13,10 @@ members = [
     "xtask",
 ]
 
+# TAU-T004, innermost first. xtask boundary checks the narrower edge list.
+[workspace.metadata.tauten]
+layers = ["kernel", "core", "planning", "reducer", "adapters", "runtime", "driver", "application", "tooling"]
+
 [workspace.package]
 version = "0.1.0-rc.2"
 edition = "2024"

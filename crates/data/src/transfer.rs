@@ -151,13 +151,11 @@ impl ProgressStore {
                 let backup = Backup::new(&self.connection, &mut target)?;
                 // The source is exclusively owned by this worker; contention is a visible failure,
                 // not a retry loop with sleeps. -1 copies all remaining pages through SQLite.
-                match backup.step(-1)? {
-                    StepResult::Done => {}
-                    other => {
-                        return Err(StoreError::Sql(format!(
-                            "online backup did not finish: {other:?}"
-                        )));
-                    }
+                let step = backup.step(-1)?;
+                if step != StepResult::Done {
+                    return Err(StoreError::Sql(format!(
+                        "online backup did not finish: {step:?}"
+                    )));
                 }
             }
             if schema::inspect(&target)? != SUPPORTED_SCHEMA {

@@ -24,6 +24,8 @@ pub enum ConfigWorkerError {
     Busy,
     /// The worker stopped.
     Disconnected,
+    /// The worker panicked during processing or shutdown.
+    Panicked,
 }
 
 impl std::fmt::Display for ConfigWorkerError {
@@ -32,6 +34,7 @@ impl std::fmt::Display for ConfigWorkerError {
             Self::Spawn(error) => write!(f, "cannot start the settings worker: {error}"),
             Self::Busy => f.write_str("the settings worker is busy"),
             Self::Disconnected => f.write_str("the settings worker stopped"),
+            Self::Panicked => f.write_str("the settings worker panicked"),
         }
     }
 }
@@ -154,9 +157,11 @@ impl ConfigWorker {
     pub fn finish(self) -> Result<(), ConfigWorkerError> {
         drop(self.requests);
         drop(self.results);
+        // As for the save worker, report the failed join without exposing
+        // an arbitrary panic payload (which may include profile contents).
         self.thread
             .join()
-            .map_err(|_| ConfigWorkerError::Disconnected)
+            .map_err(|_panic_payload| ConfigWorkerError::Panicked)
     }
 }
 
