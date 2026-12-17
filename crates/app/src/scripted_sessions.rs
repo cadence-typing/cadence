@@ -53,9 +53,11 @@ fn unit(c: char) -> Result<TrainingChar, Box<dyn std::error::Error>> {
     Ok(TrainingChar::new(c, Layout::Us)?)
 }
 
-/// Plays one session to its end; `slip_every` > 0 mistypes (then corrects)
-/// every n-th key.
-fn play(run: &mut Run, slip_every: u64) -> Result<(), Box<dyn std::error::Error>> {
+/// Plays a session to its end, correcting each injected slip.
+fn play(
+    run: &mut Run,
+    slip: impl Fn(u64, char, &str) -> bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     let mut keys = 0_u64;
     for _ in 0..200_000 {
         let view = run.engine.prepare(MonoTick::from_us(run.now));
@@ -65,7 +67,7 @@ fn play(run: &mut Run, slip_every: u64) -> Result<(), Box<dyn std::error::Error>
                 run.now += 1_000_000;
                 run.send(EventKind::Key(Key::Enter))
             }
-            ScreenView::Practice { spans, .. } => {
+            ScreenView::Practice { spans, status, .. } => {
                 run.now += 200_000;
                 let next = spans.iter().find_map(|span| match span {
                     UnitSpan::Cursor { expected } => Some(*expected),
@@ -75,7 +77,7 @@ fn play(run: &mut Run, slip_every: u64) -> Result<(), Box<dyn std::error::Error>
                     None => run.send(EventKind::Key(Key::Enter)),
                     Some(expected) => {
                         keys += 1;
-                        if slip_every > 0 && keys.is_multiple_of(slip_every) {
+                        if slip(keys, expected, &status.phase_label) {
                             let wrong = if expected == 'x' { 'q' } else { 'x' };
                             run.send(EventKind::Key(Key::Content(unit(wrong)?)));
                             run.now += 200_000;
@@ -121,11 +123,16 @@ fn sessions(profile: &std::path::Path) -> Result<(), Box<dyn std::error::Error>>
     let mut raised = false;
     let mut lowered = false;
     for session in 1..=8_u64 {
+        if session == 8 {
+            standalone_before_probe(profile, &policy)?;
+        }
         let store = ProgressStore::open_in(profile)?;
-        let bootstrap = store.bootstrap(policy.learning.history_window())?;
+        let basis = crate::session::practice_basis(&options, Some(options.layout));
+        let bootstrap = store.bootstrap_for(policy.learning.history_window(), basis)?;
         let day = 20_400;
         options.seed = Some(session);
-        let engine = crate::build_engine(&options, &policy, &bootstrap, day)?;
+        let engine = crate::build_engine(&options, &policy, &bootstrap, day)?
+            .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             engine,
             now: 1,
@@ -154,12 +161,172 @@ fn sessions(profile: &std::path::Path) -> Result<(), Box<dyn std::error::Error>>
             words.and_then(|g| g.target_cpm),
             view.learning.probe_today
         ));
-        play(&mut run, if session == 7 { 8 } else { 0 })?;
+        play(&mut run, |keys, _, _| {
+            session == 7 && keys.is_multiple_of(8)
+        })?;
     }
     if let Some(out) = std::env::var_os("CADENCE_EVIDENCE_OUT") {
         std::fs::write(out, summary.join("\n") + "\n")?;
     }
+    let store = ProgressStore::open_in(profile)?;
+    let after = store.bootstrap_for(
+        60,
+        crate::session::practice_basis(&options, Some(options.layout)),
+    )?;
+    assert_eq!(after.probes.shown.len(), 1);
+    assert_eq!(after.probes.completed_with_prose_since, 0);
     assert_eq!(probes, 1, "{summary:#?}");
     assert!(raised && lowered, "{summary:#?}");
+    Ok(())
+}
+
+fn standalone_before_probe(
+    profile: &std::path::Path,
+    policy: &cadence_trainer::TrainerPolicy,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut options = crate::cli::Options::defaults();
+    options.minutes = Some(5);
+    options.seed = Some(42);
+    let basis = crate::session::practice_basis(&options, Some(options.layout));
+    for name in ["code-rust", "code-shell"] {
+        options.pack = Some(name.into());
+        let store = ProgressStore::open_in(profile)?;
+        let before = store.bootstrap_for(60, basis)?;
+        assert_eq!(before.probes.completed_with_prose_since, 7);
+        assert!(before.probes.shown.is_empty());
+        let day = 20_400;
+        let engine = crate::build_engine(&options, policy, &before, day)?
+            .with_layout(options.layout, crate::session::content_class(&options));
+        let mut run = Run {
+            store,
+            engine,
+            now: 1,
+        };
+        run.send(EventKind::StorageReady {
+            next_session: before.next_session,
+            day,
+            history: before.history,
+        });
+        if name == "code-rust" {
+            play(&mut run, |_, _, _| false)?;
+        } else {
+            run.send(EventKind::Key(Key::Enter));
+            run.now += 200_000;
+            run.send(EventKind::Key(Key::Content(unit('x')?)));
+            run.send(EventKind::Key(Key::Interrupt));
+            run.send(EventKind::Key(Key::Enter));
+        }
+        drop(run);
+        let after = ProgressStore::open_in(profile)?.bootstrap_for(60, basis)?;
+        assert_eq!(after.next_session.get(), before.next_session.get() + 1);
+        assert_eq!(after.history.recent[0].completed, name == "code-rust");
+        assert_eq!(after.probes, before.probes);
+        assert_eq!(after.learner, before.learner);
+        assert_eq!(after.pace_recent, before.pace_recent);
+        assert_eq!(after.pace_targets, before.pace_targets);
+    }
+    Ok(())
+}
+
+#[test]
+fn missed_letters_and_operators_return_after_reopening() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = tempfile::tempdir()?;
+    let policy = crate::parse_policy(crate::POLICY.as_bytes())?;
+    let mut options = crate::cli::Options::defaults();
+    let basis = crate::session::practice_basis(&options, Some(options.layout));
+    for id in 1..=3 {
+        let store = ProgressStore::open_in(dir.path())?;
+        let before = store.bootstrap_for(60, basis)?;
+        assert_eq!(before.learner.sessions.len(), usize::try_from(id - 1)?);
+        let day = 20_400 + i64::try_from(id)?;
+        options.seed = Some(id);
+        let engine = crate::build_engine(&options, &policy, &before, day)?
+            .with_layout(options.layout, crate::session::content_class(&options));
+        let mut run = Run {
+            store,
+            engine,
+            now: 1,
+        };
+        run.send(EventKind::StorageReady {
+            next_session: before.next_session,
+            day,
+            history: before.history,
+        });
+        if id == 3 {
+            let learning = run.engine.prepare(MonoTick::from_us(run.now)).learning;
+            assert!(learning.due_reviews > 0, "{learning:?}");
+            for expected in ['t', '*'] {
+                assert!(
+                    learning
+                        .targets
+                        .iter()
+                        .flat_map(|g| &g.skills)
+                        .any(|s| s.contains(expected)),
+                    "{learning:?}"
+                );
+            }
+            assert!(learning.goals.iter().any(|g| g.target_cpm.is_some()));
+            break;
+        }
+        play(&mut run, |_, key, phase| {
+            phase != "prose" && matches!(key, 't' | '*')
+        })?;
+    }
+    Ok(())
+}
+
+#[test]
+fn packs_ignore_a_due_transfer_probe() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = tempfile::tempdir()?;
+    let imported = dir.path().join("packs/notes");
+    std::fs::create_dir_all(&imported)?;
+    std::fs::write(imported.join("passages.txt"), "One note.\nAnother note.\n")?;
+    let policy = crate::parse_policy(crate::POLICY.as_bytes())?;
+    let store = ProgressStore::open_in(dir.path())?;
+    let empty = store.bootstrap(policy.learning.history_window())?;
+    let mut due = empty.clone();
+    due.probes.completed_with_prose_since = 7;
+    due.pace_targets.push((Track::Prose, 211));
+    let mut options = crate::cli::Options::defaults();
+    options.profile = Some(dir.path().to_owned());
+    options.seed = Some(42);
+    options.minutes = Some(5);
+    options.track = Some(cadence_trainer::Phase::Prose);
+    let day = 20_400;
+    let daily = crate::build_engine(&options, &policy, &due, day)?;
+    assert!(daily.prepare(MonoTick::ORIGIN).learning.probe_today);
+    for name in ["code-rust", "code-shell", "notes"] {
+        options.pack = Some(name.into());
+        let mut first = Vec::new();
+        for history in [&empty, &due] {
+            let mut engine = crate::build_engine(&options, &policy, history, day)?;
+            let view = engine.prepare(MonoTick::ORIGIN);
+            assert!(!view.learning.probe_today && view.learning.goals.is_empty());
+            assert!(!view.learning.adaptive && view.learning.focus.is_empty());
+            assert_eq!(view.learning.due_reviews, 0);
+            assert_eq!(view.phases.iter().map(|p| p.seconds).sum::<u64>(), 300);
+            let start = engine.reduce(EventEnvelope {
+                seq: engine.consumed_events().next()?,
+                at: MonoTick::ORIGIN,
+                kind: EventKind::Key(Key::Enter),
+            });
+            assert!(start.dirty);
+            let screen = engine.prepare(MonoTick::ORIGIN).screen;
+            assert!(matches!(screen, ScreenView::Practice { .. }));
+            first.push((view.phases, screen));
+        }
+        assert_eq!(first[0], first[1], "{name}");
+    }
+    // In this valid policy the probe would replace the entire short
+    // prose slice. Merely checking for a single phase would miss that.
+    let mut full = policy;
+    full.session.phase_seconds = vec![60, 120, 120, 180, 360, 60];
+    full.benchmark.probe_seconds = 300;
+    let pack = crate::build_engine(&options, &full, &due, day)?.prepare(MonoTick::ORIGIN);
+    assert_eq!(pack.phases[0].label, "prose");
+    options.pack = None;
+    let ordinary = crate::build_engine(&options, &full, &due, day)?.prepare(MonoTick::ORIGIN);
+    assert!(ordinary.learning.probe_today);
+    assert!(ordinary.phases.iter().all(|p| p.label != "prose"));
     Ok(())
 }

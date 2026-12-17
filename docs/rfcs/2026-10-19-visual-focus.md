@@ -6,7 +6,7 @@ implementation: complete
 authors:
   - tknawara
 created: 2026-10-19
-updated: 2026-11-24
+updated: 2026-12-16
 issue: "https://github.com/cadence-typing/cadence/issues/21"
 milestone: "0.1.0-alpha.2"
 supersedes: []
@@ -15,7 +15,7 @@ blocked_on: []
 legacy_id: "plan/0001"
 ---
 
-> Backfilled on 2026-11-24 from `plans/0001-*.md`; shipped in `0.1.0-alpha.2`. The text below is the original record and describes its time. Superseded in part: the bitmap typography was replaced by [smooth native text](2026-10-19-smooth-native-text.md). The centered layout, route and modeline remain in force.
+> Backfilled on 2026-11-24 from `plans/0001-*.md`; shipped in `0.1.0-alpha.2`. The text below is the original record and describes its time. Superseded in part: the bitmap typography was replaced by [smooth native text](2026-10-19-smooth-native-text.md). The centered layout, route and modeline remain in force. The [Alder terminal palette](2026-12-16-alder-terminal-palette.md) replaces the mint direction; [session and site](2026-12-16-session-and-site.md) updates the visual hierarchy.
 
 # Visual focus: alpha.2
 

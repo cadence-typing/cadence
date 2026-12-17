@@ -1,25 +1,25 @@
 00 normal |Terminal too small — practice paused.   
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 01 normal |Resize to at least 60 × 18, then Esc to 
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 02 normal |resume.                                 
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 03 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 04 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 05 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 06 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 07 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 08 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 09 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 10 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 11 normal |                                        
-   40×#e0b26a/#0a0d10/
+   40×#e8c272/#201e1c/
 cursor visible=false column=0 row=0

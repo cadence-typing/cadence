@@ -174,13 +174,15 @@ impl Session {
     }
 }
 
+const TODAY: &[u8] = b"Today's practice";
+
 /// Launch, type, quit: the alternate screen and raw mode are entered for
 /// practice and restored on exit.
 #[test]
 fn launch_type_and_quit_restore_the_terminal() -> TestResult {
     let mut session = Session::start(100, 32, &["--utc-offset", "+00:00"])?;
     let at = session.expect(0, ENTER_ALTERNATE)?;
-    let at = session.expect(at, b"Make room for a little practice.")?;
+    let at = session.expect(at, TODAY)?;
     let raw = session.master.get_termios().ok_or("no termios")?;
     assert!(
         !raw.local_flags.contains(LocalFlags::ICANON),
@@ -195,13 +197,13 @@ fn launch_type_and_quit_restore_the_terminal() -> TestResult {
 #[test]
 fn a_resize_redraws_and_too_small_recovers() -> TestResult {
     let mut session = Session::start(100, 32, &["--utc-offset", "+00:00"])?;
-    let at = session.expect(0, b"Make room for a little practice.")?;
+    let at = session.expect(0, TODAY)?;
     session.resize(120, 40)?;
-    let at = session.expect(at, b"Make room for a little practice.")?;
+    let at = session.expect(at, TODAY)?;
     session.resize(40, 12)?;
     let at = session.expect(at, b"Terminal too small")?;
     session.resize(100, 32)?;
-    let at = session.expect(at, b"Make room for a little practice.")?;
+    let at = session.expect(at, TODAY)?;
     session.send(b"q")?;
     session.finish(at)
 }
@@ -212,7 +214,7 @@ fn a_resize_redraws_and_too_small_recovers() -> TestResult {
 fn interrupt_and_termination_restore_the_terminal() -> TestResult {
     // Ctrl-C during practice ends it into the review; Enter saves and exits.
     let mut session = Session::start(100, 32, &["--utc-offset", "+00:00", "--minutes", "5"])?;
-    let at = session.expect(0, b"Make room for a little practice.")?;
+    let at = session.expect(0, TODAY)?;
     session.send(b"\r")?;
     let at = session.expect(at, b"native scaling unavailable")?;
     session.send(b"\x03")?;
@@ -221,7 +223,7 @@ fn interrupt_and_termination_restore_the_terminal() -> TestResult {
     session.finish(at)?;
     // SIGTERM: the documented terminate path saves and restores.
     let mut session = Session::start(100, 32, &["--utc-offset", "+00:00"])?;
-    let at = session.expect(0, b"Make room for a little practice.")?;
+    let at = session.expect(0, TODAY)?;
     let pid = session.child.process_id().ok_or("no child pid")?;
     nix::sys::signal::kill(
         nix::unistd::Pid::from_raw(i32::try_from(pid)?),
@@ -247,7 +249,7 @@ fn the_numpad_phase_takes_the_whole_keypad() -> TestResult {
             "numpad",
         ],
     )?;
-    let at = session.expect(0, b"Make room for a little practice.")?;
+    let at = session.expect(0, TODAY)?;
     let at = session.expect(at, b"digits, decimals and + - * /")?;
     session.send(b"\r")?;
     let at = session.expect(at, b"Enter submits")?;

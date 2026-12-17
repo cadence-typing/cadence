@@ -76,7 +76,7 @@ pub(super) fn paint(
         }
         Durability::Failed { .. } => (
             "SAVE ERROR",
-            style(palette, Role::Error, Role::SelectedBackground).add_modifier(Modifier::BOLD),
+            style(palette, Role::Error, Role::ErrorBackground).add_modifier(Modifier::BOLD),
         ),
     };
     right_segment(
@@ -168,7 +168,7 @@ pub(super) fn paint(
                 left,
                 &mut right,
                 pace.as_str(),
-                style(palette, Role::Focus, Role::Panel),
+                style(palette, Role::Text, Role::Panel),
                 palette,
             );
         }

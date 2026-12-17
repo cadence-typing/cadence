@@ -478,7 +478,7 @@ fn paint_footer(buffer: &mut Buffer, area: Rect, footer: Footer<'_>, palette: Pa
             buffer,
             Rect::new(area.x, y, area.width, 1),
             &message,
-            style(palette, Role::Error),
+            style(palette, Role::Error).bg(palette.color(Role::ErrorBackground)),
         );
         y = y.saturating_add(1);
     } else if let ResolvedTextSize::Fallback(reason) = resolved {

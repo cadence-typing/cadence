@@ -8,6 +8,41 @@ pub use cadence_kernel::comparison::{Basis, same_basis};
 use crate::alphabet::Layout;
 use crate::progress::{ContentClass, Track};
 
+/// The two existing numpad comparison classes (decision 0010).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum Keypad {
+    /// Digits and decimal separator only.
+    #[default]
+    Plain,
+    /// Full keypad, including operators.
+    Full,
+}
+
+/// Requested basis for rebuilding daily evidence. Packs are never a daily
+/// basis. The layout is absent before first-run adoption.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct PracticeBasis {
+    /// Effective layout selected for this plan.
+    pub layout: Option<Layout>,
+    /// Which numpad evidence this plan can use.
+    pub keypad: Keypad,
+}
+
+impl PracticeBasis {
+    /// Compare a single live track using the same proved relation as Progress.
+    #[must_use]
+    pub fn matches(self, layout: Option<Layout>, class: ContentClass, track: Track) -> bool {
+        let requested = match self.keypad {
+            Keypad::Plain => ContentClass::Standard,
+            Keypad::Full => ContentClass::Operators,
+        };
+        same_basis(
+            basis(self.layout, requested, false, [track]),
+            basis(layout, class, false, [track]),
+        )
+    }
+}
+
 const fn layout_code(layout: Option<Layout>) -> u64 {
     match layout {
         None => 0,

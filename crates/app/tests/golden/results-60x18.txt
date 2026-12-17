@@ -1,37 +1,37 @@
 00 normal |  cadence <version>  
-   38×#85d0b4/#0a0d10/bold 22×#7c868e/#0a0d10/
+   38×#efebe3/#201e1c/bold 22×#ada79e/#201e1c/
 01 normal |────────────────────────────────────────────────────────────
-   38×#85d0b4/#0a0d10/bold 22×#7c868e/#0a0d10/
+   60×#53504b/#201e1c/
 02 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 03 normal |                       Session review                       
-   2×#d6dce0/#0a0d10/ 56×#85d0b4/#0a0d10/bold 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#efebe3/#201e1c/bold 2×#efebe3/#201e1c/
 04 normal |       0:00 active · ended early, saved as unfinished       
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
-05 normal |  ──────CORRECT SPEED───────    ───FIRST-PASS ACCURACY────  
-   2×#d6dce0/#0a0d10/ 6×#3a424a/#101418/ 13×#7c868e/#101418/ 7×#3a424a/#101418/ 4×#d6dce0/#0a0d10/ 3×#3a424a/#101418/ 19×#7c868e/#101418/ 4×#3a424a/#101418/ 2×#d6dce0/#0a0d10/
-06 normal |             60.0                         100.0%            
-   2×#d6dce0/#0a0d10/ 11×#d6dce0/#101418/ 4×#85d0b4/#101418/bold 11×#d6dce0/#101418/ 4×#d6dce0/#0a0d10/ 10×#d6dce0/#101418/ 6×#85d0b4/#101418/bold 10×#d6dce0/#101418/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
+05 normal |  ───FIRST-PASS ACCURACY────    ──────CORRECT SPEED───────  
+   2×#efebe3/#201e1c/ 3×#53504b/#2a2826/ 19×#ada79e/#2a2826/ 4×#53504b/#2a2826/ 4×#efebe3/#201e1c/ 6×#53504b/#2a2826/ 13×#ada79e/#2a2826/ 7×#53504b/#2a2826/ 2×#efebe3/#201e1c/
+06 normal |            100.0%                         60.0             
+   2×#efebe3/#201e1c/ 10×#efebe3/#2a2826/ 6×#efebe3/#2a2826/bold 10×#efebe3/#2a2826/ 4×#efebe3/#201e1c/ 11×#efebe3/#2a2826/ 4×#efebe3/#2a2826/bold 11×#efebe3/#2a2826/ 2×#efebe3/#201e1c/
 07 normal |                                                            
-   2×#d6dce0/#0a0d10/ 26×#d6dce0/#101418/ 4×#d6dce0/#0a0d10/ 26×#d6dce0/#101418/ 2×#d6dce0/#0a0d10/
-08 normal |      WPM · typing tracks          Mistakes stay counted    
-   2×#d6dce0/#0a0d10/ 26×#7c868e/#101418/ 4×#d6dce0/#0a0d10/ 26×#7c868e/#101418/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 26×#efebe3/#2a2826/ 4×#efebe3/#201e1c/ 26×#efebe3/#2a2826/ 2×#efebe3/#201e1c/
+08 normal |     Mistakes stay counted          WPM · typing tracks     
+   2×#efebe3/#201e1c/ 26×#ada79e/#2a2826/ 4×#efebe3/#201e1c/ 26×#ada79e/#2a2826/ 2×#efebe3/#201e1c/
 09 normal |  ──────────────────────────    ──────────────────────────  
-   2×#d6dce0/#0a0d10/ 26×#3a424a/#101418/ 4×#d6dce0/#0a0d10/ 26×#3a424a/#101418/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 26×#53504b/#2a2826/ 4×#efebe3/#201e1c/ 26×#53504b/#2a2826/ 2×#efebe3/#201e1c/
 10 normal |  Track      Acc     Pace        Fixes vs last time         
-   2×#d6dce0/#0a0d10/ 10×#7c868e/#0a0d10/ 1×#d6dce0/#0a0d10/ 7×#7c868e/#0a0d10/ 1×#d6dce0/#0a0d10/ 11×#7c868e/#0a0d10/ 1×#d6dce0/#0a0d10/ 5×#7c868e/#0a0d10/ 1×#d6dce0/#0a0d10/ 19×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 10×#ada79e/#201e1c/ 1×#efebe3/#201e1c/ 7×#ada79e/#201e1c/ 1×#efebe3/#201e1c/ 11×#ada79e/#201e1c/ 1×#efebe3/#201e1c/ 5×#ada79e/#201e1c/ 1×#efebe3/#201e1c/ 19×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 11 normal |  words      100.0%  60.0 WPM    0     first time           
-   2×#d6dce0/#0a0d10/ 10×#85d0b4/#0a0d10/ 21×#d6dce0/#0a0d10/ 5×#7c868e/#0a0d10/ 1×#d6dce0/#0a0d10/ 19×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   33×#efebe3/#201e1c/ 5×#ada79e/#201e1c/ 1×#efebe3/#201e1c/ 19×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 12 normal |             No slips on key pairs this session.            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 13 normal |    3 keys recorded · 0 missed words scheduled for review   
-   2×#d6dce0/#0a0d10/ 56×#7c868e/#0a0d10/ 2×#d6dce0/#0a0d10/
+   2×#efebe3/#201e1c/ 56×#ada79e/#201e1c/ 2×#efebe3/#201e1c/
 14 normal |                     Enter  Save & exit                     
-   19×#d6dce0/#0a0d10/ 22×#85d0b4/#28343a/bold 19×#d6dce0/#0a0d10/
+   19×#efebe3/#201e1c/ 22×#eda06e/#201e1c/bold+reverse 19×#efebe3/#201e1c/
 15 normal |                                                            
-   60×#d6dce0/#0a0d10/
+   60×#efebe3/#201e1c/
 16 normal | REVIEW  session review               │ 0:00 active │ saved 
-   8×#85d0b4/#101418/bold+reverse 30×#d6dce0/#101418/ 1×#3a424a/#101418/ 13×#d6dce0/#101418/ 1×#3a424a/#101418/ 7×#7c868e/#101418/
+   8×#eda06e/#2a2826/bold+reverse 30×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 13×#efebe3/#2a2826/ 1×#53504b/#2a2826/ 7×#ada79e/#2a2826/
 17 normal | Enter / Esc save & exit                                    
-   1×#7c868e/#0a0d10/ 23×#d6dce0/#0a0d10/ 36×#7c868e/#0a0d10/
+   1×#ada79e/#201e1c/ 23×#efebe3/#201e1c/ 36×#ada79e/#201e1c/
 cursor visible=false column=0 row=0

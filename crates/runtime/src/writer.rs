@@ -82,7 +82,7 @@ impl SaveWorker {
     pub fn open(
         profile: Option<PathBuf>,
         learner_window: usize,
-        layout: Option<cadence_core::Layout>,
+        basis: cadence_core::comparison::PracticeBasis,
         audit: Vec<(&'static str, String)>,
     ) -> Result<(Self, StoreBootstrap), WriterError> {
         let (requests, incoming) =
@@ -96,7 +96,7 @@ impl SaveWorker {
                 writer_loop(
                     profile,
                     learner_window,
-                    (layout, audit),
+                    (basis, audit),
                     incoming,
                     (outgoing, answers),
                     startup,
@@ -215,7 +215,10 @@ fn slow_save_fault() -> Option<(u64, std::time::Duration)> {
 fn writer_loop(
     profile: Option<PathBuf>,
     learner_window: usize,
-    (layout, audit): (Option<cadence_core::Layout>, Vec<(&'static str, String)>),
+    (basis, audit): (
+        cadence_core::comparison::PracticeBasis,
+        Vec<(&'static str, String)>,
+    ),
     requests: Receiver<Request>,
     (results, answers): (SyncSender<SaveResult>, SyncSender<HistoryAnswer>),
     startup: SyncSender<Result<StoreBootstrap, StoreError>>,
@@ -224,13 +227,13 @@ fn writer_loop(
         // The first chosen layout adopts the history recorded before
         // layouts existed (#77).
         let next = store.bootstrap(1)?.next_session;
-        if let Some(layout) = layout {
+        if let Some(layout) = basis.layout {
             store.adopt_unspecified(layout, next)?;
         }
         // Score-affecting settings changes are recorded at the session they
         // first apply to (#79).
         store.audit_settings(next, &audit)?;
-        let bootstrap = store.bootstrap_for(learner_window, layout)?;
+        let bootstrap = store.bootstrap_for(learner_window, basis)?;
         Ok((store, bootstrap))
     });
     let mut store = match opened {

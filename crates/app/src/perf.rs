@@ -263,7 +263,7 @@ fn measure(home: &Path, output: &Path, busy: Duration) -> Result<(), Box<dyn Err
     let (worker, bootstrap) = SaveWorker::open(
         Some(home.to_path_buf()),
         policy.learning.history_window(),
-        None,
+        cadence_core::comparison::PracticeBasis::default(),
         Vec::new(),
     )?;
     let mut options = crate::cli::Options::defaults();
