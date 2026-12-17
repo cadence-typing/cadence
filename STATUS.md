@@ -9,16 +9,16 @@ handover's proof, vocabulary-vetting, adaptation, or qualification obligations.
 This ledger supersedes those completion claims; the original handover stays
 unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
-## Unreleased work · 2026-12-16
+## Unreleased work · 2026-12-17
 
-The following are branch results, **not** claims about the rc.2 download or a new release.
+These results do not describe the rc.2 download or qualify a new release.
 
 | Tracking | Implementation and evidence |
 |---|---|
 | #109, #110 | `129d71c`: before the fix the full-keypad eight-session journey had no baseline or probe, and the due-probe pack failed single-track validation. `scripted_sessions` now exercises reopening, corrected letter/operator misses, due words, both pack endings, all three pack kinds and a full-slice probe. `data::tests::daily` checks mixed layouts, modes, synthetic runs and permanent exposure. Tested mapping to existing `same_basis`, `pace::decide` and `benchmark::due`; no new kernel theorem. |
-| #117, #119 | `292afd3`: shared dark/light palette, compact phase location and accuracy-first review. `theme_boundary`, 60×18 and 100×32 golden frames, 12 headless replays and the Linux PTY gate passed. [Website PR](https://github.com/cadence-typing/cadence-typing.github.io/pull/2) checked in local Chrome; not a deployment receipt. |
+| #117, #119 | `292afd3`: shared dark/light palette, compact phase location and accuracy-first review. `theme_boundary`, 60×18 and 100×32 golden frames, 12 headless replays and the Linux PTY gate passed. [Pages deployed `b2816e5`](https://github.com/cadence-typing/cadence-typing.github.io/actions/runs/50019441112). Live Chrome at 1252 and 375 px: homepage and install anchor rendered, no horizontal overflow at 375 px. Served installer SHA-256 matched `install.sh` at `1919d55`. |
 | #120 | `170a3e0`: scoped Serde lock refresh. Initial quality failed on three JSON advisories and yanked 1.0.229 crates. With the refreshed cache `./ci quality`, `./ci gate headless`, `persistence-linux`, `pty-linux` and `verify` passed, including negative calibrations where defined. The verify result is for the unchanged kernel (80 claims at `7c53fc7a`), **not** the separate #118 layer-manifest candidate. |
-| #118 | [Layer enforcement](rfcs/2026-12-16-enforced-layers.md): `6c342d4` (layer declarations) and `b01d8d9` (exact graph). Real TAU-T004 and conditional renamed-edge negatives rejected. Adapter diagnostics fixed, 442 workspace tests passed. The clean-target checker still rejects the old proof record (TAU-R003). Extraction and drift, Lean build and audit passed for `6c342d4`; mutation gate and fresh receipt pending. Do not qualify this branch from the earlier `verify` row. |
+| #118 | [Layer enforcement](rfcs/2026-12-16-enforced-layers.md): `6c342d4` (layer declarations) and `b01d8d9` (exact graph). Real TAU-T004 and conditional renamed-edge negatives rejected. Adapter diagnostics fixed, 442 workspace tests passed. TAU-R003 rejected the stale record. The first run at `6c342d4` used the wrong runner and was stopped; no results reused. At `ecdb2cc`, pinned 0.2.0 extraction, drift, build, audit and 159 mutants passed (80/80 claims proved), as did the [independent CI proof gate](https://github.com/cadence-typing/cadence/actions/runs/49920323885). Fresh-target 0.10.0 check, exact boundary, Docker verify, quality and headless passed with the new receipt. The layer rules are checked, not Lean theorems. |
 | #107, #108 | [Personal transitions](rfcs/2026-12-16-personal-transition-coaching.md) and [adaptive code practice](rfcs/2026-12-16-adaptive-code-practice.md) are accepted designs, not shipped modes. |
 
 ## Try the feedback binary

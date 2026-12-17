@@ -60,12 +60,14 @@ cargo +1.98.0 install --locked --version 0.10.0 cargo-tauten
 cargo +1.98.0 tauten check                          # structure + Clippy; must exit 0
 cargo +1.98.0 tauten check --format json            # one diagnostic per line
 cargo +1.98.0 tauten explain TAU-N002
-# the proof gate (Docker, pinned image; run these in a separate shell)
+# The proof gate (Docker, pinned image). Cargo can prefer its own bin
+# directory over PATH, so invoke the proof runner by absolute path.
 cargo +1.98.0 install --locked --version 0.2.0 --root "$PWD/target/proof-tools" cargo-tauten
-export PATH="$PWD/target/proof-tools/bin:$PATH"
-cargo +1.98.0 tauten proofs extract                 # does the kernel still translate?
-cargo +1.98.0 tauten proofs try --mutants settle-forgives-correction
-cargo +1.98.0 tauten proofs                         # full gate; records proofs/claims.json
+runner="$PWD/target/proof-tools/bin/cargo-tauten"
+"$runner" tauten --version                          # must print cargo-tauten 0.2.0
+"$runner" tauten proofs extract                     # does the kernel still translate?
+"$runner" tauten proofs try --mutants settle-forgives-correction
+"$runner" tauten proofs                             # full gate; records proofs/claims.json
 sh proofs/refresh.sh                                # regenerate proofs/Extracted after a kernel edit (run cargo fmt first)
 # the product gates, unchanged
 cargo clippy --workspace --all-targets --locked

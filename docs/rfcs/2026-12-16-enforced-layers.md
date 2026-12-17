@@ -2,10 +2,10 @@
 rfc: 2026-12-16-enforced-layers
 title: Enforce the Cadence dependency order with Tauten
 status: accepted
-implementation: in-progress
+implementation: complete
 authors: [astra]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 issue: https://github.com/cadence-typing/cadence/issues/118
 milestone: 0.1.0-rc.3
 supersedes: []
@@ -46,3 +46,5 @@ On 2026-12-16, `cargo xtask boundary` accepted the workspace. In an isolated cop
 ## Compatibility and decision log
 
 No learner-visible behaviour, persisted data or CLI change. Revert checker pin and metadata together if necessary. 2026-12-16 — Accepted by agent default, [#118](https://github.com/cadence-typing/cadence/issues/118). The existing tiers express authority but not the order within each tier. No unresolved design blocker.
+
+2026-12-17 — Implemented in [#122](https://github.com/cadence-typing/cadence/pull/122). The pinned runner proved 80 claims with 159 mutants at `ecdb2cc`. Only the candidate identity and fingerprints changed in the proof record. With it, both the clean-target layer-aware check and `./ci gate verify` passed. [The commands](../TAUTEN.md#commands) invoke the proof binary directly to prevent Cargo selecting a different installation.
