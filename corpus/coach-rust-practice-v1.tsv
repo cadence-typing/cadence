@@ -1,0 +1,45 @@
+rust-d23528cb778e47c216384af41343cc0757314dc78eac235ca473054b4b71e57c	practice	mapping	path	let root = std::path::Path::new("assets");
+rust-4bfd3c37194642c835f6c7e14b2e2db8a61b3870ffff93d77ab2464d8f9e8f6e	practice	mapping	flag	if let Mode::Read = mode { open_view(); }
+rust-f8351f22c7b63b9941e000c60bec6285e73262b02f03436b2d8124bae0aac3a7	practice	mapping	constructor	let next = Box::new(Node::empty());
+rust-f8f716380985be153256f5fea9c3afc812cd38996e46e652285ecf9731da8856	practice	mapping	import	use std::collections::{HashMap, HashSet};
+rust-8bb0eece86a654190795318bbe02837b6ddcff1f3ee09891a9ad020a674aa2f7	practice	mapping	trait	trait Paint {\n    fn tint(&self) -> Color;\n}
+rust-a3d1bab58979294f2836e53084fb4797dc8f30d3fd277ffef8b8d49975e69e2b	practice	mapping	result	fn parse_id(text: &str) -> Option<u32> {\n    text.parse().ok()\n}
+rust-8c620eab2fd82e20ed64afb4d0ec2d68321977c28da2c9f121cb0bdc3b37606c	practice	mapping	radius	let area = |r: f64| -> f64 { r * r * pi };
+rust-430da5f0414ecff457541cc7facb29a0fbd3f2b34ed9d0b62254048e19e8afca	practice	mapping	callback	type Visit = fn(&Node) -> bool;
+rust-f7fc53ca8e2817687a25b6ced340bf0d0357ebac176ccf29434d8e656095bd76	practice	mapping	key	match key { 'q' => quit(), _ => draw() }
+rust-ca489d76f26e7daebb625112befaebb230bcdf8903472c57d939358879d4fdec	practice	mapping	read	match file.read(buf) {\n    Ok(0) => break,\n    Ok(n) => emit(n),\n    Err(e) => return Err(e),\n}
+rust-d9bd0aa2f21dbef937c9871a12534972abbede326d32f9d85f188543dc4d8a9f	practice	mapping	token	matches!(token, Token::End | Token::Stop)
+rust-04a892d52c5e3d5b06defc15ba3d0929d188b1449e8bf09b726496bf3f795f33	practice	mapping	option	let path = match config.path {\n    Some(p) => p,\n    None => default_path(),\n};
+rust-21cbbbd284c951601a9b83416f534b31570b3bc1c397a23001dac84f4c6f194c	practice	guard	retry	while ticks <= limit && state != State::Done {\n    tick();\n}
+rust-ebb2317d0b9d5358204f561800757bdd7a6e66d564814bdea0f85caccf9723fe	practice	guard	size	if width >= target || height >= target { fit(); }
+rust-8664faf42c3ca64bd06f8bd3ad58ecafbdce31a796befd3e66e8fc02af791fa5	practice	guard	point	let inside = x >= left && x <= right;
+rust-d1e4146abed69a0ac0ebf76ce66ac84b34de87a1c9f596c8712c633afad78b9b	practice	guard	origin	if dx != 0 || dy != 0 { move_by(dx, dy); }
+rust-5f5e7e3f5c814834d65b7606f27e747505934a12c4106e3ee25361941b323c70	practice	guard	stale	let stale = saved != current;
+rust-41d5ed8a6aa472578ad8386e9a1da88d9833430022c446e1de049262a56b74d5	practice	guard	limit	assert!(buffer.len() <= capacity);
+rust-db51d437e054d74c170402985edfbbea8e12b583ca44a81330a13b22689c170d	practice	guard	missing	let fallback = item.unwrap_or_else(|| make_item());
+rust-c1692007db94a19fa67c80267ef69d10db2ffbf377cb8262011178d0e6babd3a	practice	guard	order	let ordered = items.windows(2).all(|w| w[0] <= w[1]);
+rust-f8216928e127bc58aad396405a28c51817cd5df948f955892a47944754ad70f0	practice	guard	timeout	if elapsed >= timeout { return None; }
+rust-802d5ee204742c601f4f60cdcd4a7daa4827bda452929ee4e55d0299878a3ea3	practice	mapping	header	use std::io::{self, Read, Write};
+rust-8d924f0f5ae14af665384befc80cf567dc55e90ff0d1cda9729fd24dbb9d944b	practice	mapping	scale	let scale = f64::from(width) / f64::from(height);
+rust-1e5819881be7738c170d81f50a00035a9cb1db4535e1a6877f5ff2dfa5c96701	practice	mapping	decode	let text = std::str::from_utf8(bytes)?;
+rust-ee0c5e4d1b32a31bf1e6907ed80179392f8c956f4fd191c5ee64037d6ea7f124	practice	mapping	cache	let mut seen = HashSet::<String>::new();
+rust-dd0085e3fd944c2a4f86d2ab8e61f18d013838857c898cc3ed83813ca7e9511e	practice	mapping	closed	let mut closed = Vec::with_capacity(limit);
+rust-0d936eedc83ea33396e4154b23d2d756c839e974f29b6b769ac74733139442cd	practice	mapping	compare	match a.cmp(&b) {\n    Ordering::Equal => same(),\n    _ => next(),\n}
+rust-531e8af018761ffcd6f275ac6b52565c7e7879d714627fe8a4db4648a4408ba0	practice	mapping	style	match level {\n    0..=3 => "low",\n    4..=7 => "mid",\n    _ => "high",\n}
+rust-20b8c00a8092d63e0fa372c20c019701dc15c4d1dfa27a8f8ceca5ee96597a7f	practice	mapping	control	match action {\n    Action::Move(dx, dy) => shift(dx, dy),\n    Action::Undo => undo(),\n}
+rust-72e6b495fec2ab19644dcd5657d5a0538ff70baebccb3caf626b14dc075a0735	practice	mapping	keys	match key {\n    Key::Left | Key::Up => previous(),\n    _ => next(),\n}
+rust-d11f2f515cd17cf406b88cae3bb24807f56660cb6c5b4a0ec98e6ba604d633ba	practice	mapping	open	fn open(path: &Path) -> io::Result<File> {\n    File::open(path)\n}
+rust-a307784de21952dfe8564779bbd299d98cec0faf1da6dd408116c9002f4560f6	practice	mapping	last	fn last(xs: &[u8]) -> Option<u8> {\n    xs.last().copied()\n}
+rust-d1f25aef7b8c2c0170018b901c25449498a868eb9abf549498a2e4bb8e7065af	practice	mapping	measure	let size = |s: &str| -> usize { s.chars().count() };
+rust-ee45dee813ee39cab86298c834fe75233c53a59aca214f06850fec336eb2a50f	practice	mapping	status	fn is_ready(&self) -> bool {\n    self.active && self.pending.is_empty()\n}
+rust-a6baedd3ee4b3554786d201013370a70f9b81e16c3b75fbfdbf2ba58f03f9ccd	practice	guard	lower	let small = total <= 8 || width <= 12;
+rust-5863accc16b7984c23953856152c7f0240fd8b5fe00d4448709a2e41ac55181d	practice	guard	band	if !(start <= row && row <= end) { continue; }
+rust-c2f701f238151f0f038cbe5e49e8d564664cb238b8992040e73a05f716fb5517	practice	guard	blank	if s.is_empty() || s.len() >= limit { skip(); }
+rust-cedff71a339e5049d666b88e22db2b2516185976e06e5dccad874769aaa5ad3d	practice	guard	filter	let odd = (1..=n).filter(|x| x % 2 != 0);
+rust-7088e69c9731afa648ddc90963322c31961dfa27ad422a076609389dbb4c71b8	practice	guard	compare	if left.len() != right.len() { return None; }
+rust-dd911692e3e21099f4651f346db49b8f71f0331134b8a621d33b91bce4b176c3	practice	guard	edge	if x <= 0 || x >= width { bounce(); }
+rust-a2150226d1f4e366def0b258df077a17f5f66dedd3fd3f51a67d07ec76d1656a	practice	guard	changed	let moved = old.x != new.x || old.y != new.y;
+rust-7a0bf44fc889c586b9a8bc0184d312bdef32d8a2027e84a45f9a81bd7dac0330	practice	guard	scroll	if cursor >= rows.len() { cursor = 0; }
+rust-4cc361e9730426203cc1c643873923d37f10331e9ad566628bcabc52798c3174	practice	guard	progress	assert!(used <= total && total != 0);
+rust-918b527b1b4dd158632cc62f0de7c96e0fc4ffecf551566e20ee937c7b8939fa	practice	guard	match-key	if ch != ' ' && ch != '-' { word.push(ch); }
+rust-afa3fa229abf8d7585271b6d184fa0565b70ca1a218c53bc0622b79ed90c9a8c	practice	guard	finish	while !block.is_empty() && remaining >= block.len() {\n    remaining -= block.len();\n}

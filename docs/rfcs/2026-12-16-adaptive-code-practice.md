@@ -2,7 +2,7 @@
 rfc: 2026-12-16-adaptive-code-practice
 title: Adaptive code practice and fresh snippet checks
 status: accepted
-implementation: not-started
+implementation: in-progress
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-18
@@ -65,7 +65,15 @@ Start with a mixed sample. When comparable evidence supports it, show one pair a
 
 Re-shuffling the existing bank cannot guarantee freshness or varied examples. A separate code score folded into daily WPM would hide changes in content. [#110](https://github.com/cadence-typing/cadence/issues/110) restores the existing isolation contract independently of coaching.
 
+### First bank encoding (#114)
+
+For each language use distinct `coach-LANGUAGE-practice-v1.tsv` and `coach-LANGUAGE-reserved-v1.tsv` files. Each LF-terminated row is `id<TAB>role<TAB>context<TAB>family<TAB>payload`. The payload uses the plain pack's newline and backslash escapes. Stable IDs are `LANGUAGE-` plus lowercase SHA-256 of decoded ASCII bytes; role, order and revision are deliberately not part of retirement identity. Roles are `practice`, `baseline` and `follow-up`. Each bank has a separate digest; neither is a plain pack. Check capacity is per target, not a promise to have enough checks for every target after other checks consumed shared snippets.
+
+For coverage, pair the two reserved roles within `(language, pair, context, decoded_length // 10, ASCII_punctuation_count // 5)`. Require at least 20 matched distinct IDs per side in one context, enough to split over two sessions if all attempts are clean; report occurrences separately, including overlaps. Require three structurally different practice families per target. Reject cross-role overlap of family, decoded text or lexical shape after replacing names and literals. Include existing plain material on the practice side of the leak check. Shape is a conservative offline review aid, not a language parser or proof of equal difficulty. The checker never executes text. Pin the report, authorship, licence and inputs in the corpus manifest. These are corpus checks, not new runtime decisions.
+
 ## Decision log
+
+2026-12-18 — Accepted #114 bank format. Keep IDs stable across reordering and reserve distinct families, not just different names. The offline validator is tested; the #115 decisions still need extracted proofs before use.
 
 2026-12-18 — Accepted daily amendment under agent default following the owner's request for programming inside the routine. Keep a single start and fixed budget without changing non-programmers' defaults. [#124](https://github.com/cadence-typing/cadence/issues/124) is required for [rc.5 publication](https://github.com/cadence-typing/cadence/issues/128); standalone packs alone are insufficient.
 

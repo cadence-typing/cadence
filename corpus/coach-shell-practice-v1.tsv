@@ -1,0 +1,41 @@
+shell-41427d267ee29ca2dbb1c903093b03658875233310549df00651f27ca3afda43	practice	pipeline	check	test -s "$input" && wc -l < "$input"
+shell-ffce8e116bde63a31ff57990daa1a0e709295c1e48dbb674ea2896aad867130d	practice	pipeline	folder	[ -d "$cache" ] || mkdir -p "$cache"
+shell-254da99e2e87767179f45ea168fce0b9ea21f5db12bb141733255d2323639983	practice	pipeline	output	printf '%s\\n' "$line" >> "$log"
+shell-8f4f5c69c22959dbfde0e6994ccfda6edf33e923911dcb61a88d5138935dc74b	practice	pipeline	append	date +%F >> notes.txt
+shell-8c5ded692873597c5341f07e22f545c7d5b7f08b74a5d043ee2acb63becb51bf	practice	pipeline	files	find src -name '*.rs' >> "$list"
+shell-0ff19427a7f2356962d98cb06a6d8e0422d9581d15c76634c8f101904355713f	practice	pipeline	match	grep -q '^ok' status && echo ready
+shell-0c7941af985f2560ceb8ea907969d98a8d1e2507e59a4b456cb259a04b0e9187	practice	pipeline	pipes	sort -u names | head -n 3 || exit 1
+shell-f8696c3e4fe97ae9c2fa67c389722220587cbf8e9145f0e05e6f6b42ae6eab17	practice	pipeline	fallback	cd "$root" || { echo missing; exit 1; }
+shell-d32f8433fc1c6c506000ef9ba183e891e4929bfcba3c8d66db36c74bf4a07c1b	practice	pipeline	archive	[ -f "$file" ] && gzip -c "$file" > copy.gz
+shell-b44f40d7d64b088b63ee47357e4b7164c80255626e079bc6e34fa6fdcd005a14	practice	expansion	clock	today=$(date +%Y-%m-%d)
+shell-5f4d6c5315a3d803bf54e3bb0eebd2313c177d54b49c9af056de8784c914d530	practice	expansion	lines	lines=$(wc -l < "$file")
+shell-b63c6429a91bacd496a91544b1582abb7559491e7cfa694898986403a000f5ca	practice	expansion	leaf	name=$(basename "$path")
+shell-9909642120787ff3e590a0a8d1cdc9b4971356147cb1bd35722d343721956589	practice	expansion	trim	base=${file%.*}\necho "$base"
+shell-e726802f73a582b4b81ee0cad065e04442a64b6450ee4bd4d9c10d7076a40d48	practice	expansion	guest	echo "${USER:-guest} logged in"
+shell-e5292b1015d8ff6bc3174e329a8661f6dcc046904f18cfba39ffaa256b77abd0	practice	expansion	length	size=${#line}\necho "$size bytes"
+shell-59bb3e7274e838f4b84e335cbfb65b6823689e00b5c443b9c0fedf5df7954934	practice	pipeline	copy	test -e config.toml || cp example.toml config.toml
+shell-eb5fc8e14bc0a63168ca2389964fe7a5c9de7d6b1b3ee456bb77f4e4ab527a45	practice	pipeline	verbose	[ -n "$verbose" ] && printf '%s\\n' "$path"
+shell-eb60c186d86458645925cf5d403971a438db7fb796f8cc7142cb8735dbbfa2b4	practice	pipeline	notes	echo "$(date -I) $title" >> "$notes"
+shell-092ecc66b89c4403480ff18bfcbabb2bb34d13e722df82890fda9799266eb8b3	practice	pipeline	report	wc -l < "$input" >> report.txt
+shell-84bf2f666ae0d2698f8807092499770c4704f6dffbed66b15c7aa48514c84ecd	practice	pipeline	warnings	grep '^warn:' build.log >> warnings.txt
+shell-2bb05f3d55d2dfdc33408422e89fa6f503a30bc0e9b22726a829db1ce0ae0ade	practice	pipeline	run	cargo fmt --check && cargo test --locked
+shell-8e398d93ef1ced4a4a8add451b134620c370a56a796a2fc4d5a7ae2397deff1c	practice	pipeline	workspace	cd "$project" && git status --short
+shell-f0d0244e73c2f629d1357df7a64f9429358a9247b9a9e224ce1a53b3fbfefb88	practice	pipeline	source	[ -r "$config" ] && . "$config"
+shell-33ce94418ed7bd9de9164cd8fae43648e55257bf9d49f66e23b4ddcba7cdf8c9	practice	pipeline	quiet	test -z "$label" || echo "label: $label"
+shell-bdea99369ce1ef0bae32d5c9e70922d526fecdc1851a056e16e6cd05cb38cf10	practice	pipeline	return	grep -q '^done$' "$log" || return 1
+shell-90abaa302faa6a900a0dcc4806e8402e1cf16f8a5bc70dfefe76f6004260d19c	practice	pipeline	verify	test -d "$dir" || { echo 'no directory'; exit 1; }
+shell-a6b46dc5836cd92aa75e971b9717523ed7ec3338fd52772e324424ef9abbd880	practice	pipeline	nightly	printf '%s\\n' "$stamp" >> "$dir/history"
+shell-40485020ff29260122da0b26b20a99ef1a856b79a099baa64a3948d9e768385c	practice	pipeline	ready	[ "$stage" = ready ] && echo 'ready to build'
+shell-18b0d3df4cb31c4d99485a4c364999ee8582fddd0c219aba06edd1e6c1e5c471	practice	pipeline	log	tail -n 3 "$log" >> "$archive"
+shell-8cc2c651c6c77fbbfd680e3a778230a20234c9bd08787851baaf6b44166ae812	practice	expansion	branch-name	branch=$(git branch --show-current)
+shell-839afc4ffa988c1970e5b2d96b2ec1b6acd12074cebb84fa6971f003c57bb90d	practice	expansion	name	base=${path##*/}\nstem=${base%.*}
+shell-7d96b8cddffe88f5b7461876688806024a8ffaba1c06320ef3bedd92e75f896d	practice	expansion	range	echo "${start}-${end} of ${total}"
+shell-00550bea1ad35dbd945b46bbc9a56984dbaf1fde83466994040a752f0d56a356	practice	expansion	set-mode	mode=${MODE:-debug}\necho "$mode"
+shell-e45e13ad971890389cb7b7fde4d375d76cc98337de586534d6c801bae656e1d9	practice	expansion	count	count=$(find src -name '*.rs' | wc -l)
+shell-8f7228f9ec08e8829e48a6affa48d234535d3607381f6c6f14e601c60b402fd6	practice	expansion	host	printf '%s@%s\\n' "$USER" "$(hostname)"
+shell-b7ef27e6a41c5f66b62d3c2b79a72fd70c27a431a032dd46bf5226623feb08e9	practice	expansion	user	user=${LOGNAME:-guest}\nprintf 'hello %s\\n' "$user"
+shell-d3a9dbae031868a9a24f4967905b8f0f8de040e7b7566534a3d939097ecf5f24	practice	expansion	view	for file in "${dir}"/*.txt; do\n    head -n 1 "$file"\ndone
+shell-f9eb5a7d29e3054352966ff30d56b8a78ca9a4e243a982ad44b3927c176b5ce4	practice	expansion	parent-dir	root=$(git rev-parse --show-toplevel)
+shell-c9f1040ae7ee21be3a9f176df3f53c160ce1590d23fe17dbaab6bbdfc9e99446	practice	expansion	bytes	bytes=$(wc -c < "$archive")
+shell-8356ec600c07e4c4faa3fb7d1318018bfa3abc7c2efa4f76a13b0f1758507255	practice	expansion	version	tag="v${major}.${minor}.${patch}"
+shell-20c8b99148cbd7d54a51041ae07b1e1bf87285f8798f74758a312d7c6917260f	practice	expansion	output-dir	mkdir -p "${build}/reports"

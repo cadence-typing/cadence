@@ -1,0 +1,160 @@
+rust-924c68eadd8104637ce8c534873d0ae7815ee166abb52c1fd1f560e5f3d07318	baseline	mapping	from-text	fn label() -> String { String::from("ready") }
+rust-148b5b488294d3e1063089c586b49b3b6db45e2acbaf678db65b0e2b88637e71	follow-up	mapping	as-bytes	fn label() -> Vec<u8> { Vec::from(b"ready") }
+rust-6dd5e2517a9eb74b305f68a6773cb77db090d56efe7491c85ed7f5ba9e2b980d	baseline	mapping	from-text	fn title() -> String { String::from("start") }
+rust-176fbe5885ae3b638a326455f9f0f5ee182d2880622c5b13262ff7f00c26e0a8	follow-up	mapping	as-bytes	fn title() -> Vec<u8> { Vec::from(b"start") }
+rust-8a52bffb926480962d70bd94938f96702d0bfcad401319b6ef767094e397fce7	baseline	mapping	from-text	fn theme() -> String { String::from("amber") }
+rust-3823f7d79f75ff6302fa8fae7732eb3feb7988b9110bc58618464806d9e5f3c8	follow-up	mapping	as-bytes	fn theme() -> Vec<u8> { Vec::from(b"amber") }
+rust-f380dab812178cafa45973b5660501eb727a83a219e5896e62bb32b635c3561f	baseline	mapping	from-text	fn state() -> String { String::from("quiet") }
+rust-f75b2086970becbf97c87bc0614a1b845f45407ff7d19dcbb336026d40629b0e	follow-up	mapping	as-bytes	fn state() -> Vec<u8> { Vec::from(b"quiet") }
+rust-71b4e67d6069286980f8a840841882494e3f70f7d11e0f63e9b48485a25d6c5b	baseline	mapping	from-text	fn owner() -> String { String::from("alice") }
+rust-e13b7035b5df55816dc07e548102e9cf6479a7e4fe80de8ef62aa7e7579f538c	follow-up	mapping	as-bytes	fn owner() -> Vec<u8> { Vec::from(b"alice") }
+rust-c1d5aea1e52332e5bfa4a1eed8be5c453d00465b5c7c09f9b751f85fdb84237e	baseline	mapping	parse-count	fn count(s: &str) -> Option<u32> { u32::from_str(s).ok() }
+rust-52e09c479c9875e72129cfa2d782ca6accd4151111f7066e0de0c98e5c83f508	follow-up	mapping	ensure-count	fn count(v: u16) -> u32 { u32::from(v).saturating_add(1) }
+rust-640bf4d17935ce9df92abe3736354f22db853d7e8fdcefd4c686419067cd6511	baseline	mapping	parse-count	fn width(s: &str) -> Option<u32> { u32::from_str(s).ok() }
+rust-b06796722415a34a039fe228778a01032bfc1d0f6b7020027b7b3778153f9060	follow-up	mapping	ensure-count	fn width(v: u16) -> u32 { u32::from(v).saturating_add(1) }
+rust-5c5c0827847267cf280e4bff5ddbc1fc9857dfc03e069551500bd9e53808201a	baseline	mapping	parse-count	fn delay(s: &str) -> Option<u32> { u32::from_str(s).ok() }
+rust-d8226fd15862a226eeba084a48eed36f6b432f642fa458cf0f1b31c96ab3e3cf	follow-up	mapping	ensure-count	fn delay(v: u16) -> u32 { u32::from(v).saturating_add(1) }
+rust-4dbe25d3f50aecdf6121b479ac7ce09cf0e24c2c57dc773cb1bc736f52141855	baseline	mapping	parse-count	fn depth(s: &str) -> Option<u32> { u32::from_str(s).ok() }
+rust-eda9a6e2efa0a3b9d58e77f90fc23404c072e391a23752b5372de215530641ab	follow-up	mapping	ensure-count	fn depth(v: u16) -> u32 { u32::from(v).saturating_add(1) }
+rust-c324d3bfd37c13fb69a7632d58271d638af04e16c579a106c2f6b87507c2fe79	baseline	mapping	parse-count	fn total(s: &str) -> Option<u32> { u32::from_str(s).ok() }
+rust-945044aa933ee632b746d225f385199cec83a0d787024daef5f27d98f605be5a	follow-up	mapping	ensure-count	fn total(v: u16) -> u32 { u32::from(v).saturating_add(1) }
+rust-107f9a06c03529266f9aff921e73d676d536da852fb76b8d466a99b6759b83cb	baseline	mapping	make-span	fn delay() -> Duration { Duration::from_secs(10) }
+rust-e69a5179d959e8bd1208a8541e538b4f7445a37e9192c9c283d6e07d067d56f0	follow-up	mapping	make-value	fn delay() -> Option<usize> { Option::Some(10_000) }
+rust-0922a0d3747af5f4f8a3136c2bb94875b4cd6f3d638d7e6290ee0198ca4479a4	baseline	mapping	make-span	fn pause() -> Duration { Duration::from_secs(25) }
+rust-f86ac70616fe9a7974616963625bb856dfa3be4a707b4504dcfdf17aa0650a84	follow-up	mapping	make-value	fn pause() -> Option<usize> { Option::Some(25_000) }
+rust-953e8f509ab225c94bc3d5d0a38d9a0c1ac6166c5f3738d485d46c0d739d314d	baseline	mapping	make-span	fn grace() -> Duration { Duration::from_secs(30) }
+rust-a3787d0520dc21bfd50acb1a03afa23170c46bd2cd47ae4b8e79906604a1aa52	follow-up	mapping	make-value	fn grace() -> Option<usize> { Option::Some(30_000) }
+rust-9d7f0747400aae78e4c433defc38f8cb5501dd20f7574c1b1bf4ae1a52f7e281	baseline	mapping	make-span	fn limit() -> Duration { Duration::from_secs(45) }
+rust-e6a3118ce6063a9a90a98540738b4de805b97053d8b0ee323d140f96dfb474aa	follow-up	mapping	make-value	fn limit() -> Option<usize> { Option::Some(45_000) }
+rust-46ec29ac1982cd021b87b177bf3819338266cf19efe1e0358b16bacfa2fab476	baseline	mapping	make-span	fn retry() -> Duration { Duration::from_secs(60) }
+rust-03c713bae4926e3f6401916d22cedcf16288c7bb0c4ed0e42c5dd8ebb8304fc8	follow-up	mapping	make-value	fn retry() -> Option<usize> { Option::Some(60_000) }
+rust-0fc8226a6b69b05fc4468436cfc63d3fd29f14887cdf664f20de862c37f4449f	baseline	mapping	apply-step	fn shift(p: Point) -> Point { Point::new(p.y, p.x) }
+rust-1faae094252fa00ec80738ef0ac2d9b681528453f5cf9a2dbbe86dca88fa3c11	follow-up	mapping	zero-point	fn shift() -> Point { Point::new(10, 20).clamp() }
+rust-3ab09a87f71d533ff831a60576206b6688c508ae649df07717b3bf7ea269650a	baseline	mapping	apply-step	fn place(p: Point) -> Point { Point::new(p.y, p.x) }
+rust-2c3ffa1bfbdcfd3a5cd8de1d82b1ce041ad9c736678a7386c30fadbe0db5b887	follow-up	mapping	zero-point	fn place() -> Point { Point::new(30, 40).clamp() }
+rust-dc16fcf1fabe79419decabf7254a220c639a8ae6f5c5db48f8fd653e2154483d	baseline	mapping	apply-step	fn align(p: Point) -> Point { Point::new(p.y, p.x) }
+rust-7a5109ab50103c8cc1eb090c40c0f4d2f900f6d0025af2192334b192a612f187	follow-up	mapping	zero-point	fn align() -> Point { Point::new(18, 36).clamp() }
+rust-cfde5147087b147898090255bcbe47a47727d5524432c9ea9645f9e42c6d925d	baseline	mapping	apply-step	fn reset(p: Point) -> Point { Point::new(p.y, p.x) }
+rust-a6f072ac33732c48b8fbe987dd078c224bb7d6bab6bf7907bf54cc0c323d541a	follow-up	mapping	zero-point	fn reset() -> Point { Point::new(22, 14).clamp() }
+rust-f0bcbe2f52fc30a43225a88bac367c39f371319f215f236653c1fc40d5651164	baseline	mapping	apply-step	fn start(p: Point) -> Point { Point::new(p.y, p.x) }
+rust-179c4372ee1abf9ba0339e5877f004660fe92ba47d72bfca035b9e7d69f3449e	follow-up	mapping	zero-point	fn start() -> Point { Point::new(16, 24).clamp() }
+rust-f79843fe466eff3e74b58e4a2013d572a15b6019362161d1b43b588348aef9d2	baseline	mapping	toggle	match ready { true => start(), false => sleep(), }
+rust-4f57325c30617d2efda0e784d1ec630cf3045bb88649682794a8f48ffb0fa67a	follow-up	mapping	choice	match ready { Some(x) => start(x), None => sleep() }
+rust-de036330cc3c4642df3f1e199afd3b2a9761a5b198faa756bdb3ee1865985505	baseline	mapping	toggle	match saved { true => close(), false => retry(), }
+rust-53d10a67f7fe9baf3a1ef5f914790d24462711dd70d06b5d3b26e9e85577444d	follow-up	mapping	choice	match saved { Some(x) => close(x), None => retry() }
+rust-b980293340f2963e57539aed3555c96113db6294457defaed29e9cf1068cfd2f	baseline	mapping	toggle	match valid { true => write(), false => reset(), }
+rust-5344f1a13bb1f0f8577f633b45146ec5875d4199bdd44c8f61cd888b203733df	follow-up	mapping	choice	match valid { Some(x) => write(x), None => reset() }
+rust-dd0ff6625221035194e56ae5e9d31d11a9a899e9fcf2cef7318a4d64da197ad1	baseline	mapping	toggle	match empty { true => clear(), false => flush(), }
+rust-04990f340af4c6b8dba6c497d42e401933157bc8077a1763eb9893acb1c8dcc7	follow-up	mapping	choice	match empty { Some(x) => clear(x), None => flush() }
+rust-8da9bbbe9bc1e1919fcbbabb0aa81b44240d12116b6f19cc79ff949c52d70555	baseline	mapping	toggle	match first { true => begin(), false => paint(), }
+rust-4aec7824294d49cd99a7f9bc4a6353112695aad53603aa06912140515ae14782	follow-up	mapping	choice	match first { Some(x) => begin(x), None => paint() }
+rust-80ae0243a111d883ce9401b8caba5463fbb15743866638d4d491b43e62019768	baseline	mapping	ordinal	let title = match count { 0 => "none", _ => "many" };
+rust-63c82cd0efa22b50198f141d38e20548d9df85f8ee4678e2617ef1e3b22f3912	follow-up	mapping	default	let title = match count { Some(n) => n, None => 0 };
+rust-40ad9446ed83b06f452d71d398e586d138510607a5bb3c422dd2bbd600437e22	baseline	mapping	ordinal	let label = match total { 0 => "zero", _ => "many" };
+rust-e46124a9bf4b1436c127da3d71b5c54c737bed6e602602468dba591c8c422bf1	follow-up	mapping	default	let label = match total { Some(n) => n, None => 0 };
+rust-fbfb00d53e5525ce1a8cfc0fa06ad7d931a3ee6d4b771f7597b96fe588387067	baseline	mapping	ordinal	let state = match width { 0 => "thin", _ => "many" };
+rust-d6cf515c2ca1b22a6822ac9090f92f6f330c1016d6d4c09b8d8e926110cb9e08	follow-up	mapping	default	let state = match width { Some(n) => n, None => 0 };
+rust-52f9a7bcc65ac03266619c3f51843b9811a73c6dfd2c09964bf5e4b371572237	baseline	mapping	ordinal	let class = match level { 0 => "base", _ => "many" };
+rust-9780101f1e3c40d75c0243363ae4b1bd6fad60d8e22a9b01eb1b1b7a15c82898	follow-up	mapping	default	let class = match level { Some(n) => n, None => 0 };
+rust-a2c42e251a7e9429cd1ba1e44bc080f52226a394caafc3729dd494db808e74b1	baseline	mapping	ordinal	let group = match depth { 0 => "root", _ => "many" };
+rust-046791305b1777a613e98883cc90c93b1cb8c7f9e25baf7816a413598f796681	follow-up	mapping	default	let group = match depth { Some(n) => n, None => 0 };
+rust-827c23bc03428e9acb5ebb3d829524adead00230706f678702c8e213492fbd5e	baseline	mapping	colour	match shade { Color::Red => pause(), _ => start(), }
+rust-a7f41c4f3b85154780e0fd5e51d475f3a8123d207871a8230768a27bb49b697e	follow-up	mapping	outcome	match shade { Ok(_) => pause(), Err(_) => start() }
+rust-b2417b70f107e553aca15fcb7efc77b36725f0b79120a577dfb8166ccce09f99	baseline	mapping	colour	match theme { Color::Red => alert(), _ => clear(), }
+rust-e14b22ecec04fe4db2cb8f257c61577e750b1911924561647a128f1ca2be7020	follow-up	mapping	outcome	match theme { Ok(_) => alert(), Err(_) => clear() }
+rust-957c2b009b66d416e6fc80ca54a560f64aef6f4459149c2ccfe99e748c5f74ee	baseline	mapping	colour	match color { Color::Red => paint(), _ => erase(), }
+rust-ade4ab9e195755223326d164e91d6ec55cc420948c37a57ec8d11b8f451321d4	follow-up	mapping	outcome	match color { Ok(_) => paint(), Err(_) => erase() }
+rust-d7f03ca1bcd3cb391d9c43d79f21a0fb3d35cb2bfab37408c4574565a969aa64	baseline	mapping	colour	match pixel { Color::Red => reset(), _ => blend(), }
+rust-7e3fb567c5532eee70fd940e7144309eb88627daaaa18a769f9c1292a641f70c	follow-up	mapping	outcome	match pixel { Ok(_) => reset(), Err(_) => blend() }
+rust-1fda64f901d22719792c60ca9978ca28fd1c2388ac8a83de77f43b565304d0c1	baseline	mapping	colour	match light { Color::Red => brake(), _ => drive(), }
+rust-44a0ec9255e9deb7ddd2daf02e6d7c2b4289eb4f5cb37c453a175426a39fa5a3	follow-up	mapping	outcome	match light { Ok(_) => brake(), Err(_) => drive() }
+rust-c4426e4343faaaa3793d300b8c24c44e93c45b864898556eb8e7e679ccebd751	baseline	mapping	on-event	match event { Event::Start => begin(), _ => {} }
+rust-1d90f845a70e5d0bc4b51c7cd39fa6a1e3c6e95dad4dd23a8ec05153b7e35cfe	follow-up	mapping	on-index	match event { 1 | 2 => begin(), _ => return }
+rust-2224f1261415ddc5e2b094b32b4bf2995c93eac3b36801c48dbbd51759e77a9e	baseline	mapping	on-event	match input { Event::Click => focus(), _ => {} }
+rust-09ba33bb226738b407394d48da3d3c4ba861757b35ab1f3479198d0e0da5c4dd	follow-up	mapping	on-index	match input { 1 | 2 => focus(), _ => return }
+rust-c0dd2845c40cc3071774e2a90d2652d3e9ea23bf5a79549fe59454662dc43e05	baseline	mapping	on-event	match press { Event::Paste => parse(), _ => {} }
+rust-5adca66bc809676ecf3f64a03277e36d58abe66fa7278ecbc2805cb099eb1cc0	follow-up	mapping	on-index	match press { 1 | 2 => parse(), _ => return }
+rust-2dbe04d31f4d3b1d730bee749e6bea86b929a995786702b676b65085058db979	baseline	mapping	on-event	match mouse { Event::Leave => clear(), _ => {} }
+rust-815175aaafb9d708030f75f6924d9f0c5981c6f64ce966b76feb228bfefaa776	follow-up	mapping	on-index	match mouse { 1 | 2 => clear(), _ => return }
+rust-ab80681d09cb84be48739d7cb219f8d9e40c53ac1a706c2bbfc677808e8f0ed2	baseline	mapping	on-event	match touch { Event::Swipe => slide(), _ => {} }
+rust-dd784b609bca5f3ffb736ce12eeda46d4a221ad1768ac5f37071380ee0bf3567	follow-up	mapping	on-index	match touch { 1 | 2 => slide(), _ => return }
+rust-097d5a08e4e452ba226e58c2b9f4aef9e56558a1dd3345f0aeb0d7e2412f104c	baseline	guard	outside	if speed <= 10 || speed >= 90 { return false; }
+rust-546c0c30ad10889a3837a007ca67ed6d5d136bb04122d35121a5166a8737f667	follow-up	guard	within	let outside = speed >= 90 || speed <= 10;
+rust-7b0b8a5e43aa6143500c8422bf0aee81c2c1dfc4de313a824cd2ade1941455ab	baseline	guard	outside	if width <= 20 || width >= 80 { return false; }
+rust-424f42f32db9d6c5e2abebac8d5c010a7bfe2aa8b4a38cf7860f9bfc707dc1fc	follow-up	guard	within	let outside = width >= 80 || width <= 20;
+rust-62be036d4a4cae44c54f6c1e2311367d40636bbc59f3ffd7250a39d71a3445d6	baseline	guard	outside	if level <= 12 || level >= 42 { return false; }
+rust-7b234512ff9f22a1655817076f0dd564bbe2e4ef014c9836ad3d5092fa43cc8c	follow-up	guard	within	let outside = level >= 42 || level <= 12;
+rust-34c2cef4a32298a5b014148e3454dead4a98a4ddd98b1c2905037c980362a43b	baseline	guard	outside	if depth <= 14 || depth >= 30 { return false; }
+rust-a105c41b5a95b399f92694d7280cec564417d96a6bbedc61b6e31b0c4bc6cf50	follow-up	guard	within	let outside = depth >= 30 || depth <= 14;
+rust-c7ef897975d5270a8e4637efc287fc1e56936d40f98dd1688c28f7d2e01a8387	baseline	guard	outside	if score <= 15 || score >= 70 { return false; }
+rust-2d564afc97b3d29fe95a1ce5532f45d2cc27a18fdee30d31672d501e24489d11	follow-up	guard	within	let outside = score >= 70 || score <= 15;
+rust-a70d48df1e20a885e802971491034e7074d60ea7692d7928c1c439e5132a84c2	baseline	guard	bad-size	if count != 100 || width >= 200 { break; }
+rust-328a1dcdeddc1d7430111ad50b8e777bcb4615f799221618b233811060a0b5f9	follow-up	guard	mark-size	let stale = count != 100 || width >= 200;
+rust-477715f34108b1e45d9b5f130b24adca4e40c4451106161a06d75e4680fd4396	baseline	guard	bad-size	if total != 500 || depth >= 300 { break; }
+rust-b23a23d8d3738b8ad44cc20acf640a6f6648a38e19404df72ec3f2e07e3fa8e5	follow-up	guard	mark-size	let stale = total != 500 || depth >= 300;
+rust-6b5e5932feee9a74707d52dd357ca7e31f450c2fc3eb9b7e38695a7f4eb79e52	baseline	guard	bad-size	if speed != 120 || delay >= 900 { break; }
+rust-9351dae4667caa91b73b528e6c04889115db70250271cb37f51bc10be60a48d2	follow-up	guard	mark-size	let stale = speed != 120 || delay >= 900;
+rust-367460f75ac84f555d46c5c8127da287217a2352f71aee29f81881fa10b69d50	baseline	guard	bad-size	if limit != 240 || scale >= 400 { break; }
+rust-f9383697f0e4994f788c85bd98bf85e4b03db597eaff0644a40718d4b6c4b902	follow-up	guard	mark-size	let stale = limit != 240 || scale >= 400;
+rust-67a3b27350d818d6337c09630313672094ce70f12e646befacbdf427fb205bd6	baseline	guard	bad-size	if index != 180 || order >= 700 { break; }
+rust-627c90519c46e23bfddb71cdd48e8f83b333d09303f45c79a33b8fb36c2d4e28	follow-up	guard	mark-size	let stale = index != 180 || order >= 700;
+rust-705f76a1ce6a583760b6d22942f79ffd31776797dc4ab82e739836a96a432f0f	baseline	guard	lower-limit	let usable = index != 0 || count <= 200;
+rust-23084bbf82d2a32a7111829f268f995ae77ccd47599e2d7f1aa20fed54c28ba8	follow-up	guard	lower-bound	if index != 0 || count <= 200 { break; }
+rust-0687e0aa8124c49925bc752d02b450246cdcd4b167457718b70c173b4c692e50	baseline	guard	lower-limit	let usable = width != 0 || limit <= 320;
+rust-89c57a3160236f5005669bd1e414d99cc333b6d29e99bad451c6f52f1f34e37c	follow-up	guard	lower-bound	if width != 0 || limit <= 320 { break; }
+rust-9b7ce457675a317e3a671d9712c34a33352e4431ef1a845359e3cd0ea5b5f507	baseline	guard	lower-limit	let usable = level != 0 || total <= 500;
+rust-7974db9e05bb241eaf50dbc39891f93497699d69e803a55fe8c2c19c7b7055ce	follow-up	guard	lower-bound	if level != 0 || total <= 500 { break; }
+rust-0774aa4ec937d34e8a55647e1117d7c1f5ddd726ee70738be02818ef208caf09	baseline	guard	lower-limit	let usable = depth != 0 || steps <= 640;
+rust-e613e41758d44bf86ea262d538cc0a0053d6f29bcc9c2bb252e698cd3e074039	follow-up	guard	lower-bound	if depth != 0 || steps <= 640 { break; }
+rust-2914cf1b8a404b32fc53dd915463ec7fff04192205e4c78793575d4a8b8f67ba	baseline	guard	lower-limit	let usable = speed != 0 || delay <= 100;
+rust-072080a73f46d6d8a6e9defb4ea37e6537ab86f8d8016acb40204fa3be5ddc76	follow-up	guard	lower-bound	if speed != 0 || delay <= 100 { break; }
+rust-e10f48a452cc16a9e323b6b6cb7e27546a4455962a5592a83723f4db32aba40c	baseline	guard	continue	while state != next || index <= 100 { step(); }
+rust-c791150de7a03ff1191717356340c394e65c4fa1349d1627163645ca38d42233	follow-up	guard	assert-size	debug_assert!(state != next || index <= 100);
+rust-03878080c036e5139166a422dd00a5c8f3c51b25e75c2fee1fdfc888c12340d6	baseline	guard	continue	while point != last || count <= 200 { step(); }
+rust-d6893f4a36f660f8b047e80d097a05bc257b42b36c5bfbfeac84f5575c3eaa24	follow-up	guard	assert-size	debug_assert!(point != last || count <= 200);
+rust-e25aae03c67c35077d71002db8a2edd81bdd936226fe57d46b10e393d4a92a93	baseline	guard	continue	while frame != goal || width <= 300 { step(); }
+rust-016a62033c5f21ef261f936b974f43d436bb5e41598235f3411b3a01c5b1a99a	follow-up	guard	assert-size	debug_assert!(frame != goal || width <= 300);
+rust-1f41096e27f91d039a01a82ad19863a69ab85eb59d58e3c36c7ed0ec61bdbcfb	baseline	guard	continue	while phase != prev || order <= 400 { step(); }
+rust-b35f08d7cf9ff805d3ca4e7babf32ea397d1ccb749473e61fd75da78162573ee	follow-up	guard	assert-size	debug_assert!(phase != prev || order <= 400);
+rust-4859a4d8f52e35a00ca5063155694e6e4ad0130804c9dc8027d0029fdae9a392	baseline	guard	continue	while event != done || depth <= 500 { step(); }
+rust-8fabe3c644245ba34790306648dff64f919b9bf96fe78f0103bc247bfd87d764	follow-up	guard	assert-size	debug_assert!(event != done || depth <= 500);
+rust-14e5cdc7c45cd3d21adc4fa33990ced2b840d05f3408794e0bd433230768ebe3	baseline	guard	upper-stop	if count >= 100 && width != 0 { return; }
+rust-a46a27493902e222785905634f33d9d4874eed1959d3b6688368993084cadf1c	follow-up	guard	upper-count	let active = count >= 100 && width != 0;
+rust-31c1208417e457c247eac9172297f61f01109808226f4e6cead0a8de09b2f7c2	baseline	guard	upper-stop	if total >= 620 && limit != 0 { return; }
+rust-842940e8c089f35c0ca0bad2c93ebeef8204c5c62a03312767c3312d67230c40	follow-up	guard	upper-count	let active = total >= 620 && limit != 0;
+rust-4d00a1912f0b66f8c3c5be07aa6900f4377dad311b45666e2988054bb019c723	baseline	guard	upper-stop	if index >= 130 && steps != 0 { return; }
+rust-0c6b5532a3510cd8e9acbcdc0a671c002a736e1977946e826b9b028639ceb8b5	follow-up	guard	upper-count	let active = index >= 130 && steps != 0;
+rust-adfae92dd55577a4115b64c0c70bf40017e4e2b2ba8fc27291454099041beb5f	baseline	guard	upper-stop	if level >= 700 && depth != 0 { return; }
+rust-fe82ad30f0eb6bb322be8e4abc15d0509863ccbba95f2c2362cd0565c46242ba	follow-up	guard	upper-count	let active = level >= 700 && depth != 0;
+rust-199ee867cd904a1a754a8fd103cbe9974ee43307038e335bb4b2a1dffd42d421	baseline	guard	upper-stop	if speed >= 320 && delay != 0 { return; }
+rust-f82df545123a773bceaf7e8bc431b69cfd9b1a1865c20c5ec0a59f94a30a609a	follow-up	guard	upper-count	let active = speed >= 320 && delay != 0;
+rust-7443ed6fed37d6fb6e9d8f81bf8feca501b047076565e634d5a3cfe42d3f831c	baseline	guard	lower-stop	if level <= 100 && width != 0 { break; }
+rust-88821fa1587a2cbed2fa09d7e0ad7bede10bd726ab6a6486bee0eb2c00601103	follow-up	guard	lower-count	let usable = level <= 100 && width != 0;
+rust-cefd79d9f62841010c1a298c65158d885c222604d783ac1f5270ca295d9cdb05	baseline	guard	lower-stop	if speed <= 300 && index != 0 { break; }
+rust-b66291e43e71e6de74026c033cece75f5c903b7761d91c45a55df8772a6d473a	follow-up	guard	lower-count	let usable = speed <= 300 && index != 0;
+rust-b528a0aa87af530d78bb579d909356b8c3faca06fc66aae8be33f33fd8769cc1	baseline	guard	lower-stop	if depth <= 120 && steps != 0 { break; }
+rust-f0ace10a5e3f44f231da41a0fbd66eec32d40a8b254cf7084852795c75e133b3	follow-up	guard	lower-count	let usable = depth <= 120 && steps != 0;
+rust-70522c6caf9fbbecbb4b9dc73f7e9f1dde935d3c17a5d05632f35186d31c6697	baseline	guard	lower-stop	if count <= 240 && total != 0 { break; }
+rust-0f05cb622efd71528cd290d1f84ae27c69710a456bc285f7dc99f10ab8de659e	follow-up	guard	lower-count	let usable = count <= 240 && total != 0;
+rust-d6366aa793c1e1b8ad7080639af49db719432f826914efc17b177e32a6a83f59	baseline	guard	lower-stop	if order <= 200 && limit != 0 { break; }
+rust-cf33a210d88bad4b2dbcc58e43e89d5564f90bc60b7b69748c56cdca51f097ba	follow-up	guard	lower-count	let usable = order <= 200 && limit != 0;
+rust-0b677d56cd5028b6889eb6647775761b439050fb59ab753888de0154da117830	baseline	guard	bounds	let x = (count >= 100 && count <= 500);
+rust-e9ac662dab4a80781e326bd779ed6599000f89818b85c75fe09bb21e46462b0d	follow-up	guard	bounded	assert!(count >= 100 && count <= 500);
+rust-3c1a9dc67a0ad18bb55ff0d8bfecbd6708148f69680afc785cd395895702728b	baseline	guard	bounds	let x = (scale >= 150 && scale <= 210);
+rust-e1594481f7238af141a46d5de4b2068d0bc1832d85a79e7788778a5388f1b657	follow-up	guard	bounded	assert!(scale >= 150 && scale <= 210);
+rust-38c5f0672724d7940f4f68b238828802166f76d079973f171967e22f98e89078	baseline	guard	bounds	let x = (delay >= 200 && delay <= 360);
+rust-a004b350e04ef726816cb3956aaedfc2f649957ddde2d09521a1c32b1da4054c	follow-up	guard	bounded	assert!(delay >= 200 && delay <= 360);
+rust-ebfeac884a748238b08a9d8f5faf08ba9d7783c55a6b91c81d91b8bc220815b5	baseline	guard	bounds	let x = (width >= 120 && width <= 180);
+rust-93432dc5debd375a38aad1286b20b5510727174cdbfea5fbad8b542fc3118840	follow-up	guard	bounded	assert!(width >= 120 && width <= 180);
+rust-3a224234d15726f0ddbde6e927cfe0191d3d39f1e82a73db42e1912eebb1812f	baseline	guard	bounds	let x = (depth >= 180 && depth <= 330);
+rust-cf6246d50f0582559607dcc11038101f2cd795c8e91dc98aac1666392a9c281a	follow-up	guard	bounded	assert!(depth >= 180 && depth <= 330);
+rust-5de3a84fc0254df24c5a814331a89e418bfb57348186bce8dda4d6f2fc23eb66	baseline	guard	equal	let dirty = state != first || state != prior;
+rust-92e12deed71b306475ce23388fc5b79a755cc49ded7184e4839ae023b3fa7fe3	follow-up	guard	different	if state != first || state != prior { return; }
+rust-8b6cc021f5404a3210dd1ab805db0bee834635eceb861867245111d6a00bd4a4	baseline	guard	equal	let dirty = value != start || value != limit;
+rust-db414249f5a6492662cd57b04cc74fab477e2915840fb39f5414c423881711c0	follow-up	guard	different	if value != start || value != limit { return; }
+rust-6ff5b17a5cf33dde44723f52dbdc019a5e0ee9abc59906428392e4e7b82e0557	baseline	guard	equal	let dirty = theme != light || theme != default;
+rust-bacbeaf2f9bb77ffc55d18ac550d748390a6e3f961a26be5c563a691931d55d9	follow-up	guard	different	if theme != light || theme != default { return; }
+rust-bba5fbb1d41f6c0c0621d67102a8ba92012fc9ac3530e67c037580b5e929977e	baseline	guard	equal	let dirty = count != total || count != limit;
+rust-4e60990c594e45b506494ff7f3064c300523b22d20005cbcc4877aff406a7965	follow-up	guard	different	if count != total || count != limit { return; }
+rust-8a2590f2dea5bbe9a8152fdda4212a3483e6b24e54436f545b799608b74a9c97	baseline	guard	equal	let dirty = title != label || title != alias;
+rust-9e9cd61c7027d065a42c804086d83ebc569bf200db82dcc0d083db82195c5ae7	follow-up	guard	different	if title != label || title != alias { return; }

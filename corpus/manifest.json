@@ -275,6 +275,30 @@
     "report": "corpus/vetting/report-v2.txt",
     "sha256": "e9d5e89c99c514374b7a8cd6ce5406d9f3f8d7effb9a1a26c12ab4d92afcc113"
   },
+  "coaching": {
+    "version": 1,
+    "source": "written for this repository",
+    "licence": "Apache-2.0 OR MIT",
+    "report": "coach-coverage-v1.tsv",
+    "banks": {
+      "coach-rust-practice-v1.tsv": {
+        "sha256": "f44f3b8d6321c5ee6b7567776ddb35fb6813e47943477f431abc8f42eb476f19",
+        "snippets": 45
+      },
+      "coach-rust-reserved-v1.tsv": {
+        "sha256": "8d5d988eb48ff0cf3b137d025f3bbae8fd86e04269cd5a59c8aff1118c6e7177",
+        "snippets": 160
+      },
+      "coach-shell-practice-v1.tsv": {
+        "sha256": "4165fac3cf70782ec7f4f12fba7bf247b77d7aaebe60c9e0e06b193b4903a5df",
+        "snippets": 41
+      },
+      "coach-shell-reserved-v1.tsv": {
+        "sha256": "150d50f7cd9a0d2b5eb571c6aefb2ed65f06380c125a8b82dc0e293ce6093bed",
+        "snippets": 90
+      }
+    }
+  },
   "code": {
     "code-rust": {
       "file": "code-rust-v1.tsv",

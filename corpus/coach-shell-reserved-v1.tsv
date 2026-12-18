@@ -1,0 +1,90 @@
+shell-fa8cdf6163a8362596784b974b0e0e059f827c37645fb85506d8b27238f959b2	baseline	pipeline	test-then	test -s notes.txt && cat notes.txt >> merge.log
+shell-29784def2f9995a7a803724ac475799808af3a71027a8e3086c560786f860fd1	follow-up	pipeline	echo-then	[ -f notes.txt ] && echo notes >> merge.log
+shell-8aff9e49efd3240ef063f6ded97bba3d1123704e12da98375eb8f5d8a7a796de	baseline	pipeline	test-then	test -s names.txt && cat names.txt >> index.log
+shell-f23a091c1189e2ba7aa757d7f0f155566e51a8c132f100c8ff16efde9c26ed81	follow-up	pipeline	echo-then	[ -f names.txt ] && echo names >> index.log
+shell-b54fa1bad4cdc3c6f849e12843ae730d3469f5d98b0e29c6059f9b29fbe6a0c2	baseline	pipeline	test-then	test -s hosts.txt && cat hosts.txt >> audit.log
+shell-a5e65500eead2efb882ff6d6602d99c0efdd35663a34081a3efc44d575675fae	follow-up	pipeline	echo-then	[ -f hosts.txt ] && echo hosts >> audit.log
+shell-1d9166dbaffebcd408b2a5d99fec092743c44752827882892bc6c44514fd78db	baseline	pipeline	test-then	test -s users.txt && cat users.txt >> debug.log
+shell-c62dafa25cb9e12f84b28e7e5774777c886a00114865a2c307024ad01d182a41	follow-up	pipeline	echo-then	[ -f users.txt ] && echo users >> debug.log
+shell-818ef2ff739e91788dd0daa5ac89de082fb62aeecb0065b68d9f3479b07dbea0	baseline	pipeline	test-then	test -s books.txt && cat books.txt >> shelf.log
+shell-3e377c9fc24e57a318ce11fe73ec1b1cc2dcbe83349b0f1263e3df76ef22b08f	follow-up	pipeline	echo-then	[ -f books.txt ] && echo books >> shelf.log
+shell-dcdac8c4e43cd0a541b76d231362f53b95762104443fd4a05da071e53c0554e8	baseline	pipeline	search	grep ready state.txt || echo ready >> build.log
+shell-ee164d5129b46baa62441f060ba9c11e73f16a31253ed59787d49fce25eb55a3	follow-up	pipeline	missing	[ -s state.txt ] || echo ready >> build.log
+shell-edcfea8e174244f90638ee40f8da9e1f55f409bc9e53d231bcad3e7145811fe7	baseline	pipeline	search	grep empty names.txt || echo empty >> check.log
+shell-f2a341ee6663f89920e567602758f575ec5d740598f694de84f9411a902f4475	follow-up	pipeline	missing	[ -s names.txt ] || echo empty >> check.log
+shell-751982880bd9fb6e3617667d33d743d01a98733a695ef32ebb0894b2991ecab5	baseline	pipeline	search	grep quiet modes.txt || echo quiet >> debug.log
+shell-e3b7677378b501bb8ee5a2991833ed3f627b6bc7439b69b4c9179c274054ad91	follow-up	pipeline	missing	[ -s modes.txt ] || echo quiet >> debug.log
+shell-3db5c359c6c0a7351067b4c183a833e7dd953ee6cca47f204f74aa2443446b98	baseline	pipeline	search	grep fresh cache.txt || echo fresh >> audit.log
+shell-a944b1ae1896cbdc0c16fc1d12ea33849f07984ed085f25a182faf7acdce48ea	follow-up	pipeline	missing	[ -s cache.txt ] || echo fresh >> audit.log
+shell-950f20f39a287a31b7be7201c6580dfaf41fa91462f94d6b86a2be65d9e57a35	baseline	pipeline	search	grep saved notes.txt || echo saved >> draft.log
+shell-bab541b74b41ae5ab85b33f929f70fbf7e446791053ab4d5758dca0eac57a88e	follow-up	pipeline	missing	[ -s notes.txt ] || echo saved >> draft.log
+shell-2ed688a514a5769350f567b3c9554d00790231c944d6861ddd4b237ea3495beb	baseline	pipeline	success	build && echo ready >> tasks.log || exit 1
+shell-b21baaa45c310829c039d7f28f149b5d1c3ed048f7ec6bc7eefec1c3357543ea	follow-up	pipeline	branch	build && true || echo ready >> tasks.log
+shell-2a817b9195b0b5e7c0fa6a15a3b211912755df528f63ebb7a823b000b72b2c8b	baseline	pipeline	success	fetch && echo start >> audit.log || exit 1
+shell-6283dfd3fee36670223983c402e2f3308152a17212b639c68cd6fd4f0f7601ca	follow-up	pipeline	branch	fetch && true || echo start >> audit.log
+shell-8267b6fc061db1edc25b5033c3bd01f031ca53bd0dcedd06aceebb0082cef99e	baseline	pipeline	success	check && echo clean >> tests.log || exit 1
+shell-9b7833417010c24a1ab4c52558014c4c1a64b3e274e1838b943efb3cc282a917	follow-up	pipeline	branch	check && true || echo clean >> tests.log
+shell-87f43b5a04e89293174923fae875fa7f1991d191bbd241fb355658a018e29bb4	baseline	pipeline	success	serve && echo ended >> trace.log || exit 1
+shell-61561a6086bbabfe7418a2c5fb43e53e6ad8ede20af90e678e60e86573b53816	follow-up	pipeline	branch	serve && true || echo ended >> trace.log
+shell-a839d18167564a99bffd9b0f28dde5347735b90732ee2eb9672a91224c8e2298	baseline	pipeline	success	cache && echo saved >> state.log || exit 1
+shell-33690a5eb7abc52378745e33dafc0b5c263fef9d9831127ca80834578adf39b6	follow-up	pipeline	branch	cache && true || echo saved >> state.log
+shell-421aa5b075049ca5c1c8ecb4dacb69ce96b703efca8bd69035d5081ba656d681	baseline	pipeline	confirm	[ -r draft ] && cat draft >> notes.txt || return 1
+shell-66c0c9eb3a10d4fa4e72a34b2c593bc745b62e5b9f76a7e5b1951c7c5980b6a5	follow-up	pipeline	backup	test -f draft && cp draft notes || echo "draft" >> audit.md
+shell-396f2d0b690aa48064f9eacb33d870f999c47927293f8cefc5dd8e6743084461	baseline	pipeline	confirm	[ -r input ] && cat input >> cache.txt || return 1
+shell-a9680c6825c36dd3ec95a733ce0e8d94c69bd6dbda52c72bfca7d4b10f412546	follow-up	pipeline	backup	test -f input && cp input cache || echo "input" >> trace.md
+shell-e4d27bf928d65d14a29c4ad76a0ef42e91332d9b70297eeb5fb2a92304ad8198	baseline	pipeline	confirm	[ -r lines ] && cat lines >> names.txt || return 1
+shell-99b9371c3edeff0d28e5b800365fff6e702df58d8f3951e5ce6e854dbdb638f9	follow-up	pipeline	backup	test -f lines && cp lines names || echo "lines" >> debug.md
+shell-dbcdb781209f06ccf0d0bb3d7c8e066b6628f2d8d4c35385e0c3f4fd8920fe68	baseline	pipeline	confirm	[ -r index ] && cat index >> links.txt || return 1
+shell-1d88f297b520e7ec7ca4972bea7e01f0500c3bde7e49c88e9b86fd2e0914d31d	follow-up	pipeline	backup	test -f index && cp index links || echo "index" >> state.md
+shell-9a7e6ad706e00360a4d1f29364b01348a669db8670b7f631e216658360cec23f	baseline	pipeline	confirm	[ -r hosts ] && cat hosts >> nodes.txt || return 1
+shell-c23236b5db4d97177330503f95c31e76aa7d5876a38c418ccf129b4e2f039840	follow-up	pipeline	backup	test -f hosts && cp hosts nodes || echo "hosts" >> files.md
+shell-c8005101e7a3b159a992a0fcc6ec28e515e841895f32ae63c61532656e705878	baseline	pipeline	path-ok	cd build && ls -a >> audit || return 1
+shell-b71600ef9dcfddbfacb885862fc92ba4424ffa3f88c4f6d90c4b111ea7cfe53b	follow-up	pipeline	run-ok	build && echo ok || echo fail >> audit
+shell-b1c2ec1210c9441c178a3a1e7e64ab375597828b52ee89e759d3fd2c1032fcda	baseline	pipeline	path-ok	cd cache && ls -a >> trace || return 1
+shell-711adfdb8be5108a4c2593304edea0b12e6f7e37e623c93e2a31327e71df1986	follow-up	pipeline	run-ok	cache && echo ok || echo fail >> trace
+shell-0b3fe9abd249ca1f0b9da4ffcfef01d3c5499e9b807bad4385fad8c70ca6504e	baseline	pipeline	path-ok	cd tests && ls -a >> debug || return 1
+shell-6b3e72014e820566eabd8116e667f927cc9d32d365f09cd0c32740210ef242a2	follow-up	pipeline	run-ok	tests && echo ok || echo fail >> debug
+shell-336d776ac903c6ec40c4080c59bd775787c4cc12e48dbc20cd945b7cb95909db	baseline	pipeline	path-ok	cd tools && ls -a >> state || return 1
+shell-833785223f940a721d3c9819d5f54137284ee6ea3a890614340c72bd31d9288a	follow-up	pipeline	run-ok	tools && echo ok || echo fail >> state
+shell-04eab2910cdf0a3a3b3b79424805c23e12763050bf1ca5e8ac014a92c148e59c	baseline	pipeline	path-ok	cd notes && ls -a >> files || return 1
+shell-1ff3fc8d786b5ba965859ec4b71606ca52c6334d6fecc7fb8d3291bff91b3b5d	follow-up	pipeline	run-ok	notes && echo ok || echo fail >> files
+shell-08772d3fe290f59f24304d98a0d78d93dece2fccb9bafefaddcb04b6af28a736	baseline	expansion	parent	parent=$(dirname "${source}/index")
+shell-d9b69c175670a4c05ff16e7b06b59c66f055daa7f3cc442674cc50944d48fd78	follow-up	expansion	suffix	parent=$(ls "${source}" | wc -l)
+shell-a154763f6b211d2bd7f66c2add64173f6ae21e16fed2d3ebdff77753e547c03b	baseline	expansion	parent	folder=$(dirname "${target}/index")
+shell-efd20a8176a224a363af02f736bf3ca0ae6abac0969e8fe65115684738c0ee6b	follow-up	expansion	suffix	folder=$(ls "${target}" | wc -l)
+shell-adcc19737926c19d8ee7bcb8ec38a6867b625854ee8a5f7d893d09288b7e4ac3	baseline	expansion	parent	prefix=$(dirname "${config}/index")
+shell-e3aee879d46d7247b7c74d3524fd7657400352662a8215ed8513e5d402b0c466	follow-up	expansion	suffix	prefix=$(ls "${config}" | wc -l)
+shell-8f7bc6a98d82493a965eae56c6123a8192b38951be1ed87eda8f4fd08d4ad17c	baseline	expansion	parent	origin=$(dirname "${output}/index")
+shell-05cefab466208711aabd3643d0e4184d7b80ef5497b864fbe602b97df133cb21	follow-up	expansion	suffix	origin=$(ls "${output}" | wc -l)
+shell-5b512c57625308958da9b297d7a38c368e8fd48651518184e397c78fd8c2c424	baseline	expansion	parent	backup=$(dirname "${report}/index")
+shell-6d8f0f2534ab8aa1b982a51cf2f0a1b6a869f50a2b81cd80a081b7f8d7c25e69	follow-up	expansion	suffix	backup=$(ls "${report}" | wc -l)
+shell-38ab930f946b43b8b378656f6929b93c8a05c9987758c41bb5297a5e426e7125	baseline	expansion	write-count	echo "$(wc -l < "${source}")" >> stats.txt
+shell-9953a1d10c4d79904a725704e2da32df04dab353ddbda907d99e0fabb83c0de4	follow-up	expansion	write-date	date -I >> "${source}/logs/$(whoami)-log.txt"
+shell-98eaae1daf470c1a53f32b4af13d948e9df617b20950165e0883e13f86558b2b	baseline	expansion	write-count	echo "$(wc -l < "${report}")" >> total.txt
+shell-43572eab86fbf7cbadc56c7146031766bc6c75dbc742fededba00df59a700d53	follow-up	expansion	write-date	date -I >> "${report}/logs/$(whoami)-log.txt"
+shell-714b219237f09ae7541a3eeb07567316bfb45fc4df52bb0bcc70edee190e1768	baseline	expansion	write-count	echo "$(wc -l < "${record}")" >> count.txt
+shell-00a3dde39bc60d7f69016dade44fa1c3b77cf151e603baebfb11d6a98d4794b8	follow-up	expansion	write-date	date -I >> "${record}/logs/$(whoami)-log.txt"
+shell-5ca2780f1df90059df71714928fc141165b175b28e18cd32141ee66c3506bc51	baseline	expansion	write-count	echo "$(wc -l < "${output}")" >> lines.txt
+shell-0c040f96b5caf2fc8be8786a63b669af696e03d7cc8f108d9f0f4c526f37d587	follow-up	expansion	write-date	date -I >> "${output}/logs/$(whoami)-log.txt"
+shell-5175267a614e0df147c09270c6bc5278dbaf6ef67ce56053ea0761a65c4429a2	baseline	expansion	write-count	echo "$(wc -l < "${config}")" >> usage.txt
+shell-b93159b3b9a7a26c5f23e1c8d99dc6e1dc4bc8b1f3702949206181d9e5dd8737	follow-up	expansion	write-date	date -I >> "${config}/logs/$(whoami)-log.txt"
+shell-05887290b338b80e28f31be4b48e5824f0ffc903e73dade3b5af124af872f681	baseline	expansion	default-name	echo "${author:-$(whoami)}"
+shell-8a1e9e72fc83e6e143134a1337be129ec80021273d1e870ea7411df4bff3a63c	follow-up	expansion	home-name	echo "$(pwd)/${author}/"
+shell-31d78a174bbe231765cd8010d9e39de125735e6e2fe0686269d48d563bfd2b1b	baseline	expansion	default-name	echo "${writer:-$(whoami)}"
+shell-dc1157a22d4c35ab66a614708a09a65fabb1c934794cc2f49bef58cf8656ecc1	follow-up	expansion	home-name	echo "$(pwd)/${writer}/"
+shell-c3f7349dad817a7b07f78529fc2e9e9e5daa856e277572d18d7ade3f5ce1e153	baseline	expansion	default-name	echo "${editor:-$(whoami)}"
+shell-fad38466094a9887a4f5f261521d4c1e449ae42c83b5b3bf5f4e3a99f3989cee	follow-up	expansion	home-name	echo "$(pwd)/${editor}/"
+shell-c9b2cb58af6104e8f4fac79767580918d23252da3b696417ef7885b0ed8afe79	baseline	expansion	default-name	echo "${reader:-$(whoami)}"
+shell-9cc34c6ce9213aaa392ba00cfe2633c1d74bceb14a6ba9fe9c4c5af635710a88	follow-up	expansion	home-name	echo "$(pwd)/${reader}/"
+shell-84c842720293af9b6fb3525a225101105e363cc1bcc82cc8ca8276f017b74aeb	baseline	expansion	default-name	echo "${sender:-$(whoami)}"
+shell-29c290580e9d7991d4a057051dd5246c99efbe303e242d4b10d97e01a24dc3cb	follow-up	expansion	home-name	echo "$(pwd)/${sender}/"
+shell-fd760d702fb1b34881cfe66e2ecbb9edf3c3da2ca0f539fb30e7559411033e63	baseline	expansion	first-line	title=$(head -n 1 "${notes}")
+shell-c8145fdace26c908578421980303e36ff7d1e52f2edcf60ff7c490d18fab6fb2	follow-up	expansion	first-word	title=$(sort < "${notes}")
+shell-0c92cddd5d25bb20017df13a507632ea445e17a02d163d111bc7d66c48559ad5	baseline	expansion	first-line	token=$(head -n 1 "${state}")
+shell-a99bf6590d8a69dfd890bc96d18a59ef18af5c0c9ec6bc8862aed44ce16b6b3e	follow-up	expansion	first-word	token=$(sort < "${state}")
+shell-361840b912ace35343589acf2c1506ee850453493fad4ad3175e2ee7e7339b3b	baseline	expansion	first-line	entry=$(head -n 1 "${users}")
+shell-269c022597ee05a61a1c4ee37cdd627149a24ed90b50277c1261b254aa61a530	follow-up	expansion	first-word	entry=$(sort < "${users}")
+shell-065f907876fd2e4796eae646e2db59651e5a2614b593bc318a95412c87d9548b	baseline	expansion	first-line	query=$(head -n 1 "${tasks}")
+shell-9dd93b6779b9a96870a593d5de305487a5a4a2a6efb9a3d5e515e0cc53645c58	follow-up	expansion	first-word	query=$(sort < "${tasks}")
+shell-6c3096ce80e47d61b1ad699ac707de2e182c5ba4189b223a59000a03950bb831	baseline	expansion	first-line	first=$(head -n 1 "${names}")
+shell-81a1bafbaad5ae7b276668f575b16ee8f1df1d79c4af5418678a81c605724e35	follow-up	expansion	first-word	first=$(sort < "${names}")
