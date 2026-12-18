@@ -2,6 +2,8 @@
 //! use actual shipped word identities, real key events and the normal writer.
 //! Neither a ranking nor a lesson stage is injected.
 
+mod replay;
+
 use super::{Run, UnitSpan, play, play_visible};
 use crate::Material;
 use cadence_core::learning::{PlanRecord, PlannerMode};
