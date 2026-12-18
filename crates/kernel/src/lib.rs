@@ -22,6 +22,7 @@ pub mod code_coach;
 pub mod comparison;
 pub mod counters;
 pub mod cycle;
+pub mod daily_code;
 pub mod evidence;
 pub mod first;
 pub mod focus;

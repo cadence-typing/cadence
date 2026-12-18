@@ -28,6 +28,10 @@ established. Read the badge column literally.
 
 `Proofs/CodeCoach.lean` covers `code_coach` with five exact and totality pairs: cohort compatibility (pack, mode), at-offset adjacency (reverse, single colon), seeded fold step and preservation of the prefix bound (outside prefix, reserved leak, tie), reserved eligibility (retired, same day), and allocation with a reveal iff the waiting identity matches a commit (early, stale success, stale failure, replay). The parenthesized controls are registered, not results. The host must decode correctly, intern full identities without truncation, seed and order the prefix, supply real eligibility facts and commit before acknowledging. No claim about the writer, recovery, TLC or a running coach yet.
 
+### Candidate claims — #124 (pending)
+
+`Proofs/DailyCode.lean` specifies four total `daily_code` decisions. `advance` admits completed daily language history only (pack, interruption), `language` resolves fixed or alternating preferences (wrong start, ignore fixed), `contributes` separates report partitions (pool into words, pool languages), and `schedule` sets the ordered weights/minima or keeps ordinary planning (pack, extra time, steal prose, forced keypad). These are registered controls. The settings, history adapter, phase wiring, probe split and reporting call sites remain separate. `crates/kernel/tests/daily_code.rs` tests the integrated template against `plan::allocate` for every whole-second budget from 300 through 1800 with and without a keypad.
+
 ## Pins
 
 | What | Pin | Why |

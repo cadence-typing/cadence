@@ -137,6 +137,10 @@ start_from = [
     "cadence_kernel::code_coach::choose",
     "cadence_kernel::code_coach::check_slot",
     "cadence_kernel::code_coach::allocation_step",
+    "cadence_kernel::daily_code::advance",
+    "cadence_kernel::daily_code::language",
+    "cadence_kernel::daily_code::contributes",
+    "cadence_kernel::daily_code::schedule",
 ]
 
 # Stated locally, not inherited: the proof gate translates this crate in a

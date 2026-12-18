@@ -707,6 +707,209 @@ def cycle.advance
   then ok { next := 0#usize, wrapped := true }
   else ok { next := n, wrapped := false }
 
+/-- [cadence_kernel::daily_code::Mode]
+    Source: 'crates/kernel/src/daily_code.rs', lines 9:0-16:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Mode where
+| Daily : daily_code.Mode
+| Track : daily_code.Mode
+| Pack : daily_code.Mode
+
+/-- [cadence_kernel::daily_code::Language]
+    Source: 'crates/kernel/src/daily_code.rs', lines 20:0-25:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Language where
+| Rust : daily_code.Language
+| Shell : daily_code.Language
+
+/-- [cadence_kernel::daily_code::Setting]
+    Source: 'crates/kernel/src/daily_code.rs', lines 29:0-36:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Setting where
+| Off : daily_code.Setting
+| Fixed : daily_code.Language → daily_code.Setting
+| Alternate : daily_code.Setting
+
+/-- [cadence_kernel::daily_code::advance]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 41:0-53:1
+    Visibility: public -/
+def daily_code.advance
+  (prior : Option daily_code.Language) (mode : daily_code.Mode)
+  (origin : transition.Origin) (completed : Option daily_code.Language) :
+  Result (Option daily_code.Language)
+  := do
+  match mode with
+  | daily_code.Mode.Daily =>
+    match origin with
+    | transition.Origin.Complete =>
+      match completed with
+      | none => ok prior
+      | some _ => ok completed
+    | transition.Origin.Synthetic => ok prior
+    | transition.Origin.Interrupted => ok prior
+    | transition.Origin.Outside => ok prior
+  | daily_code.Mode.Track => ok prior
+  | daily_code.Mode.Pack => ok prior
+
+/-- [cadence_kernel::daily_code::language]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 57:0-66:1
+    Visibility: public -/
+def daily_code.language
+  (setting : daily_code.Setting) (prior : Option daily_code.Language) :
+  Result (Option daily_code.Language)
+  := do
+  match setting with
+  | daily_code.Setting.Off => ok none
+  | daily_code.Setting.Fixed chosen => ok (some chosen)
+  | daily_code.Setting.Alternate =>
+    match prior with
+    | none => ok (some daily_code.Language.Rust)
+    | some l =>
+      match l with
+      | daily_code.Language.Rust => ok (some daily_code.Language.Shell)
+      | daily_code.Language.Shell => ok (some daily_code.Language.Rust)
+
+/-- [cadence_kernel::daily_code::Partition]
+    Source: 'crates/kernel/src/daily_code.rs', lines 70:0-75:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Partition where
+| Ordinary : daily_code.Partition
+| Code : daily_code.Language → daily_code.Partition
+
+/-- [cadence_kernel::daily_code::contributes]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 79:0-92:1
+    Visibility: public -/
+def daily_code.contributes
+  (source : daily_code.Partition) (report : daily_code.Partition) :
+  Result Bool
+  := do
+  match source with
+  | daily_code.Partition.Ordinary =>
+    match report with
+    | daily_code.Partition.Ordinary => ok true
+    | daily_code.Partition.Code _ => ok false
+  | daily_code.Partition.Code l =>
+    match report with
+    | daily_code.Partition.Ordinary => ok false
+    | daily_code.Partition.Code l1 =>
+      match l with
+      | daily_code.Language.Rust =>
+        match l1 with
+        | daily_code.Language.Rust => ok true
+        | daily_code.Language.Shell => ok false
+      | daily_code.Language.Shell =>
+        match l1 with
+        | daily_code.Language.Rust => ok false
+        | daily_code.Language.Shell => ok true
+
+/-- [cadence_kernel::daily_code::Phase]
+    Source: 'crates/kernel/src/daily_code.rs', lines 96:0-111:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Phase where
+| WarmUp : daily_code.Phase
+| Words : daily_code.Phase
+| NumberRow : daily_code.Phase
+| Keypad : daily_code.Phase
+| Code : daily_code.Language → daily_code.Phase
+| Prose : daily_code.Phase
+| Review : daily_code.Phase
+
+/-- [cadence_kernel::daily_code::Budget]
+    Source: 'crates/kernel/src/daily_code.rs', lines 116:0-123:1
+    Visibility: public -/
+structure daily_code.Budget where
+  phase : daily_code.Phase
+  minimum : Std.U64
+  weight : Std.U64
+
+/-- [cadence_kernel::daily_code::WARM_UP]
+    Source: 'crates/kernel/src/daily_code.rs', lines 127:0-131:2 -/
+@[global_simps, irreducible]
+def daily_code.WARM_UP : daily_code.Budget :=
+  { phase := daily_code.Phase.WarmUp, minimum := 20#u64, weight := 40#u64 }
+
+/-- [cadence_kernel::daily_code::WORDS]
+    Source: 'crates/kernel/src/daily_code.rs', lines 132:0-136:2 -/
+@[global_simps, irreducible]
+def daily_code.WORDS : daily_code.Budget :=
+  { phase := daily_code.Phase.Words, minimum := 60#u64, weight := 180#u64 }
+
+/-- [cadence_kernel::daily_code::ROW]
+    Source: 'crates/kernel/src/daily_code.rs', lines 137:0-141:2 -/
+@[global_simps, irreducible]
+def daily_code.ROW : daily_code.Budget :=
+  { phase := daily_code.Phase.NumberRow, minimum := 30#u64, weight := 90#u64 }
+
+/-- [cadence_kernel::daily_code::KEYPAD]
+    Source: 'crates/kernel/src/daily_code.rs', lines 142:0-146:2 -/
+@[global_simps, irreducible]
+def daily_code.KEYPAD : daily_code.Budget :=
+  { phase := daily_code.Phase.Keypad, minimum := 45#u64, weight := 75#u64 }
+
+/-- [cadence_kernel::daily_code::PROSE]
+    Source: 'crates/kernel/src/daily_code.rs', lines 147:0-151:2 -/
+@[global_simps, irreducible]
+def daily_code.PROSE : daily_code.Budget :=
+  { phase := daily_code.Phase.Prose, minimum := 60#u64, weight := 120#u64 }
+
+/-- [cadence_kernel::daily_code::REVIEW]
+    Source: 'crates/kernel/src/daily_code.rs', lines 152:0-156:2 -/
+@[global_simps, irreducible]
+def daily_code.REVIEW : daily_code.Budget :=
+  { phase := daily_code.Phase.Review, minimum := 15#u64, weight := 45#u64 }
+
+/-- [cadence_kernel::daily_code::CODE_MINIMUM]
+    Source: 'crates/kernel/src/daily_code.rs', lines 157:0-157:29 -/
+@[global_simps, irreducible] def daily_code.CODE_MINIMUM : Std.U64 := 30#u64
+
+/-- [cadence_kernel::daily_code::CODE_WEIGHT]
+    Source: 'crates/kernel/src/daily_code.rs', lines 158:0-158:28 -/
+@[global_simps, irreducible] def daily_code.CODE_WEIGHT : Std.U64 := 90#u64
+
+/-- [cadence_kernel::daily_code::schedule]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 166:0-184:1
+    Visibility: public -/
+def daily_code.schedule
+  (mode : daily_code.Mode) (chosen : Option daily_code.Language)
+  (keypad : Bool) :
+  Result (Option (Array (Option daily_code.Budget) 7#usize))
+  := do
+  match mode with
+  | daily_code.Mode.Daily =>
+    match chosen with
+    | none => ok none
+    | some lang =>
+      if keypad
+      then
+        ok (some
+          (Array.make 7#usize [
+            some daily_code.WARM_UP, some daily_code.WORDS, some
+            daily_code.ROW, some daily_code.KEYPAD, some
+            {
+              phase := (daily_code.Phase.Code lang),
+              minimum := daily_code.CODE_MINIMUM,
+              weight := daily_code.CODE_WEIGHT
+            }, some daily_code.PROSE, some daily_code.REVIEW
+            ]))
+      else
+        ok (some
+          (Array.make 7#usize [
+            some daily_code.WARM_UP, some daily_code.WORDS, some
+            daily_code.ROW, none, some
+            {
+              phase := (daily_code.Phase.Code lang),
+              minimum := daily_code.CODE_MINIMUM,
+              weight := daily_code.CODE_WEIGHT
+            }, some daily_code.PROSE, some daily_code.REVIEW
+            ]))
+  | daily_code.Mode.Track => ok none
+  | daily_code.Mode.Pack => ok none
+
 /-- [cadence_kernel::first::Slot]
     Source: 'crates/kernel/src/first.rs', lines 6:0-13:1
     Visibility: public -/

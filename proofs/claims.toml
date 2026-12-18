@@ -2267,3 +2267,101 @@ name = "code-replay-reveal"
 file = "crates/kernel/src/code_coach.rs"
 before = "(Allocation::Closed, Action::Reveal(id))"
 after = "(state, Action::Reveal(id))"
+
+# Integrated daily programming (#124)
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::advance"
+lean = "cadence_kernel.daily_code.advance"
+theorems = ["Proofs.DailyCode.advance_exact", "Proofs.DailyCode.advance_total"]
+total = "Proofs.DailyCode.advance_total"
+mutants = ["daily-pack-advances", "daily-interruption-advances"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::language"
+lean = "cadence_kernel.daily_code.language"
+theorems = ["Proofs.DailyCode.language_exact", "Proofs.DailyCode.language_total"]
+total = "Proofs.DailyCode.language_total"
+mutants = ["daily-start-shell", "daily-ignore-fixed"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::contributes"
+lean = "cadence_kernel.daily_code.contributes"
+theorems = ["Proofs.DailyCode.contributes_exact", "Proofs.DailyCode.contributes_total"]
+total = "Proofs.DailyCode.contributes_total"
+mutants = ["daily-pool-into-words", "daily-pool-languages"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::schedule"
+lean = "cadence_kernel.daily_code.schedule"
+theorems = ["Proofs.DailyCode.schedule_exact", "Proofs.DailyCode.schedule_total"]
+total = "Proofs.DailyCode.schedule_total"
+mutants = ["daily-replan-pack", "daily-extra-minutes", "daily-steal-prose", "daily-force-keypad"]
+
+[[mutant]]
+name = "daily-pack-advances"
+file = "crates/kernel/src/daily_code.rs"
+before = "(Mode::Daily, Origin::Complete, Some(next))"
+after = "(Mode::Daily | Mode::Pack, Origin::Complete, Some(next))"
+
+[[mutant]]
+name = "daily-interruption-advances"
+file = "crates/kernel/src/daily_code.rs"
+before = "(Mode::Daily, Origin::Complete, Some(next))"
+after = "(Mode::Daily, Origin::Complete | Origin::Interrupted, Some(next))"
+
+[[mutant]]
+name = "daily-start-shell"
+file = "crates/kernel/src/daily_code.rs"
+before = "Some(Language::Shell) | None => Some(Language::Rust),"
+after = "Some(Language::Shell) | None => Some(Language::Shell),"
+
+[[mutant]]
+name = "daily-ignore-fixed"
+file = "crates/kernel/src/daily_code.rs"
+before = "Setting::Fixed(chosen) => Some(chosen),"
+after = "Setting::Fixed(chosen) => prior,"
+
+[[mutant]]
+name = "daily-pool-into-words"
+file = "crates/kernel/src/daily_code.rs"
+before = "(Partition::Ordinary, Partition::Ordinary)"
+after = "(Partition::Ordinary | Partition::Code(_), Partition::Ordinary)"
+
+[[mutant]]
+name = "daily-pool-languages"
+file = "crates/kernel/src/daily_code.rs"
+before = "Partition::Code(Language::Rust),\n                Partition::Code(Language::Rust)"
+after = "Partition::Code(Language::Rust),\n                Partition::Code(_)"
+
+[[mutant]]
+name = "daily-replan-pack"
+file = "crates/kernel/src/daily_code.rs"
+before = "let (Mode::Daily, Some(lang))"
+after = "let (Mode::Daily | Mode::Pack, Some(lang))"
+
+[[mutant]]
+name = "daily-extra-minutes"
+file = "crates/kernel/src/daily_code.rs"
+before = "const CODE_WEIGHT: u64 = 90;"
+after = "const CODE_WEIGHT: u64 = 210;"
+
+[[mutant]]
+name = "daily-steal-prose"
+file = "crates/kernel/src/daily_code.rs"
+before = "weight: 120,"
+after = "weight: 60,"
+
+[[mutant]]
+name = "daily-force-keypad"
+file = "crates/kernel/src/daily_code.rs"
+before = "if keypad { Some(KEYPAD) } else { None }"
+after = "Some(KEYPAD)"
