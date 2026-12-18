@@ -99,6 +99,9 @@ fn run(options: cli::Options) -> Result<(), Box<dyn Error>> {
                 backup.display(),
                 restored.schema
             );
+            println!(
+                "Fresh programming checks are disabled on this restored profile: later exposures are unknown. Ordinary practice is available."
+            );
             if let Some(previous) = restored.previous {
                 println!("The replaced database is kept as {}.", previous.display());
             }

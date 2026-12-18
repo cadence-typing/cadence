@@ -15,7 +15,8 @@
 //! and `settings_audit`. Schema 7 (#11) adds append-only
 //! `observation_chunks` and `derived_state`, marking every earlier session
 //! with learning `legacy`. Schema 8 (#112) admits encoding 2 in the same
-//! immutable rows. Every migration path is one transaction; no
+//! immutable rows. Schema 9 (#115) separates code retirements from scored
+//! sessions. Every migration path is one transaction; no
 //! destructive reset path exists. `word_outcomes` also holds warm-up and prose words from
 //! alpha.7 (columns unchanged).
 
@@ -24,7 +25,10 @@ use rusqlite::{Connection, OptionalExtension};
 use crate::StoreError;
 
 /// Highest supported persistence schema version.
-pub const SUPPORTED_SCHEMA: i64 = 8;
+pub const SUPPORTED_SCHEMA: i64 = RETIREMENT_SCHEMA;
+
+/// First schema with a one-use retirement ledger.
+pub(crate) const RETIREMENT_SCHEMA: i64 = 9;
 
 /// Versions with the full session and receipt tables used by preflight.
 pub(crate) const CHUNK_SCHEMA: i64 = 7;
@@ -90,6 +94,9 @@ pub(crate) fn inspect(connection: &Connection) -> Result<i64, StoreError> {
     if statement.query([])?.next()?.is_some() {
         return Err(StoreError::Corrupt("foreign key violation".into()));
     }
+    if version >= RETIREMENT_SCHEMA {
+        crate::retirement::validate(connection)?;
+    }
     Ok(version)
 }
 
@@ -108,6 +115,7 @@ pub(crate) fn migrate(connection: &mut Connection, current: i64) -> Result<(), S
         (CHUNK_SCHEMA, MIGRATION_V7),
         // Reader boundary only: no re-encoding of old chunks or chains.
         (8, "UPDATE schema_info SET version=8 WHERE id=1;"),
+        (RETIREMENT_SCHEMA, MIGRATION_V9),
     ] {
         if current < target {
             crate::faults::point("migration");
@@ -122,6 +130,33 @@ pub(crate) fn migrate(connection: &mut Connection, current: i64) -> Result<(), S
     tx.commit()?;
     Ok(())
 }
+
+// No foreign key to sessions: a committed reservation may precede a crash
+// before the first checkpoint. One random profile nonce, not a secret.
+const MIGRATION_V9: &str = "
+CREATE TABLE check_ledger (
+    id INTEGER PRIMARY KEY CHECK(id=1),
+    identity BLOB NOT NULL CHECK(length(identity)=32),
+    generation INTEGER NOT NULL CHECK(generation>=0),
+    retired INTEGER NOT NULL CHECK(retired>=0),
+    restored INTEGER NOT NULL CHECK(restored IN (0,1))
+) STRICT;
+INSERT INTO check_ledger VALUES(1,randomblob(32),0,0,0);
+CREATE TABLE code_retirements (
+    item TEXT PRIMARY KEY,
+    generation INTEGER NOT NULL CHECK(generation>0),
+    session_id INTEGER NOT NULL CHECK(session_id>0),
+    ordinal INTEGER NOT NULL CHECK(ordinal>0),
+    bank BLOB NOT NULL CHECK(length(bank)=32),
+    check_id BLOB NOT NULL CHECK(length(check_id)=32),
+    receipt BLOB NOT NULL CHECK(length(receipt)=32),
+    UNIQUE(generation,ordinal)
+) STRICT;
+UPDATE schema_info SET version=9 WHERE id=1;
+";
+
+#[cfg(any(test, feature = "test-faults"))]
+pub(crate) const REMOVE_RETIREMENTS: &str = "DROP TABLE code_retirements; DROP TABLE check_ledger;";
 
 pub(crate) const MIGRATION_V1: &str = "
 CREATE TABLE schema_info (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL);

@@ -33,6 +33,7 @@ pub mod ports;
 pub mod progress;
 pub mod queue;
 pub mod request;
+pub mod retirement;
 pub mod review;
 pub mod save;
 pub mod select;

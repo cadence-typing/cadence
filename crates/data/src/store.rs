@@ -60,6 +60,7 @@ pub struct CommitReceipt {
 pub struct ProgressStore {
     pub(crate) connection: Connection,
     _lock: WriterLock,
+    pub(crate) check_run: Option<cadence_core::retirement::Run>,
 }
 
 /// Bounded SQLite contention budget; never an unbounded UI-thread wait.
@@ -121,6 +122,7 @@ impl ProgressStore {
         Ok(Self {
             connection,
             _lock: lock,
+            check_run: None,
         })
     }
 

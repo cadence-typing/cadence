@@ -14,6 +14,7 @@ mod faults;
 mod files;
 mod learning_rows;
 mod records;
+pub mod retirement;
 mod schema;
 mod transfer;
 mod word_history;

@@ -38,6 +38,8 @@ sh install.sh --uninstall            # removes what it installed; keeps your his
 
 You can also download the tarball and `SHA256SUMS` from [Releases](https://github.com/cadence-typing/cadence/releases) and run `sha256sum --check`. Checksums detect corrupted or altered downloads; **they are not signatures**.
 
+For **schema 9 development builds** (after the schema 8 pair coach), make a separate backup with the last version you used before opening a profile. The one-use programming check ledger is independent of saved scores. A restored backup might omit more recent exposures, so restoring with a schema 9 build disables fresh programming checks in the restored profile. Ordinary practice remains available. Do not edit schema versions or copy live database files by hand.
+
 ## Use
 
 ```sh

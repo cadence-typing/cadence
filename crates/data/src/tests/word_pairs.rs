@@ -70,6 +70,9 @@ fn migration_preserves_old_bytes_and_mixed_backup_export_and_replay() -> TestRes
     let bytes = {
         let mut store = ProgressStore::open_in(source.path())?;
         store.apply_checkpoint(&old)?;
+        store
+            .connection
+            .execute_batch(crate::schema::REMOVE_RETIREMENTS)?;
         // Schema 8 is a reader boundary only. The fixture contains exclusively v1 rows.
         store
             .connection
@@ -214,6 +217,9 @@ fn damaged_payload_or_wrong_reader_version_cannot_replace_a_valid_profile() -> T
         let mut store = ProgressStore::open_in(source.path())?;
         store.apply_checkpoint(&new)?;
         store.backup_to(&backup)?;
+        store
+            .connection
+            .execute_batch(crate::schema::REMOVE_RETIREMENTS)?;
         store
             .connection
             .execute("UPDATE schema_info SET version=7", [])?;

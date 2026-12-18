@@ -544,6 +544,9 @@ fn legacy_sessions_stay_readable_and_chunks_are_append_only() -> TestResult {
     {
         // A schema-6 file: the legacy rows written as beta.3 wrote them.
         let store = ProgressStore::open_in(directory.path())?;
+        store
+            .connection
+            .execute_batch(crate::schema::REMOVE_RETIREMENTS)?;
         store.connection.execute_batch(
             "DROP TABLE derived_state; DROP TABLE observation_chunks;
              UPDATE schema_info SET version=6 WHERE id=1;",
