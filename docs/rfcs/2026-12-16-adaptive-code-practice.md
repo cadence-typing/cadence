@@ -36,7 +36,8 @@ Before wiring, require totality and the following exact theorems over extracted 
 | Entry → intended caller | Exact Lean theorem | Mutant that must fail |
 |---|---|---|
 | `schedule` → trainer before allocation | `schedule_exact`: unchanged ordinary/standalone path or ordered enabled weights and minima specified below, no second charge for code | apply to a pack, add 120 seconds, take from prose |
-| `language` → trainer | `language_exact`: only enabled languages, rotate on completed daily code phases only | advance on interruption or standalone practice |
+| `advance` → history fold | `advance_exact`: only completed daily code phases supply the last language | advance on interruption or standalone practice |
+| `language` → trainer | `language_exact`: only enabled languages, Rust first then alternate against the last qualifying phase | start alternating with shell or ignore a fixed choice |
 | `contributes` → history and results | `contributes_exact`: code only in matching code report, not ordinary metrics, learner, pace, reviews or prose count | pool into word pace or count as prose |
 
 Reuse proved budget allocation and probe splitting. Verify composition for every supported budget with both keypad choices. Policy parsing, setting persistence, identities, disabled-phase filtering, assembled schedules, record grouping and presentation remain tested. No new writer protocol: reuse the one-use allocation above for reserved items.
@@ -78,6 +79,8 @@ For coverage, pair the two reserved roles within `(language, pair, context, deco
 Allocate one single-use wait state per reserved display. Only a fresh request starts it. During a wait the same request may resubmit, never reveal. Only a matching committed receipt reveals and closes it; matching refusal or abort closes without disclosure. Late, foreign and duplicate events have no effect. Compare the full owner (profile, bank, content, session, check and generation) before classifying any receipt. The driver may use collision-free, lifetime-scoped references to full IDs in the pure step, never lossy hashes. Persist full identities. The write transaction, crash/restart behavior and actual one-use display still require the separately mapped TLC model and SQLite tests; local admission alone cannot prove them.
 
 ## Decision log
+
+2026-12-18 — Split #124 language rotation into a completion filter and a setting resolver so interrupted, synthetic and standalone facts can be tested independently. The integrated template supplies ordered minimum and residual seconds to the existing allocator. `contributes` is an additional partition guard, not a replacement for existing per-track eligibility.
 
 2026-12-18 — Accepted the #115 bounded fold, at-offset semantics and single-use wait contract before implementation. Boundaries, role leaks, stale receipts, early and duplicate reveals require negative controls.
 
