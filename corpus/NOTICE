@@ -110,7 +110,8 @@ benchmark material.
 SHA-256 of prose-en-v2.tsv: 23abc1b2e003f503ea62a42efe23235bb3c7e889ae42015bfceb84987e64ca3e
 SHA-256 of prose-sources-v2.tsv: 3b325213c3e9995feade598f0bae6972c6dc3231fd6cb6f8fc9b462780d43be7
 
-Code coaching banks (coach-{rust,shell}-{practice,reserved}-v1.tsv, #114):
+Plain Python and TypeScript (code-{python,typescript}-v1.tsv, #125) and
+code coaching banks (coach-{rust,shell,python,typescript}-{practice,reserved}-v1.tsv, #114, #125):
 original Cadence typing examples, Apache-2.0 OR MIT. The reserved files are
 for checks, not drills. See corpus/manifest.json for SHA-256 digests and
 coach-coverage-v1.tsv for decoded opportunities. The fragments are inert
