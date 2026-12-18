@@ -65,7 +65,15 @@ For each ordinary context sort one pool of retained clean gaps with their pair i
 
 A target slot can carry one designation: actual word ID, two target letters, the word-relative **second** position and one of baseline/drill/follow-up. Validate the slot, ID and adjacent letters at exercise open, then translate the relative offset using the resolved start. This is a checked adapter, not slot admission. It cannot propose a lesson, choose a stage, or move a designation to a replacement. Other occurrences, even of the same pair, stay ordinary. An unreached position creates no observation; an interrupted session never earns check support. Existing same-session reinforcement selects non-target slots only and carries no designation. Keep first-attempt outcomes and ordinary scoring identical with or without a mark.
 
+### Lesson evidence and matching (#113)
+
+Partition completed live sessions by the same measurement, direction and word context as the recommendation, then by role. Retain at most 100 opportunities per role and, separately, the corpus identities used in each lesson role in the learner horizon. This membership index contains no timings or typed strings. The active corpus bounds the number of possible IDs. A clipped window must not make a previously used check word fresh. No attempt support from drills. Use the last completed drill session’s local day and the earliest local day represented in the follow-up, not elapsed hours or the computer’s current offset. Verify strict session ordering (all baseline before all drills before all follow-up), corpus membership, same familiarity band and disjoint served ID sets before reporting a comparison. No inference from a missing stage.
+
+Only replace a target word in the policy’s named `target_maximum_band` with another word in that same band. This preserves a lowered-pace core allocation and gives both checks the same fixed familiarity band; the shipped v5 band is common. When there is no suitable slot or no fresh word, do not loosen the match. An extended lesson history is rebuilt from the actual marked opportunities, never from a proposed plan.
+
 ## Decision log
+
+2026-12-18 — Accepted the #113 matched-lesson adapter. Use distinct reserved-role membership for exposure, not a raw event archive. Session order and compatible word identities are tested host facts for `stage`, `slot` and `verdict`; `verdict` alone decides comparative credit.
 
 2026-12-18 — Accepted #113 served-position binding. Persist the role on the single measured opportunity, not every transition in a drill word. Test longer substitutions before a marked slot, repeated pairs, missing positions and stale identities.
 
