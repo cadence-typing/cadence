@@ -30,6 +30,18 @@ The #113 window and ranking adapters are **tested**, not proved: `data::tests::w
 
 **Tested production mapping.** `StoreBootstrap::with_words` feeds `WordHistory::append_live`; `WordSample::context` and `trainer::coaching::draw::position` both use `WordContext::from_offsets` → `context`. `Material::build_engine` calls `trainer::coaching::prepare` → `stage`, then `Draw::candidate` → `slot`. `WordSelector::block` passes along the original allocation's band ceiling, including protected core turns. `coaching::draw::tests` compares the prepared list against the seeded ordinary plan. `app::scripted_sessions::coaching` reopens temporary SQLite profiles through the startup writer and captures the rendered recommendations, interruption and later comparison. These tests exercise adapters; neither their inputs nor human learning are proved.
 
+### Programming practice decisions — #115 (proved)
+
+Pinned full gate on `c278e6f257b97d56dcd5522328c4521014fa25bb` (#115 and #124): 97/97 claims proved, naming 242 distinct theorems; all 204 mutants killed. Extraction, drift, build and axiom audit passed. The recorded receipt also passed Tauten check and `cargo xtask gate verify` after integration with the word proof branch.
+
+`Proofs/CodeCoach.lean` covers `code_coach` with five exact and totality pairs: cohort compatibility (pack, mode), at-offset adjacency (reverse, single colon), seeded fold step and preservation of the prefix bound (outside prefix, reserved leak, tie), reserved eligibility (retired, same day), and allocation with a reveal iff the waiting identity matches a commit (early, stale success, stale failure, replay). The thirteen named source controls failed as required. The host must decode correctly, intern full identities without truncation, seed and order the prefix, supply real eligibility facts and commit before acknowledging. No claim about the writer, recovery, TLC or a running coach yet.
+
+The **tested** `trainer::packs::bank::Bank` adapters call `contains_pair` at each first-byte posting (`occurrences`), `choose` per stable candidate (`practice`) and `check_slot` with context, band, role, local day and retirement membership (`check_candidates`). Differential fixtures in `bank/tests/selection.rs` compare the full decoded scan, actual seeded tickets and eligibility sets. Neither the bank reader nor a successful candidate lookup grants permission to reveal a check.
+
+### Daily language, partitions and budget template — #124 (proved)
+
+`Proofs/DailyCode.lean` specifies four total `daily_code` decisions. `advance` admits completed daily language history only (pack, interruption), `language` resolves fixed or alternating preferences (wrong start, ignore fixed), `contributes` separates report partitions (pool into words, pool languages), and `schedule` sets the ordered weights/minima or keeps ordinary planning (pack, extra time, steal prose, forced keypad). All ten controls failed as required. The settings, history adapter, phase wiring, probe split and reporting call sites remain separate. `crates/kernel/tests/daily_code.rs` tests the integrated template against `plan::allocate` for every whole-second budget from 300 through 1800 with and without a keypad.
+
 ## Pins
 
 | What | Pin | Why |

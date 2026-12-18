@@ -268,6 +268,338 @@ def chunks.watermark_ok
   (derived : Std.U64) (stored : Std.U64) : Result Bool := do
   ok (derived <= stored)
 
+/-- [cadence_kernel::transition::Scope]
+    Source: 'crates/kernel/src/transition.rs', lines 79:0-94:1
+    Visibility: public -/
+structure transition.Scope where
+  layout : Std.U64
+  lane : Std.U64
+  track : Std.U64
+  content : Std.U64
+  policy : Std.U64
+  role : Std.U64
+  context : Std.U64
+
+/-- [cadence_kernel::code_coach::Cohort]
+    Source: 'crates/kernel/src/code_coach.rs', lines 10:0-21:1
+    Visibility: public -/
+structure code_coach.Cohort where
+  scope : transition.Scope
+  language : Std.U64
+  mode : Std.U64
+  pack : Std.U64
+  bank : Std.U64
+
+/-- [cadence_kernel::transition::Origin]
+    Source: 'crates/kernel/src/transition.rs', lines 98:0-107:1
+    Visibility: public -/
+@[discriminant isize]
+inductive transition.Origin where
+| Complete : transition.Origin
+| Synthetic : transition.Origin
+| Interrupted : transition.Origin
+| Outside : transition.Origin
+
+/-- [cadence_kernel::transition::eligible]:
+    Source: 'crates/kernel/src/transition.rs', lines 111:0-120:1
+    Visibility: public -/
+def transition.eligible
+  (origin : transition.Origin) (sample : transition.Scope)
+  (required : transition.Scope) :
+  Result Bool
+  := do
+  let b ←
+    match origin with
+    | transition.Origin.Complete => ok true
+    | transition.Origin.Synthetic => ok false
+    | transition.Origin.Interrupted => ok false
+    | transition.Origin.Outside => ok false
+  if b
+  then
+    if sample.layout = required.layout
+    then
+      if sample.lane = required.lane
+      then
+        if sample.track = required.track
+        then
+          if sample.content = required.content
+          then
+            if sample.policy = required.policy
+            then
+              if sample.role = required.role
+              then ok (sample.context = required.context)
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [cadence_kernel::code_coach::compatible]:
+    Source: 'crates/kernel/src/code_coach.rs', lines 25:0-31:1
+    Visibility: public -/
+def code_coach.compatible
+  (origin : transition.Origin) (sample : code_coach.Cohort)
+  (required : code_coach.Cohort) :
+  Result Bool
+  := do
+  let b ← transition.eligible origin sample.scope required.scope
+  if b
+  then
+    if sample.language = required.language
+    then
+      if sample.mode = required.mode
+      then
+        if sample.pack = required.pack
+        then ok (sample.bank = required.bank)
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [cadence_kernel::code_coach::Pair]
+    Source: 'crates/kernel/src/code_coach.rs', lines 35:0-40:1
+    Visibility: public -/
+structure code_coach.Pair where
+  first : Std.U8
+  second : Std.U8
+
+/-- [cadence_kernel::code_coach::contains_pair]:
+    Source: 'crates/kernel/src/code_coach.rs', lines 45:0-56:1
+    Visibility: public -/
+def code_coach.contains_pair
+  (units : Slice Std.U8) (offset : Std.Usize) (pair : code_coach.Pair) :
+  Result Bool
+  := do
+  let o ←
+    core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice Std.U8) units
+      offset
+  match o with
+  | none => ok false
+  | some first =>
+    let o1 ← lift (Usize.checked_add offset 1#usize)
+    match o1 with
+    | none => ok false
+    | some next =>
+      let o2 ←
+        core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice Std.U8)
+          units next
+      match o2 with
+      | none => ok false
+      | some second =>
+        if first = pair.first
+        then ok (second = pair.second)
+        else ok false
+
+/-- [cadence_kernel::code_coach::Role]
+    Source: 'crates/kernel/src/code_coach.rs', lines 60:0-67:1
+    Visibility: public -/
+@[discriminant isize]
+inductive code_coach.Role where
+| Practice : code_coach.Role
+| Baseline : code_coach.Role
+| FollowUp : code_coach.Role
+
+/-- [cadence_kernel::code_coach::Draw]
+    Source: 'crates/kernel/src/code_coach.rs', lines 71:0-76:1
+    Visibility: public -/
+structure code_coach.Draw where
+  index : Std.U32
+  ticket : Std.U64
+
+/-- [cadence_kernel::code_coach::Candidate]
+    Source: 'crates/kernel/src/code_coach.rs', lines 80:0-89:1
+    Visibility: public -/
+structure code_coach.Candidate where
+  draw : code_coach.Draw
+  role : code_coach.Role
+  matched : Bool
+  repeated : Bool
+
+/-- [cadence_kernel::code_coach::choose]:
+    Source: 'crates/kernel/src/code_coach.rs', lines 94:0-110:1
+    Visibility: public -/
+def code_coach.choose
+  (best : Option code_coach.Draw) (candidate : code_coach.Candidate)
+  (bound : Std.U32) :
+  Result (Option code_coach.Draw)
+  := do
+  if candidate.draw.index >= bound
+  then ok best
+  else
+    let b ←
+      match candidate.role with
+      | code_coach.Role.Practice => ok true
+      | code_coach.Role.Baseline => ok false
+      | code_coach.Role.FollowUp => ok false
+    if b
+    then
+      if candidate.matched
+      then
+        if candidate.repeated
+        then ok best
+        else
+          match best with
+          | none => ok (some candidate.draw)
+          | some prior =>
+            if prior.ticket < candidate.draw.ticket
+            then ok best
+            else
+              if prior.ticket = candidate.draw.ticket
+              then
+                if prior.index <= candidate.draw.index
+                then ok best
+                else ok (some candidate.draw)
+              else ok (some candidate.draw)
+      else ok best
+    else ok best
+
+/-- [cadence_kernel::code_coach::CheckStage]
+    Source: 'crates/kernel/src/code_coach.rs', lines 114:0-121:1
+    Visibility: public -/
+@[discriminant isize]
+inductive code_coach.CheckStage where
+| Practice : code_coach.CheckStage
+| Baseline : code_coach.CheckStage
+| FollowUp : Std.I64 → code_coach.CheckStage
+
+/-- [cadence_kernel::code_coach::check_slot]:
+    Source: 'crates/kernel/src/code_coach.rs', lines 125:0-134:1
+    Visibility: public -/
+def code_coach.check_slot
+  (stage : code_coach.CheckStage) (role : code_coach.Role) (today : Std.I64)
+  (matched : Bool) (retired : Bool) :
+  Result Bool
+  := do
+  if retired
+  then ok false
+  else
+    if matched
+    then
+      match stage with
+      | code_coach.CheckStage.Practice => ok false
+      | code_coach.CheckStage.Baseline =>
+        match role with
+        | code_coach.Role.Practice => ok false
+        | code_coach.Role.Baseline => ok true
+        | code_coach.Role.FollowUp => ok false
+      | code_coach.CheckStage.FollowUp day =>
+        if today > day
+        then
+          match role with
+          | code_coach.Role.Practice => ok false
+          | code_coach.Role.Baseline => ok false
+          | code_coach.Role.FollowUp => ok true
+        else ok false
+    else ok false
+
+/-- [cadence_kernel::code_coach::Owner]
+    Source: 'crates/kernel/src/code_coach.rs', lines 139:0-152:1
+    Visibility: public -/
+structure code_coach.Owner where
+  profile : Std.U64
+  bank : Std.U64
+  item : Std.U64
+  session : Std.U64
+  check : Std.U64
+  generation : Std.U64
+
+/-- [cadence_kernel::code_coach::same]:
+    Source: 'crates/kernel/src/code_coach.rs', lines 154:0-161:1 -/
+def code_coach.same
+  (a : code_coach.Owner) (b : code_coach.Owner) : Result Bool := do
+  if a.profile = b.profile
+  then
+    if a.bank = b.bank
+    then
+      if a.item = b.item
+      then
+        if a.session = b.session
+        then
+          if a.check = b.check
+          then ok (a.generation = b.generation)
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [cadence_kernel::code_coach::Allocation]
+    Source: 'crates/kernel/src/code_coach.rs', lines 165:0-172:1
+    Visibility: public -/
+@[discriminant isize]
+inductive code_coach.Allocation where
+| New : code_coach.Allocation
+| Waiting : code_coach.Owner → code_coach.Allocation
+| Closed : code_coach.Allocation
+
+/-- [cadence_kernel::code_coach::Event]
+    Source: 'crates/kernel/src/code_coach.rs', lines 176:0-185:1
+    Visibility: public -/
+@[discriminant isize]
+inductive code_coach.Event where
+| Request : code_coach.Owner → code_coach.Event
+| Committed : code_coach.Owner → code_coach.Event
+| Refused : code_coach.Owner → code_coach.Event
+| Abort : code_coach.Event
+
+/-- [cadence_kernel::code_coach::Action]
+    Source: 'crates/kernel/src/code_coach.rs', lines 189:0-198:1
+    Visibility: public -/
+@[discriminant isize]
+inductive code_coach.Action where
+| None : code_coach.Action
+| Retire : code_coach.Owner → code_coach.Action
+| Reveal : code_coach.Owner → code_coach.Action
+| Unavailable : code_coach.Action
+
+/-- [cadence_kernel::code_coach::allocation_step]:
+    Source: 'crates/kernel/src/code_coach.rs', lines 203:0-236:1
+    Visibility: public -/
+def code_coach.allocation_step
+  (state : code_coach.Allocation) (event : code_coach.Event) :
+  Result (code_coach.Allocation × code_coach.Action)
+  := do
+  match state with
+  | code_coach.Allocation.New =>
+    match event with
+    | code_coach.Event.Request id =>
+      ok (code_coach.Allocation.Waiting id, code_coach.Action.Retire id)
+    | code_coach.Event.Committed _ => ok (state, code_coach.Action.None)
+    | code_coach.Event.Refused _ => ok (state, code_coach.Action.None)
+    | code_coach.Event.Abort =>
+      ok (code_coach.Allocation.Closed, code_coach.Action.None)
+  | code_coach.Allocation.Waiting id =>
+    match event with
+    | code_coach.Event.Request request =>
+      let b ← code_coach.same id request
+      if b
+      then ok (state, code_coach.Action.Retire id)
+      else ok (state, code_coach.Action.None)
+    | code_coach.Event.Committed receipt =>
+      let b ← code_coach.same id receipt
+      if b
+      then ok (code_coach.Allocation.Closed, code_coach.Action.Reveal id)
+      else ok (state, code_coach.Action.None)
+    | code_coach.Event.Refused failure =>
+      let b ← code_coach.same id failure
+      if b
+      then ok (code_coach.Allocation.Closed, code_coach.Action.Unavailable)
+      else ok (state, code_coach.Action.None)
+    | code_coach.Event.Abort =>
+      ok (code_coach.Allocation.Closed, code_coach.Action.None)
+  | code_coach.Allocation.Closed =>
+    match event with
+    | code_coach.Event.Request _ =>
+      ok (code_coach.Allocation.Closed, code_coach.Action.None)
+    | code_coach.Event.Committed _ =>
+      ok (code_coach.Allocation.Closed, code_coach.Action.None)
+    | code_coach.Event.Refused _ =>
+      ok (code_coach.Allocation.Closed, code_coach.Action.None)
+    | code_coach.Event.Abort =>
+      ok (code_coach.Allocation.Closed, code_coach.Action.None)
+
 /-- [cadence_kernel::comparison::Basis]
     Source: 'crates/kernel/src/comparison.rs', lines 7:0-16:1
     Visibility: public -/
@@ -374,6 +706,209 @@ def cycle.advance
   if n >= count
   then ok { next := 0#usize, wrapped := true }
   else ok { next := n, wrapped := false }
+
+/-- [cadence_kernel::daily_code::Mode]
+    Source: 'crates/kernel/src/daily_code.rs', lines 9:0-16:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Mode where
+| Daily : daily_code.Mode
+| Track : daily_code.Mode
+| Pack : daily_code.Mode
+
+/-- [cadence_kernel::daily_code::Language]
+    Source: 'crates/kernel/src/daily_code.rs', lines 20:0-25:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Language where
+| Rust : daily_code.Language
+| Shell : daily_code.Language
+
+/-- [cadence_kernel::daily_code::Setting]
+    Source: 'crates/kernel/src/daily_code.rs', lines 29:0-36:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Setting where
+| Off : daily_code.Setting
+| Fixed : daily_code.Language → daily_code.Setting
+| Alternate : daily_code.Setting
+
+/-- [cadence_kernel::daily_code::advance]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 41:0-53:1
+    Visibility: public -/
+def daily_code.advance
+  (prior : Option daily_code.Language) (mode : daily_code.Mode)
+  (origin : transition.Origin) (completed : Option daily_code.Language) :
+  Result (Option daily_code.Language)
+  := do
+  match mode with
+  | daily_code.Mode.Daily =>
+    match origin with
+    | transition.Origin.Complete =>
+      match completed with
+      | none => ok prior
+      | some _ => ok completed
+    | transition.Origin.Synthetic => ok prior
+    | transition.Origin.Interrupted => ok prior
+    | transition.Origin.Outside => ok prior
+  | daily_code.Mode.Track => ok prior
+  | daily_code.Mode.Pack => ok prior
+
+/-- [cadence_kernel::daily_code::language]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 57:0-66:1
+    Visibility: public -/
+def daily_code.language
+  (setting : daily_code.Setting) (prior : Option daily_code.Language) :
+  Result (Option daily_code.Language)
+  := do
+  match setting with
+  | daily_code.Setting.Off => ok none
+  | daily_code.Setting.Fixed chosen => ok (some chosen)
+  | daily_code.Setting.Alternate =>
+    match prior with
+    | none => ok (some daily_code.Language.Rust)
+    | some l =>
+      match l with
+      | daily_code.Language.Rust => ok (some daily_code.Language.Shell)
+      | daily_code.Language.Shell => ok (some daily_code.Language.Rust)
+
+/-- [cadence_kernel::daily_code::Partition]
+    Source: 'crates/kernel/src/daily_code.rs', lines 70:0-75:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Partition where
+| Ordinary : daily_code.Partition
+| Code : daily_code.Language → daily_code.Partition
+
+/-- [cadence_kernel::daily_code::contributes]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 79:0-92:1
+    Visibility: public -/
+def daily_code.contributes
+  (source : daily_code.Partition) (report : daily_code.Partition) :
+  Result Bool
+  := do
+  match source with
+  | daily_code.Partition.Ordinary =>
+    match report with
+    | daily_code.Partition.Ordinary => ok true
+    | daily_code.Partition.Code _ => ok false
+  | daily_code.Partition.Code l =>
+    match report with
+    | daily_code.Partition.Ordinary => ok false
+    | daily_code.Partition.Code l1 =>
+      match l with
+      | daily_code.Language.Rust =>
+        match l1 with
+        | daily_code.Language.Rust => ok true
+        | daily_code.Language.Shell => ok false
+      | daily_code.Language.Shell =>
+        match l1 with
+        | daily_code.Language.Rust => ok false
+        | daily_code.Language.Shell => ok true
+
+/-- [cadence_kernel::daily_code::Phase]
+    Source: 'crates/kernel/src/daily_code.rs', lines 96:0-111:1
+    Visibility: public -/
+@[discriminant isize]
+inductive daily_code.Phase where
+| WarmUp : daily_code.Phase
+| Words : daily_code.Phase
+| NumberRow : daily_code.Phase
+| Keypad : daily_code.Phase
+| Code : daily_code.Language → daily_code.Phase
+| Prose : daily_code.Phase
+| Review : daily_code.Phase
+
+/-- [cadence_kernel::daily_code::Budget]
+    Source: 'crates/kernel/src/daily_code.rs', lines 116:0-123:1
+    Visibility: public -/
+structure daily_code.Budget where
+  phase : daily_code.Phase
+  minimum : Std.U64
+  weight : Std.U64
+
+/-- [cadence_kernel::daily_code::WARM_UP]
+    Source: 'crates/kernel/src/daily_code.rs', lines 127:0-131:2 -/
+@[global_simps, irreducible]
+def daily_code.WARM_UP : daily_code.Budget :=
+  { phase := daily_code.Phase.WarmUp, minimum := 20#u64, weight := 40#u64 }
+
+/-- [cadence_kernel::daily_code::WORDS]
+    Source: 'crates/kernel/src/daily_code.rs', lines 132:0-136:2 -/
+@[global_simps, irreducible]
+def daily_code.WORDS : daily_code.Budget :=
+  { phase := daily_code.Phase.Words, minimum := 60#u64, weight := 180#u64 }
+
+/-- [cadence_kernel::daily_code::ROW]
+    Source: 'crates/kernel/src/daily_code.rs', lines 137:0-141:2 -/
+@[global_simps, irreducible]
+def daily_code.ROW : daily_code.Budget :=
+  { phase := daily_code.Phase.NumberRow, minimum := 30#u64, weight := 90#u64 }
+
+/-- [cadence_kernel::daily_code::KEYPAD]
+    Source: 'crates/kernel/src/daily_code.rs', lines 142:0-146:2 -/
+@[global_simps, irreducible]
+def daily_code.KEYPAD : daily_code.Budget :=
+  { phase := daily_code.Phase.Keypad, minimum := 45#u64, weight := 75#u64 }
+
+/-- [cadence_kernel::daily_code::PROSE]
+    Source: 'crates/kernel/src/daily_code.rs', lines 147:0-151:2 -/
+@[global_simps, irreducible]
+def daily_code.PROSE : daily_code.Budget :=
+  { phase := daily_code.Phase.Prose, minimum := 60#u64, weight := 120#u64 }
+
+/-- [cadence_kernel::daily_code::REVIEW]
+    Source: 'crates/kernel/src/daily_code.rs', lines 152:0-156:2 -/
+@[global_simps, irreducible]
+def daily_code.REVIEW : daily_code.Budget :=
+  { phase := daily_code.Phase.Review, minimum := 15#u64, weight := 45#u64 }
+
+/-- [cadence_kernel::daily_code::CODE_MINIMUM]
+    Source: 'crates/kernel/src/daily_code.rs', lines 157:0-157:29 -/
+@[global_simps, irreducible] def daily_code.CODE_MINIMUM : Std.U64 := 30#u64
+
+/-- [cadence_kernel::daily_code::CODE_WEIGHT]
+    Source: 'crates/kernel/src/daily_code.rs', lines 158:0-158:28 -/
+@[global_simps, irreducible] def daily_code.CODE_WEIGHT : Std.U64 := 90#u64
+
+/-- [cadence_kernel::daily_code::schedule]:
+    Source: 'crates/kernel/src/daily_code.rs', lines 166:0-184:1
+    Visibility: public -/
+def daily_code.schedule
+  (mode : daily_code.Mode) (chosen : Option daily_code.Language)
+  (keypad : Bool) :
+  Result (Option (Array (Option daily_code.Budget) 7#usize))
+  := do
+  match mode with
+  | daily_code.Mode.Daily =>
+    match chosen with
+    | none => ok none
+    | some lang =>
+      if keypad
+      then
+        ok (some
+          (Array.make 7#usize [
+            some daily_code.WARM_UP, some daily_code.WORDS, some
+            daily_code.ROW, some daily_code.KEYPAD, some
+            {
+              phase := (daily_code.Phase.Code lang),
+              minimum := daily_code.CODE_MINIMUM,
+              weight := daily_code.CODE_WEIGHT
+            }, some daily_code.PROSE, some daily_code.REVIEW
+            ]))
+      else
+        ok (some
+          (Array.make 7#usize [
+            some daily_code.WARM_UP, some daily_code.WORDS, some
+            daily_code.ROW, none, some
+            {
+              phase := (daily_code.Phase.Code lang),
+              minimum := daily_code.CODE_MINIMUM,
+              weight := daily_code.CODE_WEIGHT
+            }, some daily_code.PROSE, some daily_code.REVIEW
+            ]))
+  | daily_code.Mode.Track => ok none
+  | daily_code.Mode.Pack => ok none
 
 /-- [cadence_kernel::first::Slot]
     Source: 'crates/kernel/src/first.rs', lines 6:0-13:1
@@ -3764,64 +4299,6 @@ def transition.observe
         | transition.Anchor.Break => ok transition.Observation.Break
       else ok transition.Observation.Miss
   else ok transition.Observation.Ignore
-
-/-- [cadence_kernel::transition::Scope]
-    Source: 'crates/kernel/src/transition.rs', lines 79:0-94:1
-    Visibility: public -/
-structure transition.Scope where
-  layout : Std.U64
-  lane : Std.U64
-  track : Std.U64
-  content : Std.U64
-  policy : Std.U64
-  role : Std.U64
-  context : Std.U64
-
-/-- [cadence_kernel::transition::Origin]
-    Source: 'crates/kernel/src/transition.rs', lines 98:0-107:1
-    Visibility: public -/
-@[discriminant isize]
-inductive transition.Origin where
-| Complete : transition.Origin
-| Synthetic : transition.Origin
-| Interrupted : transition.Origin
-| Outside : transition.Origin
-
-/-- [cadence_kernel::transition::eligible]:
-    Source: 'crates/kernel/src/transition.rs', lines 111:0-120:1
-    Visibility: public -/
-def transition.eligible
-  (origin : transition.Origin) (sample : transition.Scope)
-  (required : transition.Scope) :
-  Result Bool
-  := do
-  let b ←
-    match origin with
-    | transition.Origin.Complete => ok true
-    | transition.Origin.Synthetic => ok false
-    | transition.Origin.Interrupted => ok false
-    | transition.Origin.Outside => ok false
-  if b
-  then
-    if sample.layout = required.layout
-    then
-      if sample.lane = required.lane
-      then
-        if sample.track = required.track
-        then
-          if sample.content = required.content
-          then
-            if sample.policy = required.policy
-            then
-              if sample.role = required.role
-              then ok (sample.context = required.context)
-              else ok false
-            else ok false
-          else ok false
-        else ok false
-      else ok false
-    else ok false
-  else ok false
 
 /-- [cadence_kernel::transition::Support]
     Source: 'crates/kernel/src/transition.rs', lines 124:0-129:1

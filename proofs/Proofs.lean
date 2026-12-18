@@ -34,3 +34,5 @@ import Proofs.Calendar
 import Proofs.Keypad
 import Proofs.Transition
 import Proofs.WordCoach
+import Proofs.CodeCoach
+import Proofs.DailyCode

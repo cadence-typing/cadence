@@ -17,7 +17,7 @@ blocked_on: [https://github.com/cadence-typing/cadence/issues/112]
 
 ## Proof obligations first
 
-No score or clock change. Require totality and these exact Lean theorems over extracted `cadence_kernel::code_coach` before wiring. Reuse [transition claims](2026-12-16-personal-transition-coaching.md) including the accuracy guard and negative control. All new obligations are pending.
+No score or clock change. Require totality and these exact Lean theorems over extracted `cadence_kernel::code_coach` before wiring. Reuse [transition claims](2026-12-16-personal-transition-coaching.md) including the accuracy guard and negative control. The five local kernel claims below are proved on `c278e6f` (13 new source mutants killed); the adapters and end-to-end protocol are separate obligations.
 
 | Entry → intended caller | Exact theorem | Mutant that must fail |
 |---|---|---|
@@ -31,12 +31,13 @@ Model request → commit → acknowledgement → display in TLC, map each action
 
 ## Daily phase amendment — [#124](https://github.com/cadence-typing/cadence/issues/124)
 
-Before wiring, require totality and the following exact theorems over extracted `cadence_kernel::daily_code`, axiom audit and calibrated source mutants. These are pending, not covered by the standalone claims.
+Before wiring, require totality and the following exact theorems over extracted `cadence_kernel::daily_code`, axiom audit and calibrated source mutants. These are four separate proved kernel claims on `c278e6f` (10 new mutants killed). They do not certify application wiring.
 
 | Entry → intended caller | Exact Lean theorem | Mutant that must fail |
 |---|---|---|
 | `schedule` → trainer before allocation | `schedule_exact`: unchanged ordinary/standalone path or ordered enabled weights and minima specified below, no second charge for code | apply to a pack, add 120 seconds, take from prose |
-| `language` → trainer | `language_exact`: only enabled languages, rotate on completed daily code phases only | advance on interruption or standalone practice |
+| `advance` → history fold | `advance_exact`: only completed daily code phases supply the last language | advance on interruption or standalone practice |
+| `language` → trainer | `language_exact`: only enabled languages, Rust first then alternate against the last qualifying phase | start alternating with shell or ignore a fixed choice |
 | `contributes` → history and results | `contributes_exact`: code only in matching code report, not ordinary metrics, learner, pace, reviews or prose count | pool into word pace or count as prose |
 
 Reuse proved budget allocation and probe splitting. Verify composition for every supported budget with both keypad choices. Policy parsing, setting persistence, identities, disabled-phase filtering, assembled schedules, record grouping and presentation remain tested. No new writer protocol: reuse the one-use allocation above for reserved items.
@@ -77,9 +78,29 @@ Use one schema 9 ledger in the profile database. The existing exclusive writer i
 
 Backups and portable exports include the ledger even when there are no scores. Offline restore cannot prove that nothing was seen after the backup. Validate and migrate the staged copy under the existing restore lock, permanently disabling fresh checks in the restored copy before swap, even when restoring an older schema. Leave ordinary practice and repeatable code samples available. A fresh schema upgrade without restore does not invent prior exposures. Out-of-band file replacement or deletion is not detectable offline. Test contention, retry, pre- and post-commit failure, restart, generation exhaustion, old-schema restore, damaged receipts and preservation of existing scores. These are storage tests, not additional Lean claims or a mapped protocol; wire display only after the pinned allocation proof and actual driver tests.
 
+### Selection and retirement decisions (#115)
+
+`contains_pair` is the predicate at a zero-based decoded start offset, not a substring search on escape bytes. The offline index enumerates all offsets including overlaps, never joins snippets, and compares its result to a scan in tests. `choose` is a bounded fold step: visit the stable-ID prefix in ascending order, keeping the eligible practice candidate with the smallest seeded ticket and then smallest ordinal. Begin with no incumbent. No ticket can override a role, match, repeat or prefix exclusion. The seeded stream, order, membership facts and actual bound are tested inputs. `check_slot` additionally requires matched reserved role, unretired identity and a strictly later local day for follow-ups. Reuse `transition::eligible` on the same effective cohort; add language, mode, pack and bank equality. For identities larger than a scalar, the host compares the **entire** value, never a truncated digest.
+
+Allocate one single-use wait state per reserved display. Only a fresh request starts it. During a wait the same request may resubmit, never reveal. Only a matching committed receipt reveals and closes it; matching refusal or abort closes without disclosure. Late, foreign and duplicate events have no effect. Compare the full owner (profile, bank, content, session, check and generation) before classifying any receipt. The driver may use collision-free, lifetime-scoped references to full IDs in the pure step, never lossy hashes. Persist full identities. The write transaction, crash/restart behavior and actual one-use display still require the separately mapped TLC model and SQLite tests; local admission alone cannot prove them.
+
+### Index and draw adapter (#115)
+
+For a directed pair, filter the postings for its first byte with `contains_pair` at the stored offset. A matched snippet contributes one candidate regardless of overlap count; opportunity reports retain every offset. The practice draw visits the stable-ID prefix of the compiled language bank, including ineligible IDs, capped by the validated `selection.maximum_candidates_per_slot` (v5: 256, covering both complete initial banks). Draw exactly one ChaCha8 `next_u64` per visited ID from a private seeded stream. Never consume more tickets on rejection. A mixed draw allows every practice family except the recent families supplied by the planner. A target draw also requires actual pair membership. No winner means no draw, not permission to look outside the prefix.
+
+A check query instead supplies the pair, authored context and numeric length/symbol bands of the matched set. Visit the same stable order. Require all of those facts, the reserved role for the current stage, day and absence from the retirement set via `check_slot`. Return metadata and offsets only. A matching ID is **not** a display grant. Keep the distinction between this tested bank traversal, proved eligibility, and the independent durable display protocol.
+
 ## Decision log
 
 2026-12-18 — Accepted #115 schema 9 adapter. Treat each locked profile database as its own identity domain. Persist a fresh writer generation before use and refuse check freshness on restore rather than trusting an old snapshot. No reserve text in analytics or in the ledger.
+
+2026-12-18 — Accepted #115 selection adapter. Use the existing validated scan budget; bind draws to stable item order rather than row order or number of matching offsets. Keep indexed eligibility distinct from presentation and exercise all shipped postings against an independent scan.
+
+2026-12-18 — Accepted #115 index boundary. Parse only the two compiled, corpus-gated files of a shipped language. File size and row counts are fixed at build time. Index every decoded byte offset by first unit, including the last one; this is a superset, never a pair decision. The proved predicate must filter offsets before planning. Keep payloads private and omit them from diagnostics. Account for the two exact file hashes separately from each stable item ID; sorting by full ID, not TSV order, precedes tie draws. The offline corpus checker remains responsible for structural template review and coverage.
+
+2026-12-18 — Split #124 language rotation into a completion filter and a setting resolver so interrupted, synthetic and standalone facts can be tested independently. The integrated template supplies ordered minimum and residual seconds to the existing allocator. `contributes` is an additional partition guard, not a replacement for existing per-track eligibility.
+
+2026-12-18 — Accepted the #115 bounded fold, at-offset semantics and single-use wait contract before implementation. Boundaries, role leaks, stale receipts, early and duplicate reveals require negative controls.
 
 2026-12-18 — Accepted #115 retirement design probe. Model one stable snippet contended by distinct request identities across sessions and bank versions. A restart never reconstructs a display permit or reuses a request identity. Delayed success and refusal, duplicate delivery, retry and crash are independent of the writer transaction. Require counterexamples for bypassing commit, granting another owner, accepting stale success or failure, reusing a consumed permit and forgetting retirement at restart. Register as an unmapped design probe until production actions and runtime tests exist; use the living model registry, not the manifest-pinned handover.
 

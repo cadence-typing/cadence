@@ -2142,3 +2142,226 @@ name = "word-exceed-cap"
 file = "crates/kernel/src/word_coach.rs"
 before = "offer.owned < offer.cap"
 after = "offer.owned <= offer.cap"
+
+# Authored snippet selection and retirement admission (#115)
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::compatible"
+lean = "cadence_kernel.code_coach.compatible"
+theorems = ["Proofs.CodeCoach.compatible_exact", "Proofs.CodeCoach.compatible_total"]
+total = "Proofs.CodeCoach.compatible_total"
+mutants = ["code-ignore-pack", "code-mix-modes"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::contains_pair"
+lean = "cadence_kernel.code_coach.contains_pair"
+theorems = ["Proofs.CodeCoach.contains_pair_exact", "Proofs.CodeCoach.contains_pair_total"]
+total = "Proofs.CodeCoach.contains_pair_total"
+mutants = ["code-reverse-pair", "code-count-single-colon"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::choose"
+lean = "cadence_kernel.code_coach.choose"
+theorems = ["Proofs.CodeCoach.choose_exact", "Proofs.CodeCoach.choose_total", "Proofs.CodeCoach.choose_bounded"]
+total = "Proofs.CodeCoach.choose_total"
+mutants = ["code-outside-prefix", "code-leak-reserved", "code-reverse-tie"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::check_slot"
+lean = "cadence_kernel.code_coach.check_slot"
+theorems = ["Proofs.CodeCoach.check_slot_exact", "Proofs.CodeCoach.check_slot_total"]
+total = "Proofs.CodeCoach.check_slot_total"
+mutants = ["code-ignore-retirement", "code-same-day"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::allocation_step"
+lean = "cadence_kernel.code_coach.allocation_step"
+theorems = ["Proofs.CodeCoach.allocation_step_exact", "Proofs.CodeCoach.allocation_step_total", "Proofs.CodeCoach.reveal_iff_committed"]
+total = "Proofs.CodeCoach.allocation_step_total"
+mutants = ["code-early-reveal", "code-stale-commit", "code-stale-failure", "code-replay-reveal"]
+
+[[mutant]]
+name = "code-ignore-pack"
+file = "crates/kernel/src/code_coach.rs"
+before = "&& sample.pack == required.pack"
+after = "&& true"
+
+[[mutant]]
+name = "code-mix-modes"
+file = "crates/kernel/src/code_coach.rs"
+before = "&& sample.mode == required.mode"
+after = "&& true"
+
+[[mutant]]
+name = "code-reverse-pair"
+file = "crates/kernel/src/code_coach.rs"
+before = "*first == pair.first && *second == pair.second"
+after = "*first == pair.second && *second == pair.first"
+
+[[mutant]]
+name = "code-count-single-colon"
+file = "crates/kernel/src/code_coach.rs"
+before = "offset.checked_add(1)"
+after = "offset.checked_add(0)"
+
+[[mutant]]
+name = "code-outside-prefix"
+file = "crates/kernel/src/code_coach.rs"
+before = "if draw.index >= bound"
+after = "if draw.index > bound"
+
+[[mutant]]
+name = "code-leak-reserved"
+file = "crates/kernel/src/code_coach.rs"
+before = "matches!(candidate.role, Role::Practice)"
+after = "matches!(candidate.role, Role::Practice | Role::Baseline)"
+
+[[mutant]]
+name = "code-reverse-tie"
+file = "crates/kernel/src/code_coach.rs"
+before = "prior.index <= draw.index"
+after = "prior.index >= draw.index"
+
+[[mutant]]
+name = "code-ignore-retirement"
+file = "crates/kernel/src/code_coach.rs"
+before = "if retired || !matched {"
+after = "if !matched {"
+
+[[mutant]]
+name = "code-same-day"
+file = "crates/kernel/src/code_coach.rs"
+before = "today > day && matches!"
+after = "today >= day && matches!"
+
+[[mutant]]
+name = "code-early-reveal"
+file = "crates/kernel/src/code_coach.rs"
+before = "(Allocation::Waiting(id), Action::Retire(id))"
+after = "(Allocation::Waiting(id), Action::Reveal(id))"
+
+[[mutant]]
+name = "code-stale-commit"
+file = "crates/kernel/src/code_coach.rs"
+before = "if same(id, receipt) {"
+after = "if id.session == receipt.session {"
+
+[[mutant]]
+name = "code-stale-failure"
+file = "crates/kernel/src/code_coach.rs"
+before = "if same(id, failure) {"
+after = "if id.item == failure.item {"
+
+[[mutant]]
+name = "code-replay-reveal"
+file = "crates/kernel/src/code_coach.rs"
+before = "(Allocation::Closed, Action::Reveal(id))"
+after = "(state, Action::Reveal(id))"
+
+# Integrated daily programming (#124)
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::advance"
+lean = "cadence_kernel.daily_code.advance"
+theorems = ["Proofs.DailyCode.advance_exact", "Proofs.DailyCode.advance_total"]
+total = "Proofs.DailyCode.advance_total"
+mutants = ["daily-pack-advances", "daily-interruption-advances"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::language"
+lean = "cadence_kernel.daily_code.language"
+theorems = ["Proofs.DailyCode.language_exact", "Proofs.DailyCode.language_total"]
+total = "Proofs.DailyCode.language_total"
+mutants = ["daily-start-shell", "daily-ignore-fixed"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::contributes"
+lean = "cadence_kernel.daily_code.contributes"
+theorems = ["Proofs.DailyCode.contributes_exact", "Proofs.DailyCode.contributes_total"]
+total = "Proofs.DailyCode.contributes_total"
+mutants = ["daily-pool-into-words", "daily-pool-languages"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/daily_code.rs"
+function = "daily_code::schedule"
+lean = "cadence_kernel.daily_code.schedule"
+theorems = ["Proofs.DailyCode.schedule_exact", "Proofs.DailyCode.schedule_total"]
+total = "Proofs.DailyCode.schedule_total"
+mutants = ["daily-replan-pack", "daily-extra-minutes", "daily-steal-prose", "daily-force-keypad"]
+
+[[mutant]]
+name = "daily-pack-advances"
+file = "crates/kernel/src/daily_code.rs"
+before = "(Mode::Daily, Origin::Complete, Some(next))"
+after = "(Mode::Daily | Mode::Pack, Origin::Complete, Some(next))"
+
+[[mutant]]
+name = "daily-interruption-advances"
+file = "crates/kernel/src/daily_code.rs"
+before = "(Mode::Daily, Origin::Complete, Some(next))"
+after = "(Mode::Daily, Origin::Complete | Origin::Interrupted, Some(next))"
+
+[[mutant]]
+name = "daily-start-shell"
+file = "crates/kernel/src/daily_code.rs"
+before = "Some(Language::Shell) | None => Some(Language::Rust),"
+after = "Some(Language::Shell) | None => Some(Language::Shell),"
+
+[[mutant]]
+name = "daily-ignore-fixed"
+file = "crates/kernel/src/daily_code.rs"
+before = "Setting::Fixed(chosen) => Some(chosen),"
+after = "Setting::Fixed(chosen) => prior,"
+
+[[mutant]]
+name = "daily-pool-into-words"
+file = "crates/kernel/src/daily_code.rs"
+before = "(Partition::Ordinary, Partition::Ordinary)"
+after = "(Partition::Ordinary | Partition::Code(_), Partition::Ordinary)"
+
+[[mutant]]
+name = "daily-pool-languages"
+file = "crates/kernel/src/daily_code.rs"
+before = "Partition::Code(Language::Rust),\n                Partition::Code(Language::Rust)"
+after = "Partition::Code(Language::Rust),\n                Partition::Code(_)"
+
+[[mutant]]
+name = "daily-replan-pack"
+file = "crates/kernel/src/daily_code.rs"
+before = "let (Mode::Daily, Some(lang))"
+after = "let (Mode::Daily | Mode::Pack, Some(lang))"
+
+[[mutant]]
+name = "daily-extra-minutes"
+file = "crates/kernel/src/daily_code.rs"
+before = "const CODE_WEIGHT: u64 = 90;"
+after = "const CODE_WEIGHT: u64 = 210;"
+
+[[mutant]]
+name = "daily-steal-prose"
+file = "crates/kernel/src/daily_code.rs"
+before = "weight: 120,"
+after = "weight: 60,"
+
+[[mutant]]
+name = "daily-force-keypad"
+file = "crates/kernel/src/daily_code.rs"
+before = "if keypad { Some(KEYPAD) } else { None }"
+after = "Some(KEYPAD)"
