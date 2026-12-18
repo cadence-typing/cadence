@@ -1,0 +1,2 @@
+rc.2 session: live operators
+Both releases exported identical live sessions before and after the rc.3 write; both PTYs restored.
