@@ -35,6 +35,7 @@ fn words_exercise(slots: &[(&str, u64, Lane)]) -> Result<PlannedExercise, Error>
                     lane: *lane,
                     focus: None,
                     due_review: false,
+                    target_band: None,
                     designation: None,
                 })
             })

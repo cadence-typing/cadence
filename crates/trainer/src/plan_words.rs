@@ -195,7 +195,10 @@ impl<'a> WordSelector<'a> {
                     let (taken, of) = self.familiar_share;
                     let familiar =
                         taken > 0 && self.target_turn.checked_rem(of).unwrap_or(0) < taken;
-                    self.target_turn = self.target_turn.wrapping_add(1);
+                    self.target_turn = self
+                        .target_turn
+                        .checked_add(1)
+                        .ok_or_else(|| PlanError::Content("target turn overflow".into()))?;
                     if familiar {
                         std::mem::swap(&mut self.focus, &mut self.familiar_focus);
                         std::mem::swap(&mut self.targets, &mut self.familiar_targets);
@@ -209,7 +212,14 @@ impl<'a> WordSelector<'a> {
                         std::mem::swap(&mut self.focus, &mut self.familiar_focus);
                         std::mem::swap(&mut self.targets, &mut self.familiar_targets);
                     }
-                    word?
+                    word?.map(|mut slot| {
+                        slot.target_band = Some(if familiar {
+                            WordBand::Core
+                        } else {
+                            self.policy.learning.target_maximum_band
+                        });
+                        slot
+                    })
                 }
                 Lane::Review => match self.due_review(&tracker) {
                     Some(word) => Some(word),
@@ -280,6 +290,7 @@ impl<'a> WordSelector<'a> {
                     id,
                     lane: Lane::Target,
                     focus: Some(key),
+                    target_band: None,
                     due_review: false,
                     designation: None,
                 }));
@@ -296,6 +307,7 @@ impl<'a> WordSelector<'a> {
                     id,
                     lane: Lane::Review,
                     focus: None,
+                    target_band: None,
                     due_review: true,
                     designation: None,
                 });
@@ -360,6 +372,7 @@ impl<'a> WordSelector<'a> {
             id,
             lane,
             focus: None,
+            target_band: None,
             due_review: false,
             designation: None,
         }))

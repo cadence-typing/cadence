@@ -121,6 +121,24 @@ pub enum WordContext {
 }
 
 impl WordContext {
+    /// Classify the second and last offsets relative to a single word.
+    #[must_use]
+    pub fn from_offsets(second: u32, last: u32) -> Option<Self> {
+        use cadence_kernel::word_coach::{Band, Position, context};
+        let measured = context(second, last)?;
+        Some(match (measured.band, measured.position) {
+            (Band::Short, Position::Start) => Self::ShortStart,
+            (Band::Short, Position::Interior) => Self::ShortInterior,
+            (Band::Short, Position::End) => Self::ShortEnd,
+            (Band::Medium, Position::Start) => Self::MediumStart,
+            (Band::Medium, Position::Interior) => Self::MediumInterior,
+            (Band::Medium, Position::End) => Self::MediumEnd,
+            (Band::Long, Position::Start) => Self::LongStart,
+            (Band::Long, Position::Interior) => Self::LongInterior,
+            (Band::Long, Position::End) => Self::LongEnd,
+        })
+    }
+
     /// Stable key for `transition::prefer`, independent of encountered order.
     #[must_use]
     pub const fn ordinal(self) -> u64 {

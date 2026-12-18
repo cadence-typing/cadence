@@ -9,6 +9,10 @@ use cadence_core::{CoreError, TextUnitIndex, TrainingChar, WordId};
 
 use crate::TrainerPolicy;
 
+mod draw;
+mod lesson;
+pub use lesson::{Finding, Next, Report, prepare};
+
 /// Identity of the single opportunity labelled by a lesson slot. The
 /// reducer binds this to the served word after earlier substitutions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

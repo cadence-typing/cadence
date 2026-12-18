@@ -293,6 +293,7 @@ impl Learning {
                 lane: Lane::Review,
                 focus: None,
                 due_review: false,
+                target_band: None,
                 designation: None,
             };
             *piece = next.units;

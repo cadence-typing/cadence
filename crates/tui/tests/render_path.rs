@@ -433,6 +433,7 @@ fn slotted(
                     lane: *lane,
                     focus: None,
                     due_review: false,
+                    target_band: None,
                     designation: None,
                 })
             })

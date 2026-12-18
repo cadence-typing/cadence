@@ -65,7 +65,6 @@ fn add(
     book.append_live(
         &progress,
         sample(session, word, ['i', 'n'], role, outcome, 1000)?,
-        CONTEXT,
     )?;
     Ok(())
 }

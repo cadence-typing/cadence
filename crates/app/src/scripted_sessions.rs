@@ -60,6 +60,15 @@ fn play(
     run: &mut Run,
     slip: impl Fn(u64, char, &str) -> bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    play_visible(run, |key, expected, phase, _| slip(key, expected, phase))
+}
+
+/// Simulate errors from visible target text, without inspecting the plan or
+/// which positions the coach marked for measurement.
+fn play_visible(
+    run: &mut Run,
+    slip: impl Fn(u64, char, &str, &[UnitSpan]) -> bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     let mut keys = 0_u64;
     for _ in 0..200_000 {
         let view = run.engine.prepare(MonoTick::from_us(run.now));
@@ -79,7 +88,7 @@ fn play(
                     None => run.send(EventKind::Key(Key::Enter)),
                     Some(expected) => {
                         keys += 1;
-                        if slip(keys, expected, &status.phase_label) {
+                        if slip(keys, expected, &status.phase_label, spans) {
                             let wrong = if expected == 'x' { 'q' } else { 'x' };
                             run.send(EventKind::Key(Key::Content(unit(wrong)?)));
                             run.now += 200_000;

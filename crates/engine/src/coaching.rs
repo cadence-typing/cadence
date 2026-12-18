@@ -5,54 +5,10 @@ use std::sync::Arc;
 
 use cadence_core::CoreError;
 use cadence_core::chunks::word_pairs::Role;
-use cadence_core::word_window::{Distribution, Support, Verdict};
-pub use cadence_trainer::coaching::{Reason, Recommendation};
+pub use cadence_trainer::coaching::{Finding, Next, Reason, Recommendation, Report};
 use cadence_trainer::{Phase, PlannedExercise};
 
 use crate::{Engine, invalid};
-
-/// What is available for the selected direction this session.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Next {
-    /// One pass through the prepared labelled slots.
-    Practise {
-        /// Which opportunities will be labelled.
-        role: Role,
-        /// Eligible support collected so far in this stage.
-        support: Support,
-    },
-    /// A completed drill needs a later local day.
-    Later,
-    /// No fresh word in an eligible slot, or insufficient material.
-    NoMaterial,
-    /// The kernel verdict and the two checks it compared.
-    Checked {
-        /// Pre-drill support, misses and gaps.
-        before: Distribution,
-        /// Later, independent support, misses and gaps.
-        after: Distribution,
-        /// May be unavailable, never inferred from the displayed rounded times.
-        verdict: Verdict,
-    },
-}
-
-/// A recommendation backed by both measured distributions.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Finding {
-    /// The only selected direction.
-    pub selected: Recommendation,
-    /// What happens next.
-    pub next: Next,
-}
-
-/// Daily comparison, prepared before key admission. No raw observations.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Report {
-    /// The independent support needed on each side.
-    pub minimum: Support,
-    /// Absent when no supported excess was found.
-    pub finding: Option<Finding>,
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Choice {
@@ -108,6 +64,7 @@ impl Engine {
                                 || mark.word != slot.id
                                 || slot.lane != cadence_trainer::Lane::Target
                                 || old.lane != slot.lane
+                                || old.target_band != slot.target_band
                                 || old.due_review
                                 || slot.due_review
                             {

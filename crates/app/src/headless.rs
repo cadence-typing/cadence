@@ -207,10 +207,15 @@ impl StoreServices {
             options.minutes = Some(minutes);
         }
         let material = crate::Material::load().map_err(|error| error.to_string())?;
-        let basis = crate::session::practice_basis(&options, Some(options.layout));
+        let layout = self.config.exists().then_some(options.layout);
+        let basis = crate::session::practice_basis(&options, layout);
+        let query = material
+            .word_query(&options, &policy, basis.layout)
+            .map_err(|error| error.to_string())?;
         let bootstrap = self
             .store
             .bootstrap_for(policy.learning.history_window(), basis)
+            .and_then(|startup| startup.with_words(&self.store, query))
             .map_err(|error| error.to_string())?;
         let engine = material
             .build_engine(&options, &policy, &bootstrap, self.day)

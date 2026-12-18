@@ -5,7 +5,7 @@ use std::num::NonZeroUsize;
 
 use cadence_core::CoreError;
 use cadence_core::progress::{Checkpoint, Evidence, SaveKey, SessionProgress};
-use cadence_core::word_window::WordSample;
+use cadence_core::word_window::{WordHistory, WordQuery, WordSample};
 
 use crate::error::sql_integer;
 use crate::{ProgressStore, StoreBootstrap, StoreError, records};
@@ -16,6 +16,31 @@ use crate::{ProgressStore, StoreBootstrap, StoreError, records};
 pub(crate) struct WordSources {
     pub(crate) keys: Vec<SaveKey>,
     pub(crate) capacity: usize,
+}
+
+impl StoreBootstrap {
+    /// Complete an optional daily read while the writer still owns startup.
+    /// No partially built distribution is returned on failure.
+    ///
+    /// # Errors
+    /// Any failed receipt check, decode or measurement invalidates the read.
+    pub fn with_words(
+        mut self,
+        store: &ProgressStore,
+        query: Option<WordQuery>,
+    ) -> Result<Self, StoreError> {
+        self.words = if let Some(query) = query {
+            let horizon = query.sessions;
+            let mut book = WordHistory::new(query);
+            store.visit_recent_words(&self, horizon, |progress, sample| {
+                book.append_live(progress, sample)
+            })?;
+            Some(book)
+        } else {
+            None
+        };
+        Ok(self)
+    }
 }
 
 impl ProgressStore {

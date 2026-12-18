@@ -37,6 +37,8 @@ pub struct StoreBootstrap {
     /// Same daily sessions, including quiet ones, in the learner's age order.
     /// Keep the complete receipt so a later read cannot mix checkpoints.
     pub(crate) word_sources: crate::word_history::WordSources,
+    /// Only daily practice requests the separately scoped word projection.
+    pub words: Option<cadence_core::word_window::WordHistory>,
     /// Shown probes, the last comparable strata and sessions since a probe.
     pub probes: ProbeHistory,
     /// Recent compatible daily blocks, excluding packs before windowing.
@@ -368,6 +370,7 @@ impl ProgressStore {
             next_session,
             history,
             learner,
+            words: None,
             word_sources: crate::word_history::WordSources {
                 keys: word_sources,
                 capacity: learner_window,

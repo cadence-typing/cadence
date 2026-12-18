@@ -47,8 +47,7 @@ impl WordHistory {
         &self.query
     }
 
-    /// Add one live sample to its own context, direction and role. Supply the
-    /// measured context, not the context of a proposed lesson. Incompatible
+    /// Add one live sample to its measured context, direction and role. Incompatible
     /// or interrupted rows take no space in a learning window.
     ///
     /// # Errors
@@ -58,8 +57,8 @@ impl WordHistory {
         &mut self,
         progress: &SessionProgress,
         sample: WordSample,
-        context: WordContext,
     ) -> Result<(), CoreError> {
+        let context = sample.context()?;
         let pair = sample.pair();
         if !self
             .query

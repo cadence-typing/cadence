@@ -8,6 +8,7 @@ mod scope;
 pub use cadence_kernel::transition::{
     Policy, Sample, Signal, Support, Target, Verdict, prefer, signal,
 };
+pub use cadence_kernel::word_coach::{Check, Exposure, Focus, Offer, Stage, slot, stage};
 pub use lessons::{Lesson, Side, WordHistory, WordQuery};
 pub use peers::{Comparison, OrdinaryContext};
 pub use scope::{WordContext, WordMeasurement};
@@ -52,6 +53,28 @@ impl WordSample {
                 pair: *pair,
             })
         }))
+    }
+
+    /// The measured context follows the actual shifted word, not the plan.
+    ///
+    /// # Errors
+    /// Reject positions outside the word or without a first letter.
+    pub fn context(self) -> Result<WordContext, CoreError> {
+        let start = self.pair.word.start.get();
+        let second = self
+            .pair
+            .position
+            .get()
+            .checked_sub(start)
+            .ok_or_else(|| invalid("pair precedes word"))?;
+        let last = self
+            .pair
+            .word
+            .last
+            .get()
+            .checked_sub(start)
+            .ok_or_else(|| invalid("invalid word length"))?;
+        WordContext::from_offsets(second, last).ok_or_else(|| invalid("pair outside word"))
     }
 
     /// Session that owns this opportunity.

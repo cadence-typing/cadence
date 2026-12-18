@@ -77,6 +77,9 @@ pub struct PlannedWord {
     pub focus: Option<SkillKey>,
     /// Whether it is a due spaced review.
     pub due_review: bool,
+    /// Band ceiling assigned by the selector, independent of the winning word.
+    /// No allocation on a non-target or externally constructed exercise.
+    pub target_band: Option<crate::WordBand>,
     /// One marked opportunity, only for a coached adaptive target slot.
     pub designation: Option<crate::coaching::Designation>,
 }

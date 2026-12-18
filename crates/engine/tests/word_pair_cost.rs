@@ -100,6 +100,7 @@ fn through_reducer(length: usize) -> Result<usize, Box<dyn std::error::Error>> {
         lane: Lane::Target,
         focus: None,
         due_review: false,
+        target_band: None,
         designation: None,
     });
     let mut engine = support::engine(vec![phase])?;

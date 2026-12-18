@@ -261,14 +261,15 @@ pub fn main(args: &[String]) -> Result<(), Box<dyn Error>> {
 fn measure(home: &Path, output: &Path, busy: Duration) -> Result<(), Box<dyn Error>> {
     let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
     let material = crate::Material::load()?;
+    let mut options = crate::cli::Options::defaults();
+    options.minutes = Some(SESSION_MINUTES);
     let (worker, bootstrap) = SaveWorker::open(
         Some(home.to_path_buf()),
         policy.learning.history_window(),
-        cadence_core::comparison::PracticeBasis::default(),
+        crate::session::practice_basis(&options, Some(options.layout)),
+        material.word_query(&options, &policy, Some(options.layout))?,
         Vec::new(),
     )?;
-    let mut options = crate::cli::Options::defaults();
-    options.minutes = Some(SESSION_MINUTES);
     let day = 20_500;
     let engine = material.build_engine(&options, &policy, &bootstrap, day)?;
     let mut run = Run {

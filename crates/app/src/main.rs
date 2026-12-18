@@ -286,6 +286,33 @@ impl Material {
         })
     }
 
+    fn word_query(
+        &self,
+        options: &cli::Options,
+        policy: &TrainerPolicy,
+        layout: Option<Layout>,
+    ) -> Result<Option<cadence_core::word_window::WordQuery>, Box<dyn Error>> {
+        use cadence_core::word_window::{WordMeasurement, WordQuery};
+        use std::num::NonZeroUsize;
+        let Some(layout) = layout else {
+            return Ok(None);
+        };
+        if options.track.is_some() || options.pack.is_some() {
+            return Ok(None);
+        }
+        Ok(Some(WordQuery {
+            measurement: WordMeasurement::new(
+                layout,
+                cadence_trainer::plan::corpus_digest(&self.pack, &self.prose),
+                policy.source_digest,
+                policy.learning.hesitation_ceiling,
+            ),
+            vocabulary: NonZeroUsize::new(self.pack.len()).ok_or("empty word pack")?,
+            sessions: NonZeroUsize::new(policy.learning.history_sessions)
+                .ok_or("empty learner horizon")?,
+        }))
+    }
+
     fn build_engine(
         &self,
         options: &cli::Options,
@@ -355,6 +382,26 @@ impl Material {
         let plan = build_session_plan(policy, inputs, seed, &disabled, budget)?;
         // A pack session (#85): the same single-track plan, over the pack.
         let Some(name) = standalone else {
+            if options.track.is_none()
+                && let Some(history) = &bootstrap.words
+            {
+                if self
+                    .word_query(options, policy, Some(options.layout))?
+                    .as_ref()
+                    != Some(history.query())
+                {
+                    return Err("word evidence does not belong to this plan".into());
+                }
+                let (report, exercises) = cadence_trainer::coaching::prepare(
+                    policy,
+                    &self.pack,
+                    &learner,
+                    &plan,
+                    history,
+                    UtcDay::from_days_since_epoch(day)?,
+                )?;
+                return Ok(Engine::new_plan(plan)?.with_pair_report(report, exercises)?);
+            }
             return Ok(Engine::new_plan(plan)?);
         };
         let pack = load_pack(name, options)?;

@@ -107,6 +107,7 @@ fn prepare(
         options.profile.clone(),
         policy.learning.history_window(),
         practice_basis(&options, layout),
+        material.word_query(&options, policy, layout)?,
         audit,
     )?;
     let engine = material
