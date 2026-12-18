@@ -98,7 +98,12 @@ fn press(key: &str) -> (&'static str, Value) {
 
 #[test]
 fn authored_pack_scenarios_replay_the_real_prompt_and_score() -> TestResult {
-    for (name, label) in [("coach-rust", "Rust"), ("coach-shell", "shell")] {
+    for (name, label) in [
+        ("coach-rust", "Rust"),
+        ("coach-shell", "shell"),
+        ("coach-python", "Python"),
+        ("coach-typescript", "TypeScript"),
+    ] {
         let root = tempfile::tempdir()?;
         let dir = root.path();
         let script = requests(vec![
@@ -154,7 +159,17 @@ fn settings_save_and_disable_the_next_daily_phase_across_restarts() -> TestResul
         .iter()
         .position(|entry| entry.name == "session.programming")
         .ok_or("setting")?;
-    for (key, expected, before) in [("Right", "rust", false), ("Left", "off", true)] {
+    for (key, expected, before) in [
+        ("Right", "rust", None),
+        ("Left", "off", Some("Rust")),
+        ("Right", "rust", None),
+        ("Right", "shell", Some("Rust")),
+        ("Right", "alternate", Some("shell")),
+        ("Right", "python", Some("Rust")),
+        ("Right", "typescript", Some("Python")),
+        ("Right", "cycle", Some("TypeScript")),
+        ("Right", "off", Some("Rust")),
+    ] {
         let mut actions = vec![
             ("hello", json!({})),
             ("resize", json!({"columns":60,"rows":18})),
@@ -170,7 +185,13 @@ fn settings_save_and_disable_the_next_daily_phase_across_restarts() -> TestResul
         ]);
         let replies = headless(home, &profile, requests(actions)?, false)?;
         let today = replies[2]["text"].as_str().ok_or("Today")?;
-        assert_eq!(today.contains("Rust · 2:00"), before, "{today}");
+        for name in ["Rust", "shell", "Python", "TypeScript"] {
+            assert_eq!(
+                today.contains(&format!("{name} · 2:00")),
+                before == Some(name),
+                "{today}"
+            );
+        }
         let file = std::fs::read_to_string(&config)?;
         assert!(file.contains("# retained"));
         assert!(
