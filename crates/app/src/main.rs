@@ -338,7 +338,7 @@ impl Material {
         )?;
         // Resolve standalone practice before planning. In particular, a due
         // transfer probe must never split (or replace) a pack's prose phase.
-        let standalone = options.pack.as_deref();
+        let standalone = options.pack.as_ref().map(cli::PackChoice::name);
         let learner = if standalone.is_some() {
             LearnerModel::cold(policy)
         } else {
@@ -376,6 +376,18 @@ impl Material {
             }),
             numeric: options.numeric,
         };
+        if let Some(cli::PackChoice::Coach(language)) = &options.pack {
+            let plan = cadence_trainer::plan::standalone_code(
+                policy,
+                inputs,
+                *language,
+                options.layout,
+                seed,
+                budget,
+            )?;
+            let name = standalone.ok_or("missing coach pack")?;
+            return Ok(Engine::new_plan(plan)?.with_pack(load_pack(name, options)?.digest));
+        }
         let plan = if let Some(selected) = track {
             let disabled: Vec<_> = policy
                 .session

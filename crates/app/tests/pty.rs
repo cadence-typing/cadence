@@ -192,6 +192,46 @@ fn launch_type_and_quit_restore_the_terminal() -> TestResult {
     session.finish(at)
 }
 
+/// Standalone coaching never inserts a prose or warm-up phase. Exercise
+/// real argument parsing, startup, terminal restoration and an early save.
+#[test]
+fn both_coach_packs_open_on_their_own_track() -> TestResult {
+    for (pack, label, theme) in [
+        ("code-rust", "Rust", "light"),
+        ("code-shell", "shell", "terminal"),
+    ] {
+        let mut session = Session::start(
+            60,
+            18,
+            &[
+                "--coach",
+                "--pack",
+                pack,
+                "--theme",
+                theme,
+                "--minutes",
+                "5",
+                "--seed",
+                "42",
+            ],
+        )?;
+        let at = session.expect(0, TODAY)?;
+        let at = session.expect(at, label.as_bytes())?;
+        // Terminal palettes may skip unstyled spaces with cursor motion.
+        let at = session.expect(at, b"Mixed")?;
+        let at = session.expect(at, b"code")?;
+        let at = session.expect(at, b"sample")?;
+        session.send(b"\r")?;
+        let at = session.expect(at, b"TYPE")?;
+        session.send(b"x\x03")?;
+        let at = session.expect(at, b"Code")?;
+        let at = session.expect(at, b"practice")?;
+        session.send(b"\r")?;
+        session.finish(at)?;
+    }
+    Ok(())
+}
+
 /// #113: a new profile can inspect the evidence floor without committing
 /// to a session. Escape must leave the ordinary start available.
 #[test]

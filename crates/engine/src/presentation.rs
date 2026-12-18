@@ -58,6 +58,15 @@ impl Engine {
             destination: self.destination_view(),
             key_guide,
             content_note: match self.content_class {
+                cadence_core::progress::ContentClass::Code
+                    if self
+                        .plan
+                        .phases
+                        .iter()
+                        .any(|part| matches!(part.phase, Phase::CodeRust | Phase::CodeShell)) =>
+                {
+                    Some("Code practice · separate from daily scores")
+                }
                 cadence_core::progress::ContentClass::Imported
                 | cadence_core::progress::ContentClass::Code => {
                     Some("Your own text \u{b7} not compared with standard practice")

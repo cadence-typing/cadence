@@ -80,7 +80,7 @@ fn programming_stays_in_budget_and_out_of_explicit_tracks_and_packs() -> TestRes
     options.track = Some(Phase::AdaptiveWords);
     assert_eq!(plan(&options)?.daily_programming, None);
     options.track = None;
-    options.pack = Some("code-rust".to_owned());
+    options.pack = Some(crate::cli::PackChoice::Plain("code-rust".to_owned()));
     let pack = plan(&options)?;
     assert_eq!(pack.daily_programming, None);
     assert_eq!(

@@ -29,7 +29,7 @@ pub(crate) fn content_class(options: &cli::Options) -> cadence_core::progress::C
     use cadence_trainer::Phase;
     // A pack session (#85) is imported text or code, never standard.
     if let Some(name) = &options.pack {
-        return if crate::is_code_pack(name) {
+        return if crate::is_code_pack(name.name()) {
             cadence_core::progress::ContentClass::Code
         } else {
             cadence_core::progress::ContentClass::Imported
@@ -73,15 +73,9 @@ fn prepare(
 ) -> Result<Prepared, Box<dyn Error>> {
     let loaded = crate::load_config(None)?;
     let mut options = crate::apply_config(options.clone_for_practice(), &loaded.config);
-    // A pack session is a single prose-shaped track over the pack (#85).
-    if options.pack.is_some() {
-        if options.track.is_some() {
-            return Err("--pack and --track cannot be combined".into());
-        }
-        options.track = Some(cadence_trainer::Phase::Prose);
-    }
     // Train and Numpad (#80) are `--track` and `--minutes`, nothing else.
     if let Some((phase, minutes)) = track {
+        options.pack = None;
         options.track = Some(phase);
         options.minutes = Some(minutes);
     }

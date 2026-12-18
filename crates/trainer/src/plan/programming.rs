@@ -70,6 +70,39 @@ impl Routine {
     }
 }
 
+/// Allocate the whole explicit pack duration to code. There are no ordinary
+/// targets, end-of-session word review, speed goals or probe eligibility.
+///
+/// # Errors
+/// Invalid budgets, material or an ordinary learner supplied to a pack.
+pub fn standalone_code(
+    policy: &TrainerPolicy,
+    inputs: PlanInputs<'_>,
+    language: Language,
+    layout: Layout,
+    seed: u64,
+    seconds: u64,
+) -> Result<SessionPlan, PlanError> {
+    if inputs.learner.mode() != cadence_core::learning::PlannerMode::ColdStart
+        || inputs.pace.is_some()
+        || inputs.probes.is_some()
+    {
+        return Err(PlanError::Content(
+            "ordinary learner supplied to code practice".into(),
+        ));
+    }
+    let phase = match language {
+        Language::Rust => Phase::CodeRust,
+        Language::Shell => Phase::CodeShell,
+    };
+    let exclusive = Slice {
+        phase,
+        minimum: policy.session.minimum_budget_seconds,
+        weight: 1,
+    };
+    super::assemble(policy, inputs, seed, vec![exclusive], seconds, Some(layout))
+}
+
 /// Private ChaCha stream domain, ASCII `code-v01`, so ordinary targets do
 /// not change when a code sample draws another family.
 const SAMPLE_STREAM: u64 = u64::from_be_bytes(*b"code-v01");

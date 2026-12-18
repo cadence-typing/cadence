@@ -369,6 +369,7 @@ fn result_row(buffer: &mut Buffer, area: Rect, row: Row<'_>, palette: Palette) {
     let earlier = baseline.and_then(|b| b.tracks.first());
     let delta = match earlier {
         // Retyping recent misses is easier than first-pass typing (#60).
+        _ if matches!(report.track, Track::CodeRust | Track::CodeShell) => "code only".to_string(),
         _ if !report.track.in_headline() => "not in the headline".to_string(),
         None => "first time".to_string(),
         Some(before) => {

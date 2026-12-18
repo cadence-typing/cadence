@@ -8,8 +8,8 @@
 //! Prepared content is finite; the engine records repeated-target cycling.
 
 pub(crate) mod programming;
-pub use programming::Routine;
 use programming::Slice;
+pub use programming::{Routine, standalone_code};
 
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;

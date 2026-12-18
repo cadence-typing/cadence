@@ -25,6 +25,16 @@ impl SummaryMetrics {
     /// Refuses counter/duration exhaustion or an invalid accuracy ratio. No saturation
     /// or silently omitted track can improve the displayed session result.
     pub fn from_reports(reports: &[TrackProgress], rate_valid: bool) -> Result<Self, CoreError> {
+        // An explicit programming session is one independent series. No
+        // code numerator or duration can enter a mixed routine's headline.
+        if let [only] = reports
+            && matches!(
+                only.track.partition(),
+                cadence_core::code::Partition::Code(_)
+            )
+        {
+            return Self::sum(&[only], rate_valid);
+        }
         // The closing review retypes words missed minutes earlier: easier
         // than first-pass typing, so it never reaches the headline (#60).
         let reports: Vec<&TrackProgress> = reports
