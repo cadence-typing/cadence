@@ -131,7 +131,8 @@ fn sessions(profile: &std::path::Path) -> Result<(), Box<dyn std::error::Error>>
         let bootstrap = store.bootstrap_for(policy.learning.history_window(), basis)?;
         let day = 20_400;
         options.seed = Some(session);
-        let engine = crate::build_engine(&options, &policy, &bootstrap, day)?
+        let engine = crate::Material::load()?
+            .build_engine(&options, &policy, &bootstrap, day)?
             .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             engine,
@@ -229,7 +230,8 @@ fn standalone_before_probe(
         assert_eq!(before.probes.completed_with_prose_since, 7);
         assert!(before.probes.shown.is_empty());
         let day = 20_400;
-        let engine = crate::build_engine(&options, policy, &before, day)?
+        let engine = crate::Material::load()?
+            .build_engine(&options, policy, &before, day)?
             .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             store,
@@ -274,7 +276,8 @@ fn missed_letters_and_operators_return_after_reopening() -> Result<(), Box<dyn s
         assert_eq!(before.learner.sessions.len(), usize::try_from(id - 1)?);
         let day = 20_400 + i64::try_from(id)?;
         options.seed = Some(id);
-        let engine = crate::build_engine(&options, &policy, &before, day)?
+        let engine = crate::Material::load()?
+            .build_engine(&options, &policy, &before, day)?
             .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             store,
@@ -327,13 +330,14 @@ fn packs_ignore_a_due_transfer_probe() -> Result<(), Box<dyn std::error::Error>>
     options.minutes = Some(5);
     options.track = Some(cadence_trainer::Phase::Prose);
     let day = 20_400;
-    let daily = crate::build_engine(&options, &policy, &due, day)?;
+    let material = crate::Material::load()?;
+    let daily = material.build_engine(&options, &policy, &due, day)?;
     assert!(daily.prepare(MonoTick::ORIGIN).learning.probe_today);
     for name in ["code-rust", "code-shell", "notes"] {
         options.pack = Some(name.into());
         let mut first = Vec::new();
         for history in [&empty, &due] {
-            let mut engine = crate::build_engine(&options, &policy, history, day)?;
+            let mut engine = material.build_engine(&options, &policy, history, day)?;
             let view = engine.prepare(MonoTick::ORIGIN);
             assert!(!view.learning.probe_today && view.learning.goals.is_empty());
             assert!(!view.learning.adaptive && view.learning.focus.is_empty());
@@ -356,10 +360,14 @@ fn packs_ignore_a_due_transfer_probe() -> Result<(), Box<dyn std::error::Error>>
     let mut full = policy;
     full.session.phase_seconds = vec![60, 120, 120, 180, 360, 60];
     full.benchmark.probe_seconds = 300;
-    let pack = crate::build_engine(&options, &full, &due, day)?.prepare(MonoTick::ORIGIN);
+    let pack = material
+        .build_engine(&options, &full, &due, day)?
+        .prepare(MonoTick::ORIGIN);
     assert_eq!(pack.phases[0].label, "prose");
     options.pack = None;
-    let ordinary = crate::build_engine(&options, &full, &due, day)?.prepare(MonoTick::ORIGIN);
+    let ordinary = material
+        .build_engine(&options, &full, &due, day)?
+        .prepare(MonoTick::ORIGIN);
     assert!(ordinary.learning.probe_today);
     assert!(ordinary.phases.iter().all(|p| p.label != "prose"));
     Ok(())

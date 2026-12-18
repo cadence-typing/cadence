@@ -272,87 +272,101 @@ pub(crate) fn local_offset() -> (i32, bool) {
     (jiff::Zoned::now().offset().seconds(), true)
 }
 
-pub(crate) fn build_engine(
-    options: &cli::Options,
-    policy: &TrainerPolicy,
-    bootstrap: &StoreBootstrap,
-    day: i64,
-) -> Result<Engine, Box<dyn Error>> {
-    // Content and learner work finish before the hot input/reducer/render path.
-    let pack = WordPack::from_tsv(WORDS, MINIMUM_WORDS, Layout::Us)?;
-    let prose = ProseBank::from_tsv(PROSE, PROSE_SOURCES, MINIMUM_PASSAGES)?;
-    let probes = cadence_trainer::probe::ProbeBank::from_tsv(
-        PROBES,
-        &pack,
-        cadence_trainer::probe::MINIMUM_PROBES,
-    )?;
-    // Resolve standalone practice before planning. In particular, a due
-    // transfer probe must never split (or replace) a pack's prose phase.
-    let standalone = options.pack.as_deref();
-    let learner = if standalone.is_some() {
-        LearnerModel::cold(policy)
-    } else {
-        LearnerModel::from_history(
-            &bootstrap.learner,
-            policy,
-            UtcDay::from_days_since_epoch(day)?,
-            options.numeric,
-        )?
-    };
-    let budget = match options.minutes {
-        Some(minutes) => minutes
-            .checked_mul(SECONDS_PER_MINUTE)
-            .ok_or("duration overflow")?,
-        None => policy.session.default_budget_seconds,
-    };
-    let track = standalone.map(|_| Phase::Prose).or(options.track);
-    let disabled: Vec<Phase> = match track {
-        Some(selected) => policy
-            .session
-            .phase_order
-            .iter()
-            .copied()
-            .filter(|phase| *phase != selected && *phase != Phase::Review)
-            .collect(),
-        // No numpad (#78): its phase is disabled and plan::allocate gives its
-        // seconds to the others.
-        None if !options.numpad => vec![Phase::Numpad],
-        None => Vec::new(),
-    };
-    let seed = options
-        .seed
-        .unwrap_or_else(|| session_seed(bootstrap.next_session.get(), day));
-    let inputs = PlanInputs {
-        pack: &pack,
-        prose: &prose,
-        learner: &learner,
-        probes: standalone
-            .is_none()
-            .then_some(cadence_trainer::ProbeInputs {
-                bank: &probes,
-                history: &bootstrap.probes,
+/// Parse once before history selection. The same banks then build the plan.
+struct Material {
+    pack: WordPack,
+    prose: ProseBank,
+}
+
+impl Material {
+    fn load() -> Result<Self, Box<dyn Error>> {
+        Ok(Self {
+            pack: WordPack::from_tsv(WORDS, MINIMUM_WORDS, Layout::Us)?,
+            prose: ProseBank::from_tsv(PROSE, PROSE_SOURCES, MINIMUM_PASSAGES)?,
+        })
+    }
+
+    fn build_engine(
+        &self,
+        options: &cli::Options,
+        policy: &TrainerPolicy,
+        bootstrap: &StoreBootstrap,
+        day: i64,
+    ) -> Result<Engine, Box<dyn Error>> {
+        // Content and learner work finish before the hot input/reducer/render path.
+        let probes = cadence_trainer::probe::ProbeBank::from_tsv(
+            PROBES,
+            &self.pack,
+            cadence_trainer::probe::MINIMUM_PROBES,
+        )?;
+        // Resolve standalone practice before planning. In particular, a due
+        // transfer probe must never split (or replace) a pack's prose phase.
+        let standalone = options.pack.as_deref();
+        let learner = if standalone.is_some() {
+            LearnerModel::cold(policy)
+        } else {
+            LearnerModel::from_history(
+                &bootstrap.learner,
+                policy,
+                UtcDay::from_days_since_epoch(day)?,
+                options.numeric,
+            )?
+        };
+        let budget = match options.minutes {
+            Some(minutes) => minutes
+                .checked_mul(SECONDS_PER_MINUTE)
+                .ok_or("duration overflow")?,
+            None => policy.session.default_budget_seconds,
+        };
+        let track = standalone.map(|_| Phase::Prose).or(options.track);
+        let disabled: Vec<Phase> = match track {
+            Some(selected) => policy
+                .session
+                .phase_order
+                .iter()
+                .copied()
+                .filter(|phase| *phase != selected && *phase != Phase::Review)
+                .collect(),
+            // No numpad (#78): its phase is disabled and plan::allocate gives its
+            // seconds to the others.
+            None if !options.numpad => vec![Phase::Numpad],
+            None => Vec::new(),
+        };
+        let seed = options
+            .seed
+            .unwrap_or_else(|| session_seed(bootstrap.next_session.get(), day));
+        let inputs = PlanInputs {
+            pack: &self.pack,
+            prose: &self.prose,
+            learner: &learner,
+            probes: standalone
+                .is_none()
+                .then_some(cadence_trainer::ProbeInputs {
+                    bank: &probes,
+                    history: &bootstrap.probes,
+                }),
+            pace: standalone.is_none().then_some(cadence_trainer::PaceInputs {
+                basis: session::practice_basis(options, Some(options.layout)),
+                recent: &bootstrap.pace_recent,
+                targets: &bootstrap.pace_targets,
             }),
-        pace: standalone.is_none().then_some(cadence_trainer::PaceInputs {
-            basis: session::practice_basis(options, Some(options.layout)),
-            recent: &bootstrap.pace_recent,
-            targets: &bootstrap.pace_targets,
-        }),
-        numeric: options.numeric,
-    };
-    let plan = build_session_plan(policy, inputs, seed, &disabled, budget)?;
-    // A pack session (#85): the same single-track plan, over the pack.
-    let Some(name) = standalone else {
-        return Ok(Engine::new_plan(plan)?);
-    };
-    let pack = load_pack(name, options)?;
-    let mut rng = <cadence_trainer::PlanRng as rand::SeedableRng>::seed_from_u64(seed);
-    let plan = cadence_trainer::packs::pack_session(
-        plan,
-        &pack,
-        &mut rng,
-        policy.learning.prose_units_per_second,
-    )?;
-    Ok(Engine::new_plan(plan)?.with_pack(pack.digest))
+            numeric: options.numeric,
+        };
+        let plan = build_session_plan(policy, inputs, seed, &disabled, budget)?;
+        // A pack session (#85): the same single-track plan, over the pack.
+        let Some(name) = standalone else {
+            return Ok(Engine::new_plan(plan)?);
+        };
+        let pack = load_pack(name, options)?;
+        let mut rng = <cadence_trainer::PlanRng as rand::SeedableRng>::seed_from_u64(seed);
+        let plan = cadence_trainer::packs::pack_session(
+            plan,
+            &pack,
+            &mut rng,
+            policy.learning.prose_units_per_second,
+        )?;
+        Ok(Engine::new_plan(plan)?.with_pack(pack.digest))
+    }
 }
 
 /// The shipped code packs (#85).

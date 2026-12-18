@@ -206,12 +206,14 @@ impl StoreServices {
             options.track = Some(phase);
             options.minutes = Some(minutes);
         }
+        let material = crate::Material::load().map_err(|error| error.to_string())?;
         let basis = crate::session::practice_basis(&options, Some(options.layout));
         let bootstrap = self
             .store
             .bootstrap_for(policy.learning.history_window(), basis)
             .map_err(|error| error.to_string())?;
-        let engine = crate::build_engine(&options, &policy, &bootstrap, self.day)
+        let engine = material
+            .build_engine(&options, &policy, &bootstrap, self.day)
             .map_err(|error| error.to_string())?
             .with_layout(options.layout, crate::session::content_class(&options));
         self.with_settings(engine)
