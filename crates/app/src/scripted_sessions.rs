@@ -6,6 +6,8 @@
 //! prose) carries the transfer probe. With `CADENCE_EVIDENCE_OUT` set, the
 //! per-session summary is written there.
 
+mod coaching;
+
 use cadence_core::learning::PaceMove;
 use cadence_core::progress::{SaveResult, Track};
 use cadence_core::{Layout, MonoTick, TrainingChar};

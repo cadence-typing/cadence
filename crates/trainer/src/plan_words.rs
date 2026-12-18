@@ -241,20 +241,7 @@ impl<'a> WordSelector<'a> {
 
     /// The units of a block, space-separated.
     pub(super) fn units(&self, words: &[PlannedWord]) -> Result<Vec<TrainingChar>, PlanError> {
-        let space = TrainingChar::new(' ', cadence_core::Layout::Us)
-            .map_err(|error| PlanError::Content(error.to_string()))?;
-        let mut units = Vec::new();
-        for word in words {
-            let entry = self
-                .pack
-                .word(word.id)
-                .ok_or_else(|| PlanError::Content("selected word missing".into()))?;
-            if !units.is_empty() {
-                units.push(space);
-            }
-            units.extend_from_slice(&entry.units);
-        }
-        Ok(units)
+        block_units(self.pack, words)
     }
 
     fn focus_index(&self, focus: Option<SkillKey>) -> Option<u64> {
@@ -457,6 +444,26 @@ impl<'a> WordSelector<'a> {
         )
         .map_err(|error| PlanError::Content(error.to_string()))
     }
+}
+
+/// Resolve both ordinary and coached blocks from the same corpus IDs.
+pub(crate) fn block_units(
+    pack: &WordPack,
+    words: &[PlannedWord],
+) -> Result<Vec<TrainingChar>, PlanError> {
+    let space = TrainingChar::new(' ', cadence_core::Layout::Us)
+        .map_err(|error| PlanError::Content(error.to_string()))?;
+    let mut units = Vec::new();
+    for word in words {
+        let entry = pack
+            .word(word.id)
+            .ok_or_else(|| PlanError::Content("selected word missing".into()))?;
+        if !units.is_empty() {
+            units.push(space);
+        }
+        units.extend_from_slice(&entry.units);
+    }
+    Ok(units)
 }
 
 fn target_bands(policy: &TrainerPolicy) -> &'static [WordBand] {
