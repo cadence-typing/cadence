@@ -3,7 +3,10 @@
 //! context; this module neither chooses a target nor makes a comparison.
 
 mod peers;
+mod scope;
+pub use cadence_kernel::transition::{Policy, Sample, Signal, Support, Target, prefer, signal};
 pub use peers::{Comparison, OrdinaryContext};
+pub use scope::WordContext;
 
 use std::collections::{BTreeSet, VecDeque};
 use std::num::NonZeroU64;
@@ -166,6 +169,25 @@ pub struct Distribution {
     pub timed_sessions: u32,
     /// Absent when no clean gap was observed.
     pub gaps: Option<Quartiles>,
+}
+
+impl Distribution {
+    /// Exact kernel input. Unrounded gaps and distinct contributors only.
+    #[must_use]
+    pub fn sample(self) -> Sample {
+        Sample {
+            attempts: Support {
+                count: self.attempts,
+                sessions: self.sessions,
+            },
+            misses: self.misses,
+            clean: Support {
+                count: self.timed,
+                sessions: self.timed_sessions,
+            },
+            median_us: self.gaps.map(|q| q.median.as_us()),
+        }
+    }
 }
 
 /// Lower order statistics, not interpolated values or rounded milliseconds.
