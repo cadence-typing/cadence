@@ -20,6 +20,10 @@ established. Read the badge column literally.
 | `prefer` | trainer fold: error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | pending |
 | `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | pending |
 
+### Candidate claims — #113 (pending)
+
+`Proofs/WordCoach.lean` adds exact and totality theorems on the extracted `word_coach` decisions before they enter the planner. `context` assigns position and length band (two-letter precedence and short-band boundary mutants). `stage` waits for the applicable baseline and a later follow-up (same-day, sparse baseline and attempts-as-clean mutants). `slot` restricts coaching to spaced fresh admissible targets within the focus cap (review, due, drill reuse, adjacency and cap mutants). Actual offsets, counts, calendar, prior use and corpus matching remain host facts. No proof receipt or planner call claimed here.
+
 ## Pins
 
 | What | Pin | Why |
