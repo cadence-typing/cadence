@@ -71,7 +71,15 @@ For each language use distinct `coach-LANGUAGE-practice-v1.tsv` and `coach-LANGU
 
 For coverage, pair the two reserved roles within `(language, pair, context, decoded_length // 10, ASCII_punctuation_count // 5)`. Require at least 20 matched distinct IDs per side in one context, enough to split over two sessions if all attempts are clean; report occurrences separately, including overlaps. Require three structurally different practice families per target. Reject cross-role overlap of family, decoded text or lexical shape after replacing names and literals. Include existing plain material on the practice side of the leak check. Shape is a conservative offline review aid, not a language parser or proof of equal difficulty. The checker never executes text. Pin the report, authorship, licence and inputs in the corpus manifest. These are corpus checks, not new runtime decisions.
 
+### Selection and retirement decisions (#115)
+
+`contains_pair` is the predicate at a zero-based decoded start offset, not a substring search on escape bytes. The offline index enumerates all offsets including overlaps, never joins snippets, and compares its result to a scan in tests. `choose` is a bounded fold step: visit the stable-ID prefix in ascending order, keeping the eligible practice candidate with the smallest seeded ticket and then smallest ordinal. Begin with no incumbent. No ticket can override a role, match, repeat or prefix exclusion. The seeded stream, order, membership facts and actual bound are tested inputs. `check_slot` additionally requires matched reserved role, unretired identity and a strictly later local day for follow-ups. Reuse `transition::eligible` on the same effective cohort; add language, mode, pack and bank equality. For identities larger than a scalar, the host compares the **entire** value, never a truncated digest.
+
+Allocate one single-use wait state per reserved display. Only a fresh request starts it. During a wait the same request may resubmit, never reveal. Only a matching committed receipt reveals and closes it; matching refusal or abort closes without disclosure. Late, foreign and duplicate events have no effect. Compare the full owner (profile, bank, content, session, check and generation) before classifying any receipt. The driver may use collision-free, lifetime-scoped references to full IDs in the pure step, never lossy hashes. Persist full identities. The write transaction, crash/restart behavior and actual one-use display still require the separately mapped TLC model and SQLite tests; local admission alone cannot prove them.
+
 ## Decision log
+
+2026-12-18 — Accepted the #115 bounded fold, at-offset semantics and single-use wait contract before implementation. Boundaries, role leaks, stale receipts, early and duplicate reveals require negative controls.
 
 2026-12-18 — Accepted #114 bank format. Keep IDs stable across reordering and reserve distinct families, not just different names. The offline validator is tested; the #115 decisions still need extracted proofs before use.
 
