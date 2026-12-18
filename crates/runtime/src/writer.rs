@@ -10,18 +10,30 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use cadence_core::progress::{Checkpoint, SaveResult};
+use cadence_core::retirement::Request as CheckRequest;
+use cadence_data::retirement::{Checks, Outcome as Retirement};
 use cadence_data::{ProgressStore, StoreBootstrap, StoreError};
 
 /// One in-flight checkpoint, matching the engine's save-state contract.
 const SAVE_SLOT_COUNT: usize = 1;
 /// One in-flight history query (#81): the engine keeps one per kind.
 const HISTORY_SLOT_COUNT: usize = 1;
+/// One check pending, independent of ordinary checkpoint and history slots.
+const CHECK_SLOT_COUNT: usize = 1;
+
+/// A durable retirement outcome, always accompanied by the complete owner.
+pub type CheckAnswer = (CheckRequest, Result<Retirement, StoreError>);
 
 /// What the writer is asked to do. A query never delays a save past the
 /// one ahead of it, and its answer has its own channel.
 enum Request {
     // Boxed: a checkpoint is far larger than a query.
     Save(Box<Checkpoint>),
+    OpenChecks(
+        cadence_core::SessionId,
+        SyncSender<Result<Checks, StoreError>>,
+    ),
+    Retire(CheckRequest, SyncSender<CheckAnswer>),
     History(cadence_engine::jobs::JobTicket, usize),
 }
 
@@ -74,6 +86,7 @@ pub struct SaveWorker {
     requests: SyncSender<Request>,
     results: Receiver<SaveResult>,
     history: Receiver<HistoryAnswer>,
+    check: Option<Receiver<CheckAnswer>>,
     thread: JoinHandle<()>,
 }
 
@@ -87,7 +100,7 @@ impl SaveWorker {
         audit: Vec<(&'static str, String)>,
     ) -> Result<(Self, StoreBootstrap), WriterError> {
         let (requests, incoming) =
-            mpsc::sync_channel(SAVE_SLOT_COUNT.saturating_add(HISTORY_SLOT_COUNT));
+            mpsc::sync_channel(SAVE_SLOT_COUNT + HISTORY_SLOT_COUNT + CHECK_SLOT_COUNT);
         let (answers, history) = mpsc::sync_channel(HISTORY_SLOT_COUNT);
         let (outgoing, results) = mpsc::sync_channel(SAVE_SLOT_COUNT);
         let (startup, ready) = mpsc::sync_channel(SAVE_SLOT_COUNT);
@@ -110,6 +123,7 @@ impl SaveWorker {
                     requests,
                     results,
                     history,
+                    check: None,
                     thread,
                 },
                 bootstrap,
@@ -140,8 +154,67 @@ impl SaveWorker {
                 *pending = Some(*checkpoint);
                 Err(WriterError::Disconnected)
             }
-            Err(TrySendError::Full(Request::History(..))) => Err(WriterError::Busy),
-            Err(TrySendError::Disconnected(Request::History(..))) => Err(WriterError::Disconnected),
+            Err(TrySendError::Full(
+                Request::History(..) | Request::OpenChecks(..) | Request::Retire(..),
+            )) => Err(WriterError::Busy),
+            Err(TrySendError::Disconnected(
+                Request::History(..) | Request::OpenChecks(..) | Request::Retire(..),
+            )) => Err(WriterError::Disconnected),
+        }
+    }
+
+    /// Establish a fresh writer generation during startup only, before any
+    /// key admission. Never call from a key handler or during a wait.
+    ///
+    /// # Errors
+    /// Rejects outstanding work, store failure or a lost worker.
+    pub fn open_checks(&mut self, session: cadence_core::SessionId) -> Result<Checks, WriterError> {
+        if self.check.is_some() {
+            return Err(WriterError::Busy);
+        }
+        let (send, recv) = mpsc::sync_channel(CHECK_SLOT_COUNT);
+        self.requests
+            .try_send(Request::OpenChecks(session, send))
+            .map_err(submission_error)?;
+        recv.recv_timeout(STORE_STARTUP_TIMEOUT)
+            .map_err(|error| match error {
+                mpsc::RecvTimeoutError::Timeout => WriterError::StartupTimeout,
+                mpsc::RecvTimeoutError::Disconnected => WriterError::Disconnected,
+            })?
+            .map_err(WriterError::Store)
+    }
+
+    /// Nonblocking submission. The driver retains the request on failure.
+    ///
+    /// # Errors
+    /// No second request until the previous reply has been consumed.
+    pub fn try_retire(&mut self, request: &CheckRequest) -> Result<(), WriterError> {
+        if self.check.is_some() {
+            return Err(WriterError::Busy);
+        }
+        let (send, recv) = mpsc::sync_channel(CHECK_SLOT_COUNT);
+        self.requests
+            .try_send(Request::Retire(request.clone(), send))
+            .map_err(submission_error)?;
+        self.check = Some(recv);
+        Ok(())
+    }
+
+    /// Receive the exact owner even on a storage error. Nonblocking.
+    ///
+    /// # Errors
+    /// Failure of the owning worker, never a fabricated successful reply.
+    pub fn try_retirement(&mut self) -> Result<Option<CheckAnswer>, WriterError> {
+        let Some(wait) = &self.check else {
+            return Ok(None);
+        };
+        match wait.try_recv() {
+            Ok(result) => {
+                self.check = None;
+                Ok(Some(result))
+            }
+            Err(TryRecvError::Empty) => Ok(None),
+            Err(TryRecvError::Disconnected) => Err(WriterError::Disconnected),
         }
     }
 
@@ -190,6 +263,7 @@ impl SaveWorker {
             requests,
             results,
             history,
+            check,
             thread,
         } = self;
         drop(requests);
@@ -198,7 +272,18 @@ impl SaveWorker {
         drop(results);
         thread
             .join()
-            .map_err(|_panic_payload| WriterError::Panicked)
+            .map_err(|_panic_payload| WriterError::Panicked)?;
+        if check.is_some() {
+            return Err(WriterError::Busy);
+        }
+        Ok(())
+    }
+}
+
+fn submission_error(error: TrySendError<Request>) -> WriterError {
+    match error {
+        TrySendError::Full(_) => WriterError::Busy,
+        TrySendError::Disconnected(_) => WriterError::Disconnected,
     }
 }
 
@@ -259,6 +344,19 @@ fn writer_loop(
     while let Ok(request) = requests.recv() {
         let checkpoint = match request {
             Request::Save(checkpoint) => *checkpoint,
+            Request::OpenChecks(session, reply) => {
+                if reply.send(store.begin_checks(session)).is_err() {
+                    return;
+                }
+                continue;
+            }
+            Request::Retire(owner, reply) => {
+                let result = store.retire(&owner);
+                if reply.send((owner, result)).is_err() {
+                    return;
+                }
+                continue;
+            }
             Request::History(ticket, limit) => {
                 let answer = store
                     .history_points(limit)

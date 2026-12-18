@@ -9,7 +9,9 @@ use cadence_core::{ContentDigest, TextUnitIndex};
 
 use super::{decode, fingerprint};
 
+mod admission;
 mod selection;
+pub use admission::{CheckScope, PendingCheck, Proposal};
 pub use selection::Match;
 #[cfg(test)]
 mod tests;
@@ -105,6 +107,8 @@ pub enum BankError {
     Family,
     /// A prefix bound or candidate ordinal cannot be represented.
     Prefix,
+    /// The owner or material no longer matches the proposed check.
+    Binding,
 }
 
 impl std::fmt::Display for BankError {

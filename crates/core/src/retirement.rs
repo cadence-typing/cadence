@@ -1,6 +1,9 @@
 //! Complete wire-independent identities for the writer's one-use code checks.
 //! These contain no snippet text and confer no display permission.
 
+mod delivery;
+pub use delivery::{Command, Input, Permit, Selection, Stream};
+
 use std::num::NonZeroU64;
 
 use crate::{ContentDigest, CoreError, SessionId};
@@ -9,6 +12,12 @@ use crate::{ContentDigest, CoreError, SessionId};
 /// version and check role. The offline corpus validator verifies the hash.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Item(String);
+
+impl std::borrow::Borrow<str> for Item {
+    fn borrow(&self) -> &str {
+        self.key()
+    }
+}
 
 impl Item {
     /// Parse the exact canonical v1 bank identity without accepting arbitrary
