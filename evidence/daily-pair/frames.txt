@@ -1,0 +1,198 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running unittests src/main.rs (target/debug/deps/cadence-f905842437cb80c3)
+
+running 2 tests
+test scripted_sessions::coaching::interrupted_lesson_does_not_advance_a_check ...   2/6  words                                    0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+
+
+                           Paused
+          The clock is stopped; your line is kept.
+
+        Esc / Enter   resume
+        e             end session & review
+        s             settings
+        F2            text size
+
+
+
+
+ PAUSED  words      │ 61 WPM │ acc 100% │ 4:40 left │ saved
+ Esc / Enter resume  e end session & review  s settings
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  36/36 misses · 2 sessions
+  No clean gaps · n=0
+  Peers  14/46 misses · 2 sessions
+  Median 200 ms · middle half 200–200 ms · n=32
+  Before practice · baseline check
+  Check: 0/20 samples · 0/2 sessions
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 32 clean gaps from 2 sessions
+
+
+ READY  today                          │ 15:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+ok
+test scripted_sessions::coaching::ordinary_history_offers_one_measured_direction ...   TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  36/36 misses · 2 sessions
+  No clean gaps · n=0
+  Peers  14/46 misses · 2 sessions
+  Median 200 ms · middle half 200–200 ms · n=32
+  Before practice · baseline check
+  Check: 0/20 samples · 0/2 sessions
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 32 clean gaps from 2 sessions
+
+
+ READY  today                          │ 15:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  36/36 misses · 2 sessions
+  No clean gaps · n=0
+  Peers  14/46 misses · 2 sessions
+  Median 200 ms · middle half 200–200 ms · n=32
+  Before practice · baseline check
+  Check: 0/20 samples · 0/2 sessions
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 32 clean gaps from 2 sessions
+
+
+ READY  today                           │ 5:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  56/56 misses · 3 sessions
+  No clean gaps · n=0
+  Peers  27/204 misses · 3 sessions
+  Median 200 ms · middle half 200–200 ms · n=177
+  Before practice · baseline check
+  Check: 18/20 samples · 1/2 sessions
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 177 clean gaps from 3 sessions
+
+
+ READY  today                           │ 5:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  77/77 misses · 4 sessions
+  No clean gaps · n=0
+  Peers  40/320 misses · 4 sessions
+  Median 200 ms · middle half 200–200 ms · n=280
+  Practise this pair in different words
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 280 clean gaps from 4 sessions
+
+
+
+ READY  today                           │ 5:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  100/100 misses · 5 sessions
+  No clean gaps · n=0
+  Peers  56/468 misses · 5 sessions
+  Median 200 ms · middle half 200–200 ms · n=412
+  Check again on a later day, before more drills.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 412 clean gaps from 5 sessions
+
+
+
+
+ READY  today                           │ 5:00 plan │ local
+ Esc back  q quit  F2 text size (AUTO)
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  100/100 misses · 5 sessions
+  No clean gaps · n=0
+  Peers  56/468 misses · 5 sessions
+  Median 200 ms · middle half 200–200 ms · n=412
+  Later check · different words
+  Check: 0/20 samples · 0/2 sessions
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 412 clean gaps from 5 sessions
+
+
+ READY  today                           │ 5:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  100/100 misses · 5 sessions
+  No clean gaps · n=0
+  Peers  69/596 misses · 6 sessions
+  Median 200 ms · middle half 200–200 ms · n=527
+  Later check · different words
+  Check: 18/20 samples · 1/2 sessions
+  Enter starts your routine. No extra time.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 527 clean gaps from 6 sessions
+
+
+ READY  today                           │ 5:00 plan │ local
+ Enter practise this pair  Esc back  q quit
+
+  TODAY   Train   Numpad   Progress             0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+  Pair coach · in · inside 5–8 letter words
+  More first-pass misses than your similar pairs.
+  Pair  100/100 misses · 4 sessions
+  No clean gaps · n=0
+  Peers  81/734 misses · 7 sessions
+  Median 200 ms · middle half 200–200 ms · n=653
+  Before  36/36 misses · — ms (n=0)
+  Later   36/36 misses · — ms (n=0)
+  No improvement established by these checks.
+  Pair: 0 clean gaps from 0 sessions
+  Peers: 653 clean gaps from 7 sessions
+
+
+ READY  today                           │ 5:00 plan │ local
+ Esc back  q quit  F2 text size (AUTO)
+
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 9.93s
