@@ -90,7 +90,15 @@ For a directed pair, filter the postings for its first byte with `contains_pair`
 
 A check query instead supplies the pair, authored context and numeric length/symbol bands of the matched set. Visit the same stable order. Require all of those facts, the reserved role for the current stage, day and absence from the retirement set via `check_slot`. Return metadata and offsets only. A matching ID is **not** a display grant. Keep the distinction between this tested bank traversal, proved eligibility, and the independent durable display protocol.
 
+### One-use delivery adapter (#115)
+
+The local decision remains `code_coach::allocation_step` over an unstarted, waiting or closed allocation. Resolve each full identity component against the one live request: for a non-scalar, a two-element exact same/other reference domain is sufficient because an incoming owner is only ever compared with the current owner. Never retain an incoming foreign reference. The check component includes the ordinal. No truncation or hash prefix. Issue checked ordinals from a non-cloning stream for one writer run. Never reconstruct a wait from an existing receipt. Only a successful allocation can create the non-cloning permit consumed by the bank to admit one prompt. Validate the exact file revision and stable ID again when consuming it. A prompt admission is not a repaint. A fully qualified scope digest binds mode, layout, policy, language, plain and practice pack digests, check stage and calendar, chosen context, bands and pair. The reserved bank and actual stable item have independent bindings. Payloads stay private until admission.
+
+Start a writer run outside the admission path. Use one additional bounded request/result slot for retirements and keep ordinary checkpoint and query channels independent. Success, refusal and transport failures must not be confused. A stale owner cannot replace the active request even on failure. Allow abort before commit or after a lost reply; on abort do not reuse the same ordinal, including when retrying the same content. Only an identical in-flight retry may use a replayed receipt. Test the real writer, waiting machine and bank boundary together, including stale successes and failures, duplicate delivery, recovery and lost replies. Bind the model to actual product callers only when the live display path uses this adapter.
+
 ## Decision log
+
+2026-12-18 — Accepted #115 one-use delivery adapter. Keep exact request binding and single-use release separate from asynchronous storage. As with the existing save machine, call the pure extracted step directly on the product Rust pin; no second protocol decision or shadow scoring path.
 
 2026-12-18 — Accepted #115 schema 9 adapter. Treat each locked profile database as its own identity domain. Persist a fresh writer generation before use and refuse check freshness on restore rather than trusting an old snapshot. No reserve text in analytics or in the ledger.
 
