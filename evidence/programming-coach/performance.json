@@ -1,0 +1,64 @@
+{
+  "budgets": {
+    "frame_120x40_p99_us": 8000,
+    "input_to_frame_p99_us": 33000,
+    "peak_rss_bytes": 268435456,
+    "reducer_p99_us": 1000
+  },
+  "calibration_busy_us": 0,
+  "corpus": {
+    "prose": 2643,
+    "words": 22000
+  },
+  "environment": {
+    "build_profile": "release",
+    "container": true,
+    "cpu": "AMD Ryzen 9 9950X3D 16-Core Processor",
+    "cpus": 32,
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "load": "26.22 27.67 20.68 10/941 170",
+    "version": "0.1.0-rc.3"
+  },
+  "frame_120x40": {
+    "max_us": 589,
+    "p50_us": 99,
+    "p99_us": 199,
+    "samples": 12000
+  },
+  "frame_60x18": {
+    "max_us": 337,
+    "p50_us": 39,
+    "p99_us": 92,
+    "samples": 12000
+  },
+  "harness": "cadence perf (#15)",
+  "input_to_frame": {
+    "max_us": 596,
+    "p50_us": 113,
+    "p99_us": 297,
+    "samples": 12000
+  },
+  "keys": 12000,
+  "peak_rss_bytes": 21790720,
+  "reducer": {
+    "max_us": 232,
+    "p50_us": 0,
+    "p99_us": 106,
+    "samples": 26447
+  },
+  "saves": {
+    "acknowledged": 657,
+    "dispatched": 657,
+    "round_trip": {
+      "max_us": 8958,
+      "p50_us": 3702,
+      "p99_us": 7546,
+      "samples": 657
+    }
+  },
+  "storm": {
+    "consumed": 10000,
+    "job_table_unchanged": true,
+    "results": 10000
+  }
+}

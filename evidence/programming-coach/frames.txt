@@ -1,0 +1,56 @@
+  cadence                                       0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+         Code practice · separate from daily scores
+      FIRST-PASS ACCURACY              CORRECT SPEED
+            100.0%                         60.0
+
+     Mistakes stay counted            WPM · code only
+    Median [middle half] · exclusions affect timing only
+      Rust · 100.0% first pass · 32 shown · 0 targeted
+           Code · :: in mapping · Checks complete
+     Lower miss rate on this check. No speed gain shown.
+      Before 20/20 misses · no clean gaps · 20 excluded
+      Later 0/20 misses · 200 ms [200–200] · 0 excluded
+                     Enter  Save & exit
+
+ REVIEW  session review               │ 5:00 active │ saved
+ Enter / Esc save & exit
+
+  cadence                                       0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+                       Session review
+      FIRST-PASS ACCURACY              CORRECT SPEED
+            100.0%                         60.0
+
+   0.0 pts vs earlier today        0.0 vs earlier today
+    Median [middle half] · exclusions affect timing only
+      Rust · 100.0% first pass · 15 shown · 10 targeted
+            Code · :: in mapping · Baseline check
+            :: · 22/22 misses · other pairs 0/20
+      Mixed 22/22 misses · no clean gaps · 22 excluded
+            22 tries in 3 sessions · 0 clean in 0
+                     Enter  Save & exit
+
+ REVIEW  session review              │ 15:00 active │ saved
+ Enter / Esc save & exit
+
+  cadence                                       0.1.0-rc.3
+────────────────────────────────────────────────────────────
+
+                       Session review
+      FIRST-PASS ACCURACY              CORRECT SPEED
+            100.0%                         60.0
+
+   0.0 pts vs earlier today        0.0 vs earlier today
+    Median [middle half] · exclusions affect timing only
+     shell · 100.0% first pass · 19 shown · 10 targeted
+           Code · ${ in expansion · Baseline check
+            ${ · 33/33 misses · other pairs 0/20
+      Mixed 33/33 misses · no clean gaps · 33 excluded
+            33 tries in 6 sessions · 0 clean in 0
+                     Enter  Save & exit
+
+ REVIEW  session review              │ 15:00 active │ saved
+ Enter / Esc save & exit

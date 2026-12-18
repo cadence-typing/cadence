@@ -51,14 +51,16 @@ pub(super) fn paint(
     let show_table = area.height >= detailed_height;
     let base = if show_table { detailed_height } else { minimum };
     let mut remaining = area.height.saturating_sub(base);
-    let show_slips = reserve(&mut remaining, 1);
+    // Word slips and learning focus do not describe a standalone code score.
+    let code_only = view.programming.is_some() && view.daily_programming.is_none();
+    let show_slips = (!code_only || !view.summary_rate_valid) && reserve(&mut remaining, 1);
     let tile_rows = if reserve(&mut remaining, 1) {
         headlines::ROOMY_ROWS
     } else {
         headlines::COMPACT_ROWS
     };
     let show_active = reserve(&mut remaining, 1);
-    let show_focus = reserve(&mut remaining, 1);
+    let show_focus = !code_only && reserve(&mut remaining, 1);
     let show_goals = !view.learning.goals.is_empty() && reserve(&mut remaining, 1);
     let show_probe = view.review.probe.is_some() && reserve(&mut remaining, 1);
     let gap = u16::from(reserve(&mut remaining, SECTION_GAP_ROWS));
@@ -229,7 +231,12 @@ fn slips_line(view: &PreparedView) -> [String; 2] {
         return [line.clone(), line];
     }
     if view.review.slips.is_empty() {
-        let line = "No slips on key pairs this session.".to_string();
+        let line = if view.daily_programming.is_some() {
+            "No slips on ordinary word pairs this session."
+        } else {
+            "No slips on key pairs this session."
+        }
+        .to_string();
         return [line.clone(), line];
     }
     let slips: Vec<String> = view

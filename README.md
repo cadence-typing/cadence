@@ -78,6 +78,14 @@ With a keypad, two minutes of a fifteen-minute routine go to programming instead
 
 For a separate programming session, use `cadence --pack code-rust --coach --minutes 5` or `cadence --pack code-shell --coach --minutes 5`. These development builds start with a mixed sample from the authored practice bank. The entire five minutes goes to that language. Plain `--pack` still uses the original passages. Standalone practice does not advance Alternate or your daily probe schedule. `--coach` does not accept imported packs or `--track`.
 
+### What the programming coach checks
+
+Cadence compares punctuation pairs in your own mixed samples, separately by language, layout, material and session type. For example, `::` in Rust may have more first-pass mistakes than other pairs in similar examples. Corrections still count as misses. With too little history, you keep getting mixed practice.
+
+A supported focus can lead to a baseline check, a drill and a check on a later day. Check examples are separate from practice and retired on disk before they can appear. If the writer is slow, keep typing the other practice prompts; they don't count as checks. An interruption can use up an example without earning credit. If no fresh match remains, Cadence says so and lets you keep practising.
+
+Review counts the examples actually opened, not successful checks. Before and later counts use only reached opportunities from completed sessions. Brackets around timing show the middle half of clean gaps. Excluded gaps don't erase errors, and faster typing with worse accuracy doesn't count as a speed gain. The comparison describes those examples, not the effect of practice.
+
 ### Pair coach (after RC.3)
 
 Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.
