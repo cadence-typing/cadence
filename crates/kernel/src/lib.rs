@@ -42,3 +42,4 @@ pub mod settings;
 pub mod slots;
 pub mod ticket;
 pub mod time;
+pub mod transition;

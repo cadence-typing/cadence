@@ -8,6 +8,18 @@ Status: adopted 2026-11-24. RFC:
 This page says what is proved, what is only tested, and what is not
 established. Read the badge column literally.
 
+## Shared transition decisions — #111
+
+`Proofs/Transition.lean` imports the extracted kernel through the existing evidence, focus and pace proofs. The full pinned gate passed on `1b98890`; this does not verify the future callers. Each `transition` entry below has an `_exact` and `_total` theorem. The host must supply the actual ledger slots and anchors, compatible IDs, session and role counts, peer exclusion, lower medians, served material and local days; kernel claims cannot check those facts or learning effectiveness.
+
+| Function | Intended caller and property | Mutants (`transition-` prefix) | Badge |
+|---|---|---|---|
+| `observe` | engine first attempt: at most one opportunity per slot, only uninterrupted first matches can time | `edited-anchor`, `count-repair` | proved |
+| `eligible` | trainer window: complete live observations in the requested scope only | `allow-synthetic`, `mix-roles` | proved |
+| `signal` | trainer shortlist: independent attempt and timing floors, widened products and exact excess (`product_exact`) | `pool-attempts`, `round-rate`, `one-session` | proved |
+| `prefer` | trainer fold: error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | proved |
+| `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
+
 ## Pins
 
 | What | Pin | Why |
@@ -311,6 +323,10 @@ tests, not by proof. The table is generated from the registry.
 <!-- models:end -->
 
 ## Result of the last gate run
+
+2026-12-18 · #111: the pinned full proof gate on `1b9889023798b3181d682a51c1b90a96fee08b1c` verified extraction, drift, build, axiom audit and all 171 source mutants. 85/85 claims proved, naming 216 distinct theorems. Tauten check and `cargo xtask gate verify` passed against the resulting receipt.
+
+### Earlier gate records
 
 Recorded by `cargo +1.98.0 tauten proofs` into `proofs/claims.json`; the
 summary line, the per-claim outcomes and the mutant results are copied below

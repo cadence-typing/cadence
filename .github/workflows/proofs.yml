@@ -29,9 +29,9 @@ env:
 jobs:
   proofs:
     runs-on: ubuntu-24.04
-    # The gate measured 143.5 min at 159 mutants (#106); 240 leaves room
-    # and still stops a hung run well under the hosted 360-minute cap.
-    timeout-minutes: 240
+    # #155: 171 controls already exceeded 208 minutes. Allow the full
+    # 204–208 control suite while staying below the hosted 360-minute cap.
+    timeout-minutes: 330
     steps:
       - name: Free disk space for the proofs image (about 20 GB unpacked)
         run: |

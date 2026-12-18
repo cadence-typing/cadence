@@ -9,6 +9,13 @@ handover's proof, vocabulary-vetting, adaptation, or qualification obligations.
 This ledger supersedes those completion claims; the original handover stays
 unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
+## rc.4 work in progress · not a release
+
+| Tracking | Implementation and evidence |
+|---|---|
+| #107, #111 | `crates/kernel/src/transition.rs`: first-encounter observations, eligibility, exact excess, stable selection and later checks. `crates/kernel/tests/transition.rs`: six boundary tests. `Proofs/Transition.lean`: five exact and totality pairs, twelve new source mutants. Full pinned gate on `1b98890`: 85/85 claims proved, 171 mutants killed, Tauten and verify passed. No engine, history or planner caller yet; #112 and #113 remain open. Public exit: #127. |
+| #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Design only. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
+
 ## Upcoming code banks · not a shipped mode
 
 - #114: `corpus/coach-*-v1.tsv` holds 86 practice and 250 reserved snippets for Rust and shell. [Coverage](corpus/coach-coverage-v1.tsv) counts distinct IDs and decoded opportunities separately; each of twelve declared pairs has at least one context with 20 matched IDs per reserved role. Counts overlap between targets; the available stock shrinks with use. Undeclared pairs are unavailable for checks. Shapes and bands are screening tools, not a claim of equal difficulty.
