@@ -5,12 +5,12 @@ status: accepted
 implementation: not-started
 authors: [astra]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18
 issue: https://github.com/cadence-typing/cadence/issues/108
 milestone: 0.1.0-rc.5
 supersedes: []
 superseded_by: []
-blocked_on: [https://github.com/cadence-typing/cadence/issues/110, https://github.com/cadence-typing/cadence/issues/112]
+blocked_on: [https://github.com/cadence-typing/cadence/issues/112]
 ---
 
 # RFC: Adaptive code practice and fresh snippet checks
@@ -29,7 +29,27 @@ No score or clock change. Require totality and these exact Lean theorems over ex
 
 Model request → commit → acknowledgement → display in TLC, map each action to the production machine and writer in `formal/claims.json`. Check no premature reveal and no duplicate allocation across abort, crash, stale acknowledgement, retry and replay. Require named counterexamples for early display and duplicate grant. Lean covers local decisions, not SQLite durability. Test decoding, indexed candidates against a scan, digest construction, seed stream, migration and crash recovery. Authored difficulty and learning are not proved.
 
-## Observable behaviour
+## Daily phase amendment — [#124](https://github.com/cadence-typing/cadence/issues/124)
+
+Before wiring, require totality and the following exact theorems over extracted `cadence_kernel::daily_code`, axiom audit and calibrated source mutants. These are pending, not covered by the standalone claims.
+
+| Entry → intended caller | Exact Lean theorem | Mutant that must fail |
+|---|---|---|
+| `schedule` → trainer before allocation | `schedule_exact`: unchanged ordinary/standalone path or ordered enabled weights and minima specified below, no second charge for code | apply to a pack, add 120 seconds, take from prose |
+| `language` → trainer | `language_exact`: only enabled languages, rotate on completed daily code phases only | advance on interruption or standalone practice |
+| `contributes` → history and results | `contributes_exact`: code only in matching code report, not ordinary metrics, learner, pace, reviews or prose count | pool into word pace or count as prose |
+
+Reuse proved budget allocation and probe splitting. Verify composition for every supported budget with both keypad choices. Policy parsing, setting persistence, identities, disabled-phase filtering, assembled schedules, record grouping and presentation remain tested. No new writer protocol: reuse the one-use allocation above for reserved items.
+
+### Daily behaviour
+
+Persist an opt-in choice on Today: Off (existing default), Rust, Shell or Alternate. Start with Rust when alternating. Resolve once from the last completed live daily code phase; interruption, synthetic use and standalone sessions cannot advance the rotation. Show the actual language and duration before start. Explicit track and pack sessions never acquire a daily code phase. No code from private projects, execution or telemetry.
+
+For the full 15 minutes use warm-up, words, number row, keypad, **code**, prose, review in that order: **60, 240, 120, 120, 120, 180, 60 seconds**. Reassign one minute each from words and keypad. Give code a 30-second minimum (a short sample at five minutes); keep existing minima for the rest. Scale the remaining seconds with the existing allocation rule using nominal seconds minus minima. Omit a disabled keypad before allocation and redistribute its time by the same rule; do not silently extend the session. Split a due probe only from the resulting prose slice. An exhausted check bank falls back to labelled practice, not extra time.
+
+Use a distinct versioned plan and code track. Share the standalone coach and its authored banks, not its scheduling or elapsed-time counters. Label daily versus standalone history and keep checks matched by mode. Persist the effective plan and language; never reinterpret a historical prose row as code. A mixed session still contributes its ordinary slices exactly once. Show code first-pass and timing separately; total time still includes code. Preserve corrections and real hesitation. Test restart, migration, downgrade via backup, seeded replay, 60×18, no keypad, due benchmark and skill isolation alongside #116.
+
+## Observable behaviour — standalone
 
 `cadence --pack code-rust --coach --minutes 5` (also `code-shell`) is a standalone session. Reject `--coach` without a shipped code pack, imports and `--track` conflicts before starting practice. Plain `--pack` remains seeded practice over the original bytes. Neither path plans standard probes, due words, goals or learner focus, even on benchmark day. No private-project scanning, execution, network or new raw-text analytics.
 
@@ -46,5 +66,7 @@ Start with a mixed sample. When comparable evidence supports it, show one pair a
 Re-shuffling the existing bank cannot guarantee freshness or varied examples. A separate code score folded into daily WPM would hide changes in content. [#110](https://github.com/cadence-typing/cadence/issues/110) restores the existing isolation contract independently of coaching.
 
 ## Decision log
+
+2026-12-18 — Accepted daily amendment under agent default following the owner's request for programming inside the routine. Keep a single start and fixed budget without changing non-programmers' defaults. [#124](https://github.com/cadence-typing/cadence/issues/124) is required for [rc.5 publication](https://github.com/cadence-typing/cadence/issues/128); standalone packs alone are insufficient.
 
 2026-12-16 — Accepted under agent default. Reconstructed from #108 and #114–116 because the linked draft was unavailable. Start with two shipped languages; imports stay practice-only. No unresolved owner blocker.
