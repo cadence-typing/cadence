@@ -77,7 +77,7 @@ A target slot can carry one designation: actual word ID, two target letters, the
 
 Partition completed live sessions by the same measurement, direction and word context as the recommendation, then by role. Retain at most 100 opportunities per role and, separately, the corpus identities used in each lesson role in the learner horizon. This membership index contains no timings or typed strings. The active corpus bounds the number of possible IDs. A clipped window must not make a previously used check word fresh. No attempt support from drills. Use the last completed drill session’s local day and the earliest local day represented in the follow-up, not elapsed hours or the computer’s current offset. Verify strict session ordering (all baseline before all drills before all follow-up), corpus membership, same familiarity band and disjoint served ID sets before reporting a comparison. No inference from a missing stage.
 
-Only replace a target word in the policy’s named `target_maximum_band` with another word in that same band. This preserves a lowered-pace core allocation and gives both checks the same fixed familiarity band; the shipped v5 band is common. When there is no suitable slot or no fresh word, do not loosen the match. An extended lesson history is rebuilt from the actual marked opportunities, never from a proposed plan.
+Only replace a target whose **allocation** permits the policy’s named `target_maximum_band`. Carry the slot’s actual maximum from the original selector, including core-only turns after a pace decrease. The incidental utility winner on an unrestricted turn need not be in the maximum band. Both checks and drills still use exactly the fixed maximum band (shipped v5: common); never promote a protected core turn. When there is no suitable slot or no fresh word, do not loosen the match. An extended lesson history is rebuilt from the actual marked opportunities, never from a proposed plan.
 
 ### Opt-in interaction (#113)
 
@@ -90,6 +90,8 @@ Freeze the ordinary plan first, including its RNG draws. Index the current winni
 Use the same `Material` identities and writer-side projection in live, replay and headless daily startup. The age horizon is `learning.history_sessions`, **not** `max(history_sessions, prose_no_repeat_sessions)` even though the broader startup read serves both. Do not attach a report to an explicit track, standalone pack or unchosen layout.
 
 ## Decision log
+
+2026-12-18 — Accepted #113 slot eligibility clarification. The red `ordinary_history_offers_one_measured_direction` journey produced 360 core winners in 360 target turns despite common being permitted. Bind `slot.matched` to the selector’s allocation and actual replacement material rather than the discarded winner’s rank. No new ranking, threshold or quota; test lowered-pace turns separately.
 
 2026-12-18 — Accepted the #113 prebuilt alternate-list adapter. A stricter exclusion of the whole ordinary plan preserves later repeats and FIFO reviews without a second planning pass. Verify seeded replay, no-keypad and both short and default budgets, due transfer protection and exhausted material.
 
