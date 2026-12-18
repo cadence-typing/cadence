@@ -61,14 +61,14 @@ The first run asks three things (keyboard layout, whether you have a numpad, ses
 | Enter | start, continue, submit a numpad entry (and type a newline in code) |
 | Esc | pause; while paused, `e` ends the session and shows your review |
 | Ctrl-C | end practice and show the review (saved as unfinished) |
-| `c` | pair coach on Today or Progress in a daily plan (development builds after RC.3) |
+| `c` | pair coach on Today or Progress in a daily plan (RC.4) |
 | `s` | settings (start screen or paused): display changes apply at once, the rest next session |
 | `?` | every key for the screen you are on |
 | F2 | cycle text size: auto → large → normal |
 
 During practice every printable key is practice input. Switching windows or pasting pauses practice; a paste never inserts text. Progress lives in `$XDG_DATA_HOME/cadence` (usually `~/.local/share/cadence`). Use `--profile-dir` to keep a separate profile. Imported text and code packs are never compared with, and never feed, your standard scores.
 
-### Pair coach (after RC.3)
+### Pair coach (RC.4)
 
 Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.
 
