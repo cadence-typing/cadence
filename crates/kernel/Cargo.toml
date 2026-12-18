@@ -124,6 +124,11 @@ start_from = [
     "cadence_kernel::keypad::family_at",
     "cadence_kernel::keypad::carries",
     "cadence_kernel::keypad::focus_admissible",
+    "cadence_kernel::transition::observe",
+    "cadence_kernel::transition::eligible",
+    "cadence_kernel::transition::signal",
+    "cadence_kernel::transition::prefer",
+    "cadence_kernel::transition::verdict",
 ]
 
 # Stated locally, not inherited: the proof gate translates this crate in a

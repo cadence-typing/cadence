@@ -8,6 +8,18 @@ Status: adopted 2026-11-24. RFC:
 This page says what is proved, what is only tested, and what is not
 established. Read the badge column literally.
 
+## Candidate claims — #111 (pending)
+
+`Proofs/Transition.lean` imports the extracted kernel through the existing evidence, focus and pace proofs. No product caller until the full proof receipt passes. Each `transition` entry below has an `_exact` and `_total` theorem. The host must supply the actual ledger slots and anchors, compatible IDs, session and role counts, peer exclusion, lower medians, served material and local days; kernel claims cannot check those facts or learning effectiveness.
+
+| Function | Intended caller and property | Mutants (`transition-` prefix) | Badge |
+|---|---|---|---|
+| `observe` | engine first attempt: at most one opportunity per slot, only uninterrupted first matches can time | `edited-anchor`, `count-repair` | pending |
+| `eligible` | trainer window: complete live observations in the requested scope only | `allow-synthetic`, `mix-roles` | pending |
+| `signal` | trainer shortlist: independent attempt and timing floors, widened products and exact excess (`product_exact`) | `pool-attempts`, `round-rate`, `one-session` | pending |
+| `prefer` | trainer fold: error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | pending |
+| `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | pending |
+
 ## Pins
 
 | What | Pin | Why |

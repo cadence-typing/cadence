@@ -3697,4 +3697,466 @@ def time.in_window
   then ok (tick < deadline)
   else ok false
 
+/-- [cadence_kernel::transition::Anchor]
+    Source: 'crates/kernel/src/transition.rs', lines 11:0-18:1
+    Visibility: public -/
+@[discriminant isize]
+inductive transition.Anchor where
+| First : evidence.Mark → transition.Anchor
+| Edited : transition.Anchor
+| Break : transition.Anchor
+
+/-- [cadence_kernel::transition::Insertion]
+    Source: 'crates/kernel/src/transition.rs', lines 22:0-35:1
+    Visibility: public -/
+structure transition.Insertion where
+  previous : first.Slot
+  prior : first.Slot
+  matched : Bool
+  position : Std.Usize
+  active_us : Std.U64
+  segment : Std.U64
+
+/-- [cadence_kernel::transition::Observation]
+    Source: 'crates/kernel/src/transition.rs', lines 40:0-51:1
+    Visibility: public -/
+@[discriminant isize]
+inductive transition.Observation where
+| Ignore : transition.Observation
+| Miss : transition.Observation
+| Edited : transition.Observation
+| Break : transition.Observation
+| Gap : evidence.Interval → transition.Observation
+
+/-- [cadence_kernel::transition::observe]:
+    Source: 'crates/kernel/src/transition.rs', lines 55:0-74:1
+    Visibility: public -/
+def transition.observe
+  (key : transition.Insertion) (anchor : transition.Anchor)
+  (ceiling_us : Std.U64) :
+  Result transition.Observation
+  := do
+  let b ←
+    match key.prior with
+    | first.Slot.Open => ok true
+    | first.Slot.Correct => ok false
+    | first.Slot.Incorrect => ok false
+  if b
+  then
+    let (s, b1) ←
+      match key.previous with
+      | first.Slot.Open => ok (first.Slot.Open, true)
+      | first.Slot.Correct => ok (first.Slot.Correct, false)
+      | first.Slot.Incorrect => ok (first.Slot.Incorrect, false)
+    if b1
+    then ok transition.Observation.Ignore
+    else
+      let b2 ← evidence.pair_first_correct s key.matched
+      if b2
+      then
+        match anchor with
+        | transition.Anchor.First mark =>
+          let i ←
+            evidence.clean_interval mark key.position true key.active_us
+              key.segment ceiling_us
+          ok (transition.Observation.Gap i)
+        | transition.Anchor.Edited => ok transition.Observation.Edited
+        | transition.Anchor.Break => ok transition.Observation.Break
+      else ok transition.Observation.Miss
+  else ok transition.Observation.Ignore
+
+/-- [cadence_kernel::transition::Scope]
+    Source: 'crates/kernel/src/transition.rs', lines 79:0-94:1
+    Visibility: public -/
+structure transition.Scope where
+  layout : Std.U64
+  lane : Std.U64
+  track : Std.U64
+  content : Std.U64
+  policy : Std.U64
+  role : Std.U64
+  context : Std.U64
+
+/-- [cadence_kernel::transition::Origin]
+    Source: 'crates/kernel/src/transition.rs', lines 98:0-107:1
+    Visibility: public -/
+@[discriminant isize]
+inductive transition.Origin where
+| Complete : transition.Origin
+| Synthetic : transition.Origin
+| Interrupted : transition.Origin
+| Outside : transition.Origin
+
+/-- [cadence_kernel::transition::eligible]:
+    Source: 'crates/kernel/src/transition.rs', lines 111:0-120:1
+    Visibility: public -/
+def transition.eligible
+  (origin : transition.Origin) (sample : transition.Scope)
+  (required : transition.Scope) :
+  Result Bool
+  := do
+  let b ←
+    match origin with
+    | transition.Origin.Complete => ok true
+    | transition.Origin.Synthetic => ok false
+    | transition.Origin.Interrupted => ok false
+    | transition.Origin.Outside => ok false
+  if b
+  then
+    if sample.layout = required.layout
+    then
+      if sample.lane = required.lane
+      then
+        if sample.track = required.track
+        then
+          if sample.content = required.content
+          then
+            if sample.policy = required.policy
+            then
+              if sample.role = required.role
+              then ok (sample.context = required.context)
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [cadence_kernel::transition::Support]
+    Source: 'crates/kernel/src/transition.rs', lines 124:0-129:1
+    Visibility: public -/
+structure transition.Support where
+  count : Std.U32
+  sessions : Std.U32
+
+/-- [cadence_kernel::transition::Sample]
+    Source: 'crates/kernel/src/transition.rs', lines 133:0-142:1
+    Visibility: public -/
+structure transition.Sample where
+  attempts : transition.Support
+  misses : Std.U32
+  clean : transition.Support
+  median_us : Option Std.U64
+
+/-- [cadence_kernel::transition::Policy]
+    Source: 'crates/kernel/src/transition.rs', lines 146:0-153:1
+    Visibility: public -/
+structure transition.Policy where
+  minimum : transition.Support
+  error_bp : Std.U64
+  gap_bp : Std.U64
+
+/-- [cadence_kernel::transition::Excess]
+    Source: 'crates/kernel/src/transition.rs', lines 157:0-162:1
+    Visibility: public -/
+structure transition.Excess where
+  difference : Std.U64
+  base : Std.U64
+
+/-- [cadence_kernel::transition::Signal]
+    Source: 'crates/kernel/src/transition.rs', lines 166:0-175:1
+    Visibility: public -/
+@[discriminant isize]
+inductive transition.Signal where
+| Invalid : transition.Signal
+| None : transition.Signal
+| Error : transition.Excess → transition.Signal
+| Timing : transition.Excess → transition.Signal
+
+/-- [cadence_kernel::transition::valid_support]:
+    Source: 'crates/kernel/src/transition.rs', lines 177:0-179:1 -/
+def transition.valid_support (x : transition.Support) : Result Bool := do
+  if x.sessions <= x.count
+  then if x.sessions > 0#u32
+       then ok true
+       else ok (x.count = 0#u32)
+  else ok false
+
+/-- [cadence_kernel::transition::valid_median]:
+    Source: 'crates/kernel/src/transition.rs', lines 181:0-186:1 -/
+def transition.valid_median
+  (clean : transition.Support) (median : Option Std.U64) : Result Bool := do
+  match median with
+  | none => ok (clean.count = 0#u32)
+  | some gap => if gap > 0#u64
+                then ok (clean.count > 0#u32)
+                else ok false
+
+/-- [cadence_kernel::transition::valid]:
+    Source: 'crates/kernel/src/transition.rs', lines 188:0-198:1 -/
+def transition.valid (s : transition.Sample) : Result Bool := do
+  let b ← transition.valid_median s.clean s.median_us
+  if b
+  then
+    let b1 ← transition.valid_support s.attempts
+    if b1
+    then
+      let b2 ← transition.valid_support s.clean
+      if b2
+      then
+        if s.clean.sessions <= s.attempts.sessions
+        then
+          if s.misses <= s.attempts.count
+          then
+            let i ←
+              lift (core.num.U32.saturating_sub s.attempts.count s.misses)
+            if s.clean.count <= i
+            then
+              let i1 ←
+                lift (core.num.U32.saturating_sub s.attempts.sessions
+                  s.clean.sessions)
+              let i2 ←
+                lift (core.num.U32.saturating_sub s.attempts.count
+                  s.clean.count)
+              ok (i1 <= i2)
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- [cadence_kernel::transition::ready]:
+    Source: 'crates/kernel/src/transition.rs', lines 200:0-202:1 -/
+def transition.ready
+  (x : transition.Support) (floor : transition.Support) : Result Bool := do
+  if x.count > 0#u32
+  then
+    if x.count >= floor.count
+    then ok (x.sessions >= floor.sessions)
+    else ok false
+  else ok false
+
+/-- [cadence_kernel::transition::product]:
+    Source: 'crates/kernel/src/transition.rs', lines 205:0-208:1 -/
+def transition.product (x : Std.U32) (y : Std.U32) : Result Std.U64 := do
+  let i ← lift (core.convert.num.FromU64U32.from x)
+  let i1 ← lift (core.convert.num.FromU64U32.from y)
+  let o ← lift (U64.checked_mul i i1)
+  ok (core.option.Option.unwrap_or o 0#u64)
+
+/-- [cadence_kernel::transition::exceeds]:
+    Source: 'crates/kernel/src/transition.rs', lines 210:0-212:1 -/
+def transition.exceeds
+  (e : transition.Excess) (threshold : Std.U64) : Result Bool := do
+  if e.difference > 0#u64
+  then
+    let b ← pace.attempt_worse e.difference e.base threshold focus.BASIS
+    ok (¬ b)
+  else ok false
+
+/-- [cadence_kernel::transition::signal]:
+    Source: 'crates/kernel/src/transition.rs', lines 217:0-247:1
+    Visibility: public -/
+def transition.signal
+  (x : transition.Sample) (peer : transition.Sample)
+  (policy : transition.Policy) :
+  Result transition.Signal
+  := do
+  let b ← transition.valid x
+  if b
+  then
+    let b1 ← transition.valid peer
+    if b1
+    then
+      let b2 ← transition.ready x.attempts policy.minimum
+      if b2
+      then
+        let b3 ← transition.ready peer.attempts policy.minimum
+        if b3
+        then
+          let i ← transition.product x.misses peer.attempts.count
+          let i1 ← transition.product peer.misses x.attempts.count
+          let i2 ← lift (core.num.U64.saturating_sub i i1)
+          let i3 ← transition.product x.attempts.count peer.attempts.count
+          let b4 ←
+            transition.exceeds { difference := i2, base := i3 } policy.error_bp
+          if b4
+          then ok (transition.Signal.Error { difference := i2, base := i3 })
+          else
+            let b5 ← transition.ready x.clean policy.minimum
+            if b5
+            then
+              let b6 ← transition.ready peer.clean policy.minimum
+              if b6
+              then
+                match x.median_us with
+                | none => ok transition.Signal.None
+                | some left =>
+                  match peer.median_us with
+                  | none => ok transition.Signal.None
+                  | some right =>
+                    let i4 ← lift (core.num.U64.saturating_sub left right)
+                    let b7 ←
+                      transition.exceeds { difference := i4, base := right }
+                        policy.gap_bp
+                    if b7
+                    then
+                      ok (transition.Signal.Timing
+                        { difference := i4, base := right })
+                    else ok transition.Signal.None
+              else ok transition.Signal.None
+            else ok transition.Signal.None
+        else ok transition.Signal.None
+      else ok transition.Signal.None
+    else ok transition.Signal.Invalid
+  else ok transition.Signal.Invalid
+
+/-- [cadence_kernel::transition::Target]
+    Source: 'crates/kernel/src/transition.rs', lines 251:0-258:1
+    Visibility: public -/
+structure transition.Target where
+  first : Std.U32
+  second : Std.U32
+  context : Std.U64
+
+/-- [cadence_kernel::transition::earlier]:
+    Source: 'crates/kernel/src/transition.rs', lines 260:0-268:1 -/
+def transition.earlier
+  (a : transition.Target) (b : transition.Target) : Result Bool := do
+  if a.first != b.first
+  then ok (a.first < b.first)
+  else
+    if a.second != b.second
+    then ok (a.second < b.second)
+    else ok (a.context < b.context)
+
+/-- [cadence_kernel::transition::prefer]:
+    Source: 'crates/kernel/src/transition.rs', lines 272:0-285:1
+    Visibility: public -/
+def transition.prefer
+  (candidate : transition.Signal) (key : transition.Target)
+  (incumbent : transition.Signal) (other : transition.Target) :
+  Result Bool
+  := do
+  match candidate with
+  | transition.Signal.Invalid =>
+    match incumbent with
+    | transition.Signal.Invalid => ok false
+    | transition.Signal.None => ok false
+    | transition.Signal.Error _ => ok false
+    | transition.Signal.Timing _ => ok false
+  | transition.Signal.None =>
+    match incumbent with
+    | transition.Signal.Invalid => ok false
+    | transition.Signal.None => ok false
+    | transition.Signal.Error _ => ok false
+    | transition.Signal.Timing _ => ok false
+  | transition.Signal.Error a =>
+    match incumbent with
+    | transition.Signal.Invalid => ok true
+    | transition.Signal.None => ok true
+    | transition.Signal.Error b =>
+      let b1 ← pace.attempt_worse b.difference b.base a.difference a.base
+      if b1
+      then ok true
+      else
+        let b2 ← pace.attempt_worse a.difference a.base b.difference b.base
+        if b2
+        then ok false
+        else transition.earlier key other
+    | transition.Signal.Timing _ => ok true
+  | transition.Signal.Timing a =>
+    match incumbent with
+    | transition.Signal.Invalid => ok true
+    | transition.Signal.None => ok true
+    | transition.Signal.Error _ => ok false
+    | transition.Signal.Timing b =>
+      let b1 ← pace.attempt_worse b.difference b.base a.difference a.base
+      if b1
+      then ok true
+      else
+        let b2 ← pace.attempt_worse a.difference a.base b.difference b.base
+        if b2
+        then ok false
+        else transition.earlier key other
+
+/-- [cadence_kernel::transition::Checks]
+    Source: 'crates/kernel/src/transition.rs', lines 289:0-298:1
+    Visibility: public -/
+structure transition.Checks where
+  matched : Bool
+  disjoint : Bool
+  drill_day : Std.I64
+  follow_up_day : Std.I64
+
+/-- [cadence_kernel::transition::Verdict]
+    Source: 'crates/kernel/src/transition.rs', lines 302:0-314:1
+    Visibility: public -/
+@[discriminant isize]
+inductive transition.Verdict where
+| Invalid : transition.Verdict
+| Unavailable : transition.Verdict
+| Compared : Bool → Option Bool → transition.Verdict
+
+/-- [cadence_kernel::transition::verdict]:
+    Source: 'crates/kernel/src/transition.rs', lines 318:0-347:1
+    Visibility: public -/
+def transition.verdict
+  (before : transition.Sample) (after : transition.Sample)
+  (checks : transition.Checks) (floor : transition.Support) :
+  Result transition.Verdict
+  := do
+  let b ← transition.valid before
+  if b
+  then
+    let b1 ← transition.valid after
+    if b1
+    then
+      if checks.matched
+      then
+        if checks.disjoint
+        then
+          if checks.follow_up_day <= checks.drill_day
+          then ok transition.Verdict.Unavailable
+          else
+            let b2 ← transition.ready before.attempts floor
+            if b2
+            then
+              let b3 ← transition.ready after.attempts floor
+              if b3
+              then
+                let a ← lift (core.convert.num.FromU64U32.from before.misses)
+                let b4 ←
+                  lift (core.convert.num.FromU64U32.from before.attempts.count)
+                let c ← lift (core.convert.num.FromU64U32.from after.misses)
+                let d ←
+                  lift (core.convert.num.FromU64U32.from after.attempts.count)
+                let fewer_errors ← pace.attempt_worse c d a b4
+                let b5 ← transition.ready before.clean floor
+                if b5
+                then
+                  let b6 ← transition.ready after.clean floor
+                  if b6
+                  then
+                    match before.median_us with
+                    | none =>
+                      match after.median_us with
+                      | none =>
+                        ok (transition.Verdict.Compared fewer_errors none)
+                      | some _ =>
+                        ok (transition.Verdict.Compared fewer_errors none)
+                    | some old =>
+                      match after.median_us with
+                      | none =>
+                        ok (transition.Verdict.Compared fewer_errors none)
+                      | some new =>
+                        if new < old
+                        then
+                          let b7 ← pace.attempt_worse a b4 c d
+                          ok (transition.Verdict.Compared fewer_errors (some
+                            (¬ b7)))
+                        else
+                          ok (transition.Verdict.Compared fewer_errors (some
+                            false))
+                  else ok (transition.Verdict.Compared fewer_errors none)
+                else ok (transition.Verdict.Compared fewer_errors none)
+              else ok transition.Verdict.Unavailable
+            else ok transition.Verdict.Unavailable
+        else ok transition.Verdict.Unavailable
+      else ok transition.Verdict.Unavailable
+    else ok transition.Verdict.Invalid
+  else ok transition.Verdict.Invalid
+
 end cadence_kernel
