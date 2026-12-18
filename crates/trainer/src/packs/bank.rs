@@ -1,6 +1,6 @@
-//! #115: immutable coaching-bank metadata and first-unit postings. Only
-//! compiled, corpus-gated files are accepted. This index does not select a
-//! snippet, establish pair membership or authorise display of any text.
+//! #115: immutable coaching-bank metadata, decoded postings and selection.
+//! Only compiled, corpus-gated files are accepted. Selecting a reserved ID
+//! never authorises display of any text.
 
 use std::collections::BTreeMap;
 
@@ -9,6 +9,8 @@ use cadence_core::{ContentDigest, TextUnitIndex};
 
 use super::{decode, fingerprint};
 
+mod selection;
+pub use selection::Match;
 #[cfg(test)]
 mod tests;
 
@@ -101,6 +103,8 @@ pub enum BankError {
     Duplicate,
     /// A template family crosses a role boundary.
     Family,
+    /// A prefix bound or candidate ordinal cannot be represented.
+    Prefix,
 }
 
 impl std::fmt::Display for BankError {

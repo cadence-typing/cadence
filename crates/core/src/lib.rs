@@ -16,9 +16,11 @@ pub mod barrier;
 pub mod benchmark;
 pub mod calendar;
 pub mod chunks;
-/// Identities common to the authored bank reader and the pending code coach.
+/// Proved predicates and identities for planning authored code practice.
 pub mod code {
-    pub use cadence_kernel::code_coach::Role;
+    pub use cadence_kernel::code_coach::{
+        Candidate, CheckStage, Draw, Pair, Role, check_slot, choose, contains_pair,
+    };
     pub use cadence_kernel::daily_code::Language;
 }
 pub mod comparison;

@@ -19,6 +19,8 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
 ## Upcoming code banks · not a shipped mode
 
+- #115 indexed selection: `trainer::packs::bank::Bank::{occurrences,practice,check_candidates}` calls the proved predicates in `code_coach`. `bank/tests/selection.rs` compares every shipped decoded pair against an independent scan, including overlap and arrow fixtures, seeded ticket consumption, zero/limited prefixes, exhausted families, check roles, retirement and later-day gates. 467 workspace tests, Clippy, Tauten, boundary and verify passed. Returns metadata, not permission to display. Runtime delivery remains separate.
+
 - #115 / #124 kernel only: `34c8ad0` and `c278e6f`. Pinned gate on `c278e6f257b97d56dcd5522328c4521014fa25bb`: 97/97 claims proved, 242 distinct theorems, all 204 mutants killed. `Proofs/CodeCoach.lean` and `Proofs/DailyCode.lean` cover the local decisions, including the 120-second code template inside 900 seconds with keypad. The budget tests compose with `plan::allocate` across 6,004 combinations. After dependency merge: 460 workspace tests, strict Clippy, Tauten, boundary and verify passed. Not a claim of product integration, durability or publication.
 
 - #114: `corpus/coach-*-v1.tsv` holds 86 practice and 250 reserved snippets for Rust and shell. [Coverage](corpus/coach-coverage-v1.tsv) counts distinct IDs and decoded opportunities separately; each of twelve declared pairs has at least one context with 20 matched IDs per reserved role. Counts overlap between targets; the available stock shrinks with use. Undeclared pairs are unavailable for checks. Shapes and bands are screening tools, not a claim of equal difficulty.
