@@ -12,6 +12,7 @@ use cadence_core::code::{Language, Role};
 use super::{decode, fingerprint};
 
 mod admission;
+mod catalog;
 mod selection;
 pub use admission::{CheckScope, PendingCheck, Proposal};
 pub use selection::Match;
@@ -31,25 +32,7 @@ impl SnippetId {
     }
 }
 
-/// Numeric matching bands from the v1 corpus contract, not a difficulty score.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Bands {
-    length: usize,
-    symbols: usize,
-}
-
-impl Bands {
-    fn of(text: &str) -> Self {
-        // Same floor buckets as tools/corpus/check_code.py::band.
-        const UNITS_PER_BAND: usize = 10;
-        const SYMBOLS_PER_BAND: usize = 5;
-        let symbols = text.bytes().filter(u8::is_ascii_punctuation).count();
-        Self {
-            length: text.len().div_euclid(UNITS_PER_BAND),
-            symbols: symbols.div_euclid(SYMBOLS_PER_BAND),
-        }
-    }
-}
+pub use cadence_core::code_history::Bands;
 
 /// Metadata only. In particular logging an entry cannot expose a check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

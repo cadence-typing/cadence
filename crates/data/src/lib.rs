@@ -8,6 +8,7 @@
 
 mod chunk_rows;
 pub use chunk_rows::Watermark;
+mod code_history;
 mod daily;
 mod error;
 mod faults;

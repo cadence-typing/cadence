@@ -26,6 +26,7 @@ pub mod code {
     };
     pub use cadence_kernel::transition::Origin;
 }
+pub mod code_history;
 pub mod comparison;
 pub mod error;
 pub mod evidence;

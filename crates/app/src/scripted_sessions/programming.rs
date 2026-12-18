@@ -13,6 +13,76 @@ type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 const DAY: i64 = 20_500;
 
 #[test]
+fn only_matching_reopened_mixed_material_recommends_a_direction() -> TestResult {
+    use cadence_core::{Layout, UtcDay, code::Mode, word_window::Stage};
+    use cadence_engine::UnitSpan;
+    use cadence_trainer::{
+        coaching::{Reason, code::recommend},
+        packs::bank::Bank,
+    };
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    let today = UtcDay::from_days_since_epoch(DAY)?;
+    for (language, units) in [(Language::Rust, *b"::"), (Language::Shell, *b"${")] {
+        let profile = tempfile::tempdir()?;
+        let mut options = Options::defaults();
+        options.minutes = Some(5);
+        options.pack = Some(crate::cli::PackChoice::Coach(language));
+        let bank = Bank::shipped(language)?;
+        let query = bank.query(&policy, options.layout, Mode::Pack)?;
+        let required = if language == Language::Rust { 2_u32 } else { 3 };
+        for seed in 1..=required {
+            options.seed = Some(u64::from(seed));
+            let mut run = start(profile.path(), &material, &policy, &options, DAY)?;
+            super::play_visible(&mut run, |_, expected, _, spans| {
+                expected == char::from(units[1])
+                    && spans.windows(2).any(|pair| {
+                        matches!(pair, [UnitSpan::Correct { unit }, UnitSpan::Cursor { .. }]
+                        if *unit == char::from(units[0]))
+                    })
+            })?;
+            drop(run);
+            let store = ProgressStore::open_in(profile.path())?;
+            let history = store.code_history(query.clone())?;
+            let finding = recommend(&policy, &history, today)?;
+            if seed < required {
+                if seed == 2 {
+                    // Shell has 30 misses, but only 16 comparable peer attempts.
+                    let (_, own, peers) = history
+                        .comparisons()?
+                        .into_iter()
+                        .find(|(direction, _, _)| direction.units == units)
+                        .ok_or("shell target")?;
+                    assert_eq!((own.misses, peers.attempts), (30, 16));
+                }
+                assert_eq!(finding, None);
+                continue;
+            }
+            let found = finding.ok_or_else(|| {
+                format!(
+                    "missing {language:?} recommendation: {:?}",
+                    history.comparisons()
+                )
+            })?;
+            assert_eq!(found.direction.units, units);
+            assert_eq!(found.reason, Reason::Accuracy);
+            assert_eq!(found.observed.attempts, found.observed.misses);
+            assert_eq!(found.observed.sessions, required);
+            assert_eq!(found.observed.timed, 0);
+            assert_eq!(found.peers.timed_sessions, required);
+            assert_eq!(found.stage, Stage::Baseline);
+            for other in [
+                bank.query(&policy, Layout::Uk, Mode::Pack)?,
+                bank.query(&policy, Layout::Us, Mode::Daily)?,
+            ] {
+                assert!(store.code_history(other)?.comparisons()?.is_empty());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn standalone_code_cannot_move_due_words_pace_or_the_eighth_probe() -> TestResult {
     use cadence_core::progress::ContentClass;
     use std::cell::RefCell;

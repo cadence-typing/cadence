@@ -9,6 +9,7 @@ use cadence_core::{CoreError, TextUnitIndex, TrainingChar, WordId};
 
 use crate::TrainerPolicy;
 
+pub mod code;
 mod draw;
 mod lesson;
 pub use lesson::{Finding, Next, Report, prepare};
