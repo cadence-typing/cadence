@@ -25,10 +25,15 @@ theorem language_exact (s : Setting) (last : Option Language) :
       | .Off, _ => none
       | .Fixed l, _ => some l
       | .Alternate, some .Rust => some .Shell
-      | .Alternate, _ => some .Rust ⦄ := by
+      | .Alternate, _ => some .Rust
+      | .Cycle, some .Rust => some .Shell
+      | .Cycle, some .Shell => some .Python
+      | .Cycle, some .Python => some .TypeScript
+      | .Cycle, _ => some .Rust ⦄ := by
   cases s <;> cases last <;> simp [language, WP.spec_ok]
-  rename_i l
-  cases l <;> simp [WP.spec_ok]
+  all_goals
+    rename_i l
+    cases l <;> simp [WP.spec_ok]
 
 theorem language_total (s : Setting) (last : Option Language) : language s last ⦃ _ => True ⦄ := by
   exact WP.spec_mono (language_exact s last) (fun _ _ => trivial)
