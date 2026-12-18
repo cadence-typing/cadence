@@ -17,7 +17,7 @@ blocked_on: []
 
 ## Proof obligations first
 
-No score, active clock, or pace change. The five `transition` claims are proved on `1b98890` (12 new mutants killed). The word-specific claims and product integration are separate obligations over `cadence_kernel`. For each require `<name>_total` and the named exact theorem on extracted Rust, axiom audit and a killed source mutant before any product call.
+No score, active clock, or pace change. The five `transition` claims are proved on `1b98890` (12 new mutants killed). The three `word_coach` claims are proved on `0a01865` (ten new mutants killed). Integration remains a separate tested obligation. For each require `<name>_total` and the named exact theorem on extracted Rust, axiom audit and a killed source mutant before any product call.
 
 | Entry → intended caller | Exact Lean theorem | Negative control |
 |---|---|---|
@@ -26,6 +26,8 @@ No score, active clock, or pace change. The five `transition` claims are proved 
 | `transition::signal` → trainer shortlist | `signal_exact`: separate count/session floors, exact excess predicates below | pool clean and attempted counts; round before comparison |
 | `transition::prefer` → trainer fold | `prefer_exact`: error before timing, larger excess then stable ordered pair | reverse tie or merge directions |
 | `transition::verdict` → Progress snapshot | `verdict_exact`: sufficient disjoint matched checks, later day and no accuracy regression for speed | accept same day or worse accuracy |
+| `word_coach::context` → learner window and word index | `context_exact`: in-word pair, band and position with start precedence | swap two-letter precedence or move a band boundary |
+| `word_coach::stage` → session planner | `stage_exact`: baseline before drills; no follow-up until a later day; stop on sufficient follow-up | permit same day, skip a sparse baseline |
 | `word_coach::slot` → `plan_words` | `slot_exact`: eligible targeted slot only, spacing, caps and check separation | steal a due slot or repeat a drill in a check |
 
 Use checked widened products and typed refusals for inconsistent or unrepresentable inputs. Test largest values and exact boundaries. The host supplies actual layout, session and day identities, role, sorted samples, corpus membership, served IDs, counts and peer matches. Test these independently; proofs about supplied facts cannot verify them or human learning.
@@ -48,6 +50,12 @@ Progress can say “th · 3 misses in 24 tries over 3 sessions. Clean gaps: 184 
 [Observation chunks](2026-11-26-observation-chunks.md) gain a versioned payload, not a reinterpretation of totals. Engine emits bounded per-exercise deltas with pair, context, role, served IDs, first outcomes, eligible gap microseconds and exclusion counts. No raw wrong keys, imported text, absolute timestamps or extra input-path I/O. Bound deltas by the admitted target length and chunk limits; refuse overflow, never truncate observations silently. Data migrates schema 7 atomically, preserves encoding 1 bytes and chains, exports and backs up both versions, rejects unknown versions and corrupt deltas. Old totals supply no invented quantiles. Back up before migration; downgrade by restoring that backup, not by stripping chunks. Rebuild by unique durable chunk identity; retries cannot double count. Only the reducer publishes snapshots; no UI ranking.
 
 Restore [#109](https://github.com/cadence-typing/cadence/issues/109) first. [#111](https://github.com/cadence-typing/cadence/issues/111) owns shared proofs; [#112](https://github.com/cadence-typing/cadence/issues/112) owns crash, mixed-version, eviction and cost tests. [#113](https://github.com/cadence-typing/cadence/issues/113) owns word-specific proofs, opt-in planning and 60×18 live/headless/replay journeys at five and fifteen minutes. Compare against identical seeded ordinary runs. Existing totals alone cannot distinguish a stable rhythm from a long tail; retaining a raw event stream would collect more than needed.
+
+### Word planning details (#113)
+
+A word context is short (2–4 units), medium (5–8) or long (9+), crossed with the pair's position. The adapter supplies the word's zero-based final offset and the second unit's offset; a single letter has no transition. Only the designated opportunity contributes to a check. For an error focus require the attempts floor; for timing require both attempts and clean support. Apply the same floor separately to the baseline and follow-up. Decide once before planning from completed, matched evidence. First collect a sufficient baseline, then one drill session. A drill and its follow-up cannot occupy the same day or session, even after clock rollback. Until eligible, or once checked, return all target slots to ordinary planning. Never substitute an ordinary attempt for a missing check.
+
+The planner may offer only a fresh word in the matched context and familiarity band, in an available target slot, with at least one intervening non-coaching slot and inside the existing focus cap. Reject words already served in any check or drill for this target and any queued due word. Existing proved quota, session-repeat and gap admission remain mandatory. The host supplies corpus membership, familiarity, occupancy and actual use; the kernel decides from these facts. Test host facts, seed order, corpus coverage and fallback separately. No claim about the effectiveness of these length bands.
 
 ### Word delta wire format (#112)
 
@@ -94,6 +102,8 @@ Use the same `Material` identities and writer-side projection in live, replay an
 2026-12-18 — Accepted #113 matched window adapter. Reuse the ordinary learner's horizon and policy fields. One sort per context avoids sorting the pool once per candidate. Do not turn a median of pair medians into a learner's median.
 
 2026-12-18 — Accepted the #112 typed storage format before implementation. Record one explicit outcome per position rather than independent arrays of counts and gaps which could disagree. No new checkpoint protocol.
+
+2026-12-18 — Accepted #113 check staging, length bands and fallback before implementation. Use first-pass support even for timing checks to avoid comparing accuracy on sparse data.
 
 2026-12-18 — Start #111 after #109 landed. Bound attempted and clean counts (including pooled peers) and contributing sessions to `u32`; adapters must refuse non-representable inputs. Use exact `u64` cross products for the two count fractions, then the existing proved `u128` fraction comparator for thresholds and ranking. A clean interval is a subset of first-correct opportunities. Require a positive median exactly for non-empty clean evidence. A valid error comparison does not need timing floors. Distinguish insufficient evidence from an observed flat result. Check identity, disjointness and local days are host facts, not elapsed-time estimates. [Public preview exit](https://github.com/cadence-typing/cadence/issues/127).
 

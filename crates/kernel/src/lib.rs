@@ -43,3 +43,4 @@ pub mod slots;
 pub mod ticket;
 pub mod time;
 pub mod transition;
+pub mod word_coach;

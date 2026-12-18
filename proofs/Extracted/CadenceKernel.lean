@@ -4159,4 +4159,197 @@ def transition.verdict
     else ok transition.Verdict.Invalid
   else ok transition.Verdict.Invalid
 
+/-- [cadence_kernel::word_coach::SHORT_LAST]
+    Source: 'crates/kernel/src/word_coach.rs', lines 9:0-9:26 -/
+@[global_simps, irreducible] def word_coach.SHORT_LAST : Std.U32 := 3#u32
+
+/-- [cadence_kernel::word_coach::MEDIUM_LAST]
+    Source: 'crates/kernel/src/word_coach.rs', lines 10:0-10:27 -/
+@[global_simps, irreducible] def word_coach.MEDIUM_LAST : Std.U32 := 7#u32
+
+/-- [cadence_kernel::word_coach::Band]
+    Source: 'crates/kernel/src/word_coach.rs', lines 14:0-21:1
+    Visibility: public -/
+@[discriminant isize]
+inductive word_coach.Band where
+| Short : word_coach.Band
+| Medium : word_coach.Band
+| Long : word_coach.Band
+
+/-- [cadence_kernel::word_coach::Position]
+    Source: 'crates/kernel/src/word_coach.rs', lines 25:0-32:1
+    Visibility: public -/
+@[discriminant isize]
+inductive word_coach.Position where
+| Start : word_coach.Position
+| Interior : word_coach.Position
+| End : word_coach.Position
+
+/-- [cadence_kernel::word_coach::Context]
+    Source: 'crates/kernel/src/word_coach.rs', lines 36:0-41:1
+    Visibility: public -/
+structure word_coach.Context where
+  band : word_coach.Band
+  position : word_coach.Position
+
+/-- [cadence_kernel::word_coach::context]:
+    Source: 'crates/kernel/src/word_coach.rs', lines 45:0-64:1
+    Visibility: public -/
+def word_coach.context
+  (second : Std.U32) (last : Std.U32) :
+  Result (Option word_coach.Context)
+  := do
+  if second = 0#u32
+  then ok none
+  else
+    if second > last
+    then ok none
+    else
+      let band ←
+        if last <= word_coach.SHORT_LAST
+        then ok word_coach.Band.Short
+        else
+          if last <= word_coach.MEDIUM_LAST
+          then ok word_coach.Band.Medium
+          else ok word_coach.Band.Long
+      if second = 1#u32
+      then ok (some { band, position := word_coach.Position.Start })
+      else
+        if second = last
+        then ok (some { band, position := word_coach.Position.End })
+        else ok (some { band, position := word_coach.Position.Interior })
+
+/-- [cadence_kernel::word_coach::Focus]
+    Source: 'crates/kernel/src/word_coach.rs', lines 68:0-73:1
+    Visibility: public -/
+@[discriminant isize]
+inductive word_coach.Focus where
+| Accuracy : word_coach.Focus
+| Timing : word_coach.Focus
+
+/-- [cadence_kernel::word_coach::Check]
+    Source: 'crates/kernel/src/word_coach.rs', lines 77:0-82:1
+    Visibility: public -/
+structure word_coach.Check where
+  attempts : transition.Support
+  clean : transition.Support
+
+/-- [cadence_kernel::word_coach::sufficient]:
+    Source: 'crates/kernel/src/word_coach.rs', lines 84:0-92:1 -/
+def word_coach.sufficient
+  (check : word_coach.Check) (focus : word_coach.Focus)
+  (minimum : transition.Support) :
+  Result Bool
+  := do
+  let b ← transition.ready check.attempts minimum
+  if b
+  then
+    match focus with
+    | word_coach.Focus.Accuracy => ok true
+    | word_coach.Focus.Timing => transition.ready check.clean minimum
+  else ok false
+
+/-- [cadence_kernel::word_coach::Stage]
+    Source: 'crates/kernel/src/word_coach.rs', lines 97:0-108:1
+    Visibility: public -/
+@[discriminant isize]
+inductive word_coach.Stage where
+| Baseline : word_coach.Stage
+| Drill : word_coach.Stage
+| Wait : word_coach.Stage
+| FollowUp : word_coach.Stage
+| Finished : word_coach.Stage
+
+/-- [cadence_kernel::word_coach::stage]:
+    Source: 'crates/kernel/src/word_coach.rs', lines 113:0-135:1
+    Visibility: public -/
+def word_coach.stage
+  (focus : word_coach.Focus) (baseline : word_coach.Check)
+  (follow_up : word_coach.Check) (minimum : transition.Support)
+  (drill_day : Option Std.I64) (today : Std.I64) :
+  Result word_coach.Stage
+  := do
+  let b ← word_coach.sufficient baseline focus minimum
+  if b
+  then
+    match drill_day with
+    | none => ok word_coach.Stage.Drill
+    | some day =>
+      if today <= day
+      then ok word_coach.Stage.Wait
+      else
+        let b1 ← word_coach.sufficient follow_up focus minimum
+        if b1
+        then ok word_coach.Stage.Finished
+        else ok word_coach.Stage.FollowUp
+  else ok word_coach.Stage.Baseline
+
+/-- [cadence_kernel::word_coach::Exposure]
+    Source: 'crates/kernel/src/word_coach.rs', lines 139:0-148:1
+    Visibility: public -/
+@[discriminant isize]
+inductive word_coach.Exposure where
+| Fresh : word_coach.Exposure
+| Planned : word_coach.Exposure
+| Checked : word_coach.Exposure
+| Drilled : word_coach.Exposure
+
+/-- [cadence_kernel::word_coach::Offer]
+    Source: 'crates/kernel/src/word_coach.rs', lines 152:0-169:1
+    Visibility: public -/
+structure word_coach.Offer where
+  lane : slots.SlotLane
+  due : Bool
+  admissible : Bool
+  matched : Bool
+  exposure : word_coach.Exposure
+  adjacent : Bool
+  owned : Std.U32
+  cap : Std.U32
+
+/-- [cadence_kernel::word_coach::slot]:
+    Source: 'crates/kernel/src/word_coach.rs', lines 174:0-183:1
+    Visibility: public -/
+def word_coach.slot
+  (stage : word_coach.Stage) (offer : word_coach.Offer) : Result Bool := do
+  let b ←
+    match stage with
+    | word_coach.Stage.Baseline => ok true
+    | word_coach.Stage.Drill => ok true
+    | word_coach.Stage.Wait => ok false
+    | word_coach.Stage.FollowUp => ok true
+    | word_coach.Stage.Finished => ok false
+  if b
+  then
+    let b1 ←
+      match offer.lane with
+      | slots.SlotLane.Target => ok true
+      | slots.SlotLane.Review => ok false
+      | slots.SlotLane.Broad => ok false
+    if b1
+    then
+      if offer.due
+      then ok false
+      else
+        if offer.admissible
+        then
+          if offer.matched
+          then
+            let b2 ←
+              match offer.exposure with
+              | word_coach.Exposure.Fresh => ok true
+              | word_coach.Exposure.Planned => ok false
+              | word_coach.Exposure.Checked => ok false
+              | word_coach.Exposure.Drilled => ok false
+            if b2
+            then
+              if offer.adjacent
+              then ok false
+              else ok (offer.owned < offer.cap)
+            else ok false
+          else ok false
+        else ok false
+    else ok false
+  else ok false
+
 end cadence_kernel

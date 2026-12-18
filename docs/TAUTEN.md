@@ -24,6 +24,10 @@ The #112 adapters are **tested**, not proved. `engine/tests/learning_evidence/wo
 
 The #113 window and ranking adapters are **tested**, not proved: `data::tests::word_history` checks complete source receipts, provenance, learner age versus durable order and individual scope dimensions. `core/tests/word_peers.rs` checks peer exclusion against direct sorting; `trainer/tests/word_coach.rs` checks the actual policy fields, timing support, error precedence over sparse timing and deterministic context ties. `core/tests/word_peers/checks.rs` tests chronological and material separation, role isolation, eviction and the lower-accuracy negative. `engine/tests/learning_evidence/word_pairs.rs` and `tui/tests/render_path/coaching.rs` test designation, opt-in, wrap and report display. These adapters are not proofs of the measurement facts; live plan assembly is separate.
 
+### Word context, stages and protected slots — #113 (proved)
+
+`Proofs/WordCoach.lean` adds exact and totality theorems on the extracted `word_coach` decisions before they enter the planner. `context` assigns position and length band (two-letter precedence and short-band boundary mutants). `stage` waits for the applicable baseline and a later follow-up (same-day, sparse baseline and attempts-as-clean mutants). `slot` restricts coaching to spaced fresh admissible targets within the focus cap (review, due, drill reuse, adjacency and cap mutants). Actual offsets, counts, calendar, prior use and corpus matching remain host facts. Pinned full gate on `0a018652d1fdccfd8ae9e5490d3e29ab06c064e5`: extraction, drift, build, axiom audit and 181 source mutants passed; 88/88 claims proved, naming 222 distinct theorems. This receipt covers the kernel, not the planner or the educational value of the exercise.
+
 ## Pins
 
 | What | Pin | Why |

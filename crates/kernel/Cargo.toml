@@ -129,6 +129,9 @@ start_from = [
     "cadence_kernel::transition::signal",
     "cadence_kernel::transition::prefer",
     "cadence_kernel::transition::verdict",
+    "cadence_kernel::word_coach::context",
+    "cadence_kernel::word_coach::stage",
+    "cadence_kernel::word_coach::slot",
 ]
 
 # Stated locally, not inherited: the proof gate translates this crate in a

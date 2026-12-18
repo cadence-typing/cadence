@@ -33,3 +33,4 @@ import Proofs.Benchmark
 import Proofs.Calendar
 import Proofs.Keypad
 import Proofs.Transition
+import Proofs.WordCoach
