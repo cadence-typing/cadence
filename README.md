@@ -76,6 +76,8 @@ From Today press `s`, move to `programming`, choose `rust`, `shell` or `alternat
 
 With a keypad, two minutes of a fifteen-minute routine go to programming instead of adding time. Other durations and a disabled keypad redistribute the budget; Today shows the actual language and time. Alternate starts with Rust. A completed daily session with actual programming attempts advances it. Explicit tracks and packs stay separate. Mixed samples use shipped practice snippets only; nothing is executed. Code has its own accuracy and pace, not part of the ordinary headline.
 
+For a separate programming session, use `cadence --pack code-rust --coach --minutes 5` or `cadence --pack code-shell --coach --minutes 5`. These development builds start with a mixed sample from the authored practice bank. The entire five minutes goes to that language. Plain `--pack` still uses the original passages. Standalone practice does not advance Alternate or your daily probe schedule. `--coach` does not accept imported packs or `--track`.
+
 ### Pair coach (after RC.3)
 
 Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.
