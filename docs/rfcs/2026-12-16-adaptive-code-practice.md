@@ -96,7 +96,13 @@ The local decision remains `code_coach::allocation_step` over an unstarted, wait
 
 Start a writer run outside the admission path. Use one additional bounded request/result slot for retirements and keep ordinary checkpoint and query channels independent. Success, refusal and transport failures must not be confused. A stale owner cannot replace the active request even on failure. Allow abort before commit or after a lost reply; on abort do not reuse the same ordinal, including when retrying the same content. Only an identical in-flight retry may use a replayed receipt. Test the real writer, waiting machine and bank boundary together, including stale successes and failures, duplicate delivery, recovery and lost replies. Bind the model to actual product callers only when the live display path uses this adapter.
 
+### Programming tracks and mixed sample (#116, #124)
+
+Append stable track tags 7 and 8, `code_rust` and `code_shell`, to the schema 9 vocabulary. Plain packs stay on their existing prose track. Mode is unambiguous: `code` class is standalone, `standard` or `operators` with a programming track is integrated. Never label a legacy row retroactively. Keep full track numerators and active time, including hesitation. Use `contributes` to partition headline and ordinary daily inputs. Skip ordinary skill collection on the code lane, not the scoring ledger. A sealed programming exercise carries its actual stable snippet ID. The first mixed sample is a bounded seeded permutation of practice families: repeatedly call `choose` through the stable index with the already-served families until exhausted. Cycle the finite practice list under the normal clock; no reserved row enters this cycle. Use a private seed stream, so a draw never advances another phase’s RNG. The proved `schedule` replaces the enabled weights before allocation, not after building an ordinary plan. Map the setting to the existing next-session `Tracks` category because it changes which tracks run. Preserve the ordinary policy digest and record the versioned code identity separately from ordinary content. Check exact timings and track isolation on both keypad plans and across the prose probe split.
+
 ## Decision log
+
+2026-12-18 — Accepted the mixed sample and schema 9 track vocabulary. Separate the language of the exercise from the session’s class to keep standalone and integrated evidence distinguishable without changing any historical track tags or reclassifying plain packs.
 
 2026-12-18 — Accepted #115 one-use delivery adapter. Keep exact request binding and single-use release separate from asynchronous storage. As with the existing save machine, call the pure extracted step directly on the product Rust pin; no second protocol decision or shadow scoring path.
 
