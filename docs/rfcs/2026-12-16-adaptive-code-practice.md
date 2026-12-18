@@ -110,7 +110,15 @@ The actual reducer uses the same `observe` once, with the same scoring ledger, a
 
 Resolve `--coach` and `--pack` into one typed selection after parsing, before profile or terminal startup. Reject duplicate options and `--track` conflicts. Allocate the whole supported duration to a single programming track, with no ordinary review fallback, target, probe or pace goal. Only a standalone one-track programming summary may show its code rate as the headline. The ordinary headline of a mixed session still excludes code. Keep the plain pack digest as the pack identifier, with independent bank identities in encoding 3. `hello` scenarios `coach-rust` and `coach-shell` select this same real plan using the fixture clock and profile's settings. No synthetic session can retire live checks. Keep `--pack` alone on its existing planner.
 
+### Rebuilding code evidence (#116, #124)
+
+Use the existing proved `compatible`, `contains_pair`, `signal`, `prefer`, `stage` and `verdict` decisions, not a second threshold or ranking. Before startup, derive a metadata-only catalog from the shipped index: every declared target's adjacent decoded second offsets (including overlapping occurrences), stable ID, role, context, length and bands. Query the latest `learning.history_sessions` live sessions of the requested programming track and mode by durable ID; incompatible layouts, revisions and interruptions age the window but cannot contribute. Stream checked chunks in increasing session, exercise and position order. Scope equality compares the entire policy, timing ceiling, language, layout, mode, pack and both bank revisions. Plain packs and the ordinary corpus are not sources. Refuse malformed current-bank records; older revisions carry no inferred positions. No raw payload in the startup projection.
+
+Keep the newest 100 mixed opportunities per declared direction and authored context. Peers are all other declared directions in the same context after independent eviction. Order context ties lexically. Drills and checks do not enter either side. A targeted snippet credits only the first reached instance of its declared direction, so a repeated token cannot fill a check. Require disjoint unique reserved identities and one-for-one matching of the actual baseline and later sets by both bands in the same context. Order checks by session, never wall clock; require a completed intervening drill and every follow-up day later than the drill. Keep drill and reserved evidence separate from mixed support. Missing or insufficient evidence never becomes an improvement. The host's index, joins, dates, provenance, ordering, bands, counts and statistical plumbing are tested, not Lean claims.
+
 ## Decision log
+
+2026-12-18 — Accepted the code-history projection for #116 and #124. Bounded metadata connects exact authored positions to the existing shared decisions without putting corpus access on key admission.
 
 2026-12-18 — Accepted standalone composition for #116: the explicit duration belongs to one programming phase. The wire-v1 scenario selects inputs, not a separate practice path.
 
