@@ -61,7 +61,13 @@ Use the learner's existing session horizon before extracting samples. Replay tha
 
 For each ordinary context sort one pool of retained clean gaps with their pair identities. To find a peer quantile, skip the candidate's sorted positions; count a session once if any *other* pair supplied evidence, separately for attempts and clean gaps. Test against direct exclusion and sorting after eviction, including tied times and the one-pair case. This is tested arithmetic and indexing; it changes neither `transition::signal` nor `transition::prefer`. The kernel still owns support, thresholds and ranking.
 
+### Binding a planned check to the served opportunity (#113)
+
+A target slot can carry one designation: actual word ID, two target letters, the word-relative **second** position and one of baseline/drill/follow-up. Validate the slot, ID and adjacent letters at exercise open, then translate the relative offset using the resolved start. This is a checked adapter, not slot admission. It cannot propose a lesson, choose a stage, or move a designation to a replacement. Other occurrences, even of the same pair, stay ordinary. An unreached position creates no observation; an interrupted session never earns check support. Existing same-session reinforcement selects non-target slots only and carries no designation. Keep first-attempt outcomes and ordinary scoring identical with or without a mark.
+
 ## Decision log
+
+2026-12-18 — Accepted #113 served-position binding. Persist the role on the single measured opportunity, not every transition in a drill word. Test longer substitutions before a marked slot, repeated pairs, missing positions and stale identities.
 
 2026-12-18 — Accepted #113 matched window adapter. Reuse the ordinary learner's horizon and policy fields. One sort per context avoids sorting the pool once per candidate. Do not turn a median of pair medians into a learner's median.
 
