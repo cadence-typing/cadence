@@ -30,6 +30,8 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
 ## rc.5 · Programming practice (#128 release qualification tracked separately)
 
+- #155: [hosted proof watchdog](docs/rfcs/2026-12-18-hosted-proof-budget.md) set to 330 minutes for 204–208 serial controls. The job must still finish successfully; no change to the gate command, toolchain, receipt, negative controls or product deadlines.
+
 Schema 9 is a one-way upgrade. Use the previous release's `cadence backup --output ~/cadence-before-code.sqlite3` before the first open. Keep the file for rollback. Restoring in a schema 9 build keeps practice available but permanently disables fresh reserved checks in that profile.
 
 - #115, #116, #124 `3556d2f`, `3cb5b55`, `8746233`: startup scopes, sealed proposals, reducer/worker delivery and separate review. [Temporary-profile evidence](evidence/programming-coach/README.md) covers both daily languages, a later-day Rust comparison, synthetic replay, exact deadline, exhaustion and rollback. 530 workspace tests, strict Clippy, formatting, perf compilation, Tauten, boundary and verify passed at `8746233`. The following entries record earlier component snapshots, not current limitations.

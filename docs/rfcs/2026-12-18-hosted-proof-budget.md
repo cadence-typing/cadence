@@ -2,7 +2,7 @@
 rfc: 2026-12-18-hosted-proof-budget
 title: Hosted proof job budget for programming previews
 status: accepted
-implementation: in-progress
+implementation: complete
 authors: [astra]
 created: 2026-12-18
 updated: 2026-12-18
