@@ -22,7 +22,8 @@ fn record(dir: &Path) -> TestResult<(String, Vec<String>)> {
     ];
     for key in [
         "Left", "p", "capture", "Right", "Up", "Up", "capture", "Right", "capture", "Left", "Down",
-        "Up", "capture", "Escape", "capture",
+        "Up", "capture", "Right", "Right", "capture", "Right", "capture", "Right", "capture",
+        "Right", "capture", "Right", "capture", "Right", "capture", "Escape", "capture",
     ] {
         if key == "capture" {
             requests.push(("capture", json!({"format":"both"})));
@@ -103,7 +104,21 @@ fn scoped_history_is_read_only_and_replays_at_minimum_size() -> TestResult {
     }
     assert!(frames[2].contains("shell · daily") && frames[2].contains("0 of last"));
     assert!(frames[3].contains("Rust · standalone"));
-    assert!(frames[4].contains("Progress · p programming"));
+    for (frame, scope) in frames[4..10].iter().zip([
+        "shell · standalone",
+        "Python · daily",
+        "Python · standalone",
+        "TypeScript · daily",
+        "TypeScript · standalone",
+        "Rust · daily",
+    ]) {
+        assert!(
+            frame.contains(scope) && frame.contains("0 of last 60") && frame.contains("Esc back"),
+            "{frame}"
+        );
+    }
+    assert_eq!(frames[9], frames[0]);
+    assert!(frames[10].contains("Progress · p programming"));
     let fresh = profile()?;
     assert_eq!(
         replay(&trace, &mut crate::headless::open_host(fresh.path())?)

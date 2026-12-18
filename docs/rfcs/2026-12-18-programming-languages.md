@@ -2,7 +2,7 @@
 rfc: 2026-12-18-programming-languages
 title: Four programming languages and comparable Progress
 status: accepted
-implementation: in-progress
+implementation: complete
 authors: [astra]
 created: 2026-12-18
 updated: 2026-12-18
@@ -37,6 +37,8 @@ At layout-bound startup pass the current catalogs for each shipped language in b
 Expanding `alternate` in place would silently change an opted-in schedule; duplicating the previous run from calendar parity would consume skipped days. Showing a global language speed trend would mix material and conceal corrected errors. Prefer explicit choice and transparent counts. Test all rotations including interruption, applied configuration, known and unknown revisions, real short sessions, disjoint check pairs, sparse and worse-accuracy cases, dark/light/high contrast, replay, migration and refusal. Publication is separately tracked by [#129](https://github.com/cadence-typing/cadence/issues/129).
 
 ## Decision log
+
+2026-12-18 — Implemented in `c213203` after proof receipt `9f69039`. The [assurance notes](../TAUTEN.md) distinguish the completed proof gate from the post-proof pre-integration build failure. See the [release rehearsal](../../evidence/programming-languages/README.md) for adapter evidence. Release qualification and public availability remain separate under #129.
 
 2026-12-18 — Accepted the #126 projection and keyboard path. Keep the existing training scope and proved comparison rather than derive a new trend from aggregate WPM. A separate integration branch uses the already-gated RC.5 language set until the RC.6 proof receipt is admitted.
 

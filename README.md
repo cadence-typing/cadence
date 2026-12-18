@@ -21,7 +21,7 @@ Cadence is an offline typing trainer. Run `cadence`, press Enter, and it walks y
 
 ## Install
 
-> **Before opening an existing profile with the RC.6 development build**, use your current version to run `cadence backup --output ~/cadence-before-languages.sqlite3`. Keep that file. This build opens schema 10; RC.5 and older refuse the upgraded database. To go back, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-languages.sqlite3` with that version. The backup predates any new practice. If a previous restore left a `.previous` file, archive it safely first; Cadence won't overwrite it.
+> **Before opening an existing profile with RC.6**, use your current version to run `cadence backup --output ~/cadence-before-languages.sqlite3`. Keep that file. This build opens schema 10; RC.5 and older refuse the upgraded database. To go back, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-languages.sqlite3` with that version. The backup predates any new practice. If a previous restore left a `.previous` file, archive it safely first; Cadence won't overwrite it.
 
 ```sh
 curl -fsSL https://cadence-typing.github.io/install.sh | sh
@@ -88,7 +88,7 @@ A supported focus can lead to a baseline check, a drill and a check on a later d
 
 Review counts the examples actually opened, not successful checks. Before and later counts use only reached opportunities from completed sessions. Brackets around timing show the middle half of clean gaps. Excluded gaps don't erase errors, and faster typing with worse accuracy doesn't count as a speed gain. The comparison describes those examples, not the effect of practice.
 
-### Programming Progress (RC.6 development)
+### Programming Progress (RC.6)
 
 On **Progress**, press `p`. Use **←** and **→** to switch between languages and daily or standalone sessions. **↑** and **↓** change the pair and context. **Esc** returns. Programming need not be enabled for today. Browsing does not start a session or use a check.
 

@@ -28,7 +28,9 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 | #113 · seeded replay | `b5a95de`: [measured replay](evidence/daily-pair/README.md) at 5 and 15 minutes, raw 60×18 frames, re-seeded history and a required cold-profile divergence. 485 workspace tests. |
 | #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Adaptive sessions implemented on the RC.5 branch; main integration and publication pending. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
 
-## RC.6 · isolated development
+## RC.6 · four languages and scoped Progress (#129 release qualification tracked separately)
+
+- `c213203` integrated #125 and #126. [Host and upgrade evidence](evidence/programming-languages/README.md) includes four real daily coaching signals, 536 workspace tests and the two-profile downgrade procedure. Previous entries below describe the earlier development stages.
 
 - #125, #126 · `f140067` and receipt `9f69039`: [97 proved claims, 208 mutants and wrapper failure](docs/TAUTEN.md). Schema 10 appends two track tags, keeps encoding 3 and the schema 9 ledger. `programming/cycle`, `delivery/daily`, `delivery/replay`, built-binary programming tests and [upgrade journey](evidence/programming-languages/upgrade.py) exercise actual catalog, phase, CLI, SQLite and renderer adapters. Rust/shell Alternate remains distinct from Cycle. A rehearsal using schema 9 in both slots correctly failed on the expected schema change. Development PTYs with the schema 10 reader passed; #129 still requires the previous **public** release and exact main.
 
