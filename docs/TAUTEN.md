@@ -40,6 +40,10 @@ The **tested** `trainer::packs::bank::Bank` adapters call `contains_pair` at eac
 
 `core::retirement::Stream::step` adapts the one pending owner to `allocation_step`. Session and generation pass through; profile, item, bank and check (including ordinal) use exact current/foreign equivalence classes, not digest prefixes. `SaveWorker::try_retire` retains a single reply slot; `PendingCheck::release` consumes a matching permit. `app/tests/code_delivery.rs` tests these together, including busy, stale, lost and repeated outcomes. The constructor discipline (one stream per fresh generation), truthful commit source, check-scope assembly and display routing are host responsibilities. There is no mapped live display claim yet.
 
+### Programming history projection — #115, #116, #124 (tested)
+
+`Bank::query` obtains actual offsets through `occurrences` / `contains_pair`. `ProgressStore::code_history` scopes the horizon and orders live chunks. `core::code_history::History::append_live` calls `compatible` on full-value identity comparisons, then joins each role and authored context against the actual item. `trainer::coaching::code::recommend` uses `signal`, `prefer` and `stage`; `Lesson::compare` calls `verdict`. File bytes, offset and role joins, provenance, bands, dates, support and quartiles remain host facts, not theorems. Controls: `trainer/tests/code_history.rs`, `scripted_sessions::programming`.
+
 ### Programming observation adapter — #116 (tested)
 
 `engine::learning::pairs` sends the shared `transition::observe` result to `CodePairs::push` at the actual decoded second position. `core::chunks` and `data::chunk_rows` validate encoding 3 and schema membership. The proof covers the observation decision, not correct material, position, revision or timing inputs, serialization, privacy or durability. See `core/tests/code_pairs.rs` and `app::scripted_sessions::programming` for the codec and reopened-session tests.
