@@ -775,6 +775,16 @@ pub fn gate(args: &[String]) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn candidate_can_read_the_current_workspace_schema() -> Result<(), String> {
+        // Exercise the actual freeze adapter against the checkout used for this build.
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .ok_or_else(|| "missing workspace root".to_string())?;
+        assert!(schema_version(root)? > 0);
+        Ok(())
+    }
+
     fn candidate() -> Candidate {
         Candidate {
             format: "cadence-candidate-v1".into(),

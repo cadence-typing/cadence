@@ -1,6 +1,6 @@
 # Cadence implementation and feedback-build status
 
-`0.1.0-rc.3` is an **unsigned, unpromoted development bundle**, not a
+`0.1.0-rc.5` is an **unsigned, unpromoted development bundle**, not a
 P8-qualified release: promotion to `0.1.0` needs authorized signing (#13),
 the shared Buildbot recovery gate (#14) and the owner's real-terminal
 journey (#98). Earlier commit messages overstated P0–P2 completion: passing tests,
@@ -9,14 +9,14 @@ handover's proof, vocabulary-vetting, adaptation, or qualification obligations.
 This ledger supersedes those completion claims; the original handover stays
 unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
-## Transition storage candidate · not a release
+## rc.4 · Transition storage and compatibility
 
 - #112: the schema 8 reader admits canonical encoding 2 on the words track. Migration changes the reader version only, not any schema 7 payload, score, digest or chain. `core/tests/word_pairs.rs` checks the fixed encoding 1 bytes, all roles and exclusions, corruption and the target bound (166,931 bytes for the 4,095-row repeated-letter fixture; not a universal byte limit). `data::tests::word_pairs` covers migration, replay, mixed export, backup, restore and refusal of damaged data. The six persistence campaigns and double-fold negative control passed; all twelve headless journeys and both divergence controls passed. No inference from legacy totals.
 - #112 `core::word_window` and `ProgressStore::visit_word_samples`: typed, ordered one-bucket window, newest 100 opportunities, separate clean support, lower quartiles. Tests compare incremental and streamed rebuild after reopening, including 125 observations across two sessions, exact retries, a legacy chunk, stale keys and eviction. `engine/tests/word_pair_cost.rs` on x86-64 reserved 196,560 bytes once and allocated nothing during 4,095 appends. Full-width ID/gap fixture encoded to 297,984 bytes; not a universal byte bound or an end-to-end latency result. Tested plumbing, no new proof claim.
 - #112 live collector `9953fa6` and streaming digest `1c0a143`: `learning_evidence/word_pairs` covers corrections (`cat`: 2/3 first-pass, 3/4 attempts, both transitions missed), timing, boundaries and actual substituted IDs. Eight-session reopen and pack isolation passed. On x86-64, `word_pair_cost` measured a peak 496 allocated bytes on non-closing keys at both 100 and 4,095 units; closing the exercise allocated 12,595 and 256,290 bytes respectively, down from 82,219 and 3,124,782. Streaming digest and checkpoint clone add no allocation for the pair rows. 465 host tests, strict Clippy, Tauten, verify and Docker quality/TLC, persistence, PTY and headless passed. Temporary live PTY upgrade from public RC.3 preserved the old session, wrote an encoding 2 exercise, verified older-reader refusal and restored the original records using RC.3.
 - Before a schema 8 build first opens a real profile, use the **previous** release's `cadence backup --output PATH` and retain that file. Older readers refuse schema 8. Downgrade by restoring the pre-upgrade backup, never by editing `schema_info`. See #113 below for the integrated reader and planner. Not a release.
 
-## rc.4 work in progress · not a release
+## rc.4 · Pair coach (#127 release qualification tracked separately)
 
 | Tracking | Implementation and evidence |
 |---|---|
@@ -25,6 +25,7 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 | #113 · lesson evidence and presentation | `9e25257` carries an actual served word-relative designation, `4f95c01` partitions labelled check evidence from ordinary support and calls `verdict`, `6917ec8` adds `c` from Today and Progress when a report is attached. Esc keeps ordinary words; Enter on an offered lesson exchanges only prepared words, restoring ordinary exercises on the first wrap. 477 host tests, Clippy, Tauten, boundary and verify passed. Includes 60×18 terminal/light/dark buffers, later-day, exposure, lower-accuracy and interrupted-target negatives. Tests supply the plan; no live recommendation before the #134 proof gate and startup wiring. |
 | #113 · kernel | `crates/kernel/src/word_coach.rs`, three boundary tests and `Proofs/WordCoach.lean`: exact and total context, stage and slot theorems. Full pinned gate on `0a01865`: 88/88 claims proved, 181 mutants killed including ten new ones. Planner and UI remain separate obligations. |
 | #107, #113 · daily integration | `1e99346`, `dadd0dd`: startup writer → measured context → seeded alternative → explicit `c` offer. All 484 workspace tests passed, including both 60×18 PTY budgets; formatting, strict Clippy, Tauten, boundary, verify, Docker quality/TLC, replay (12 journeys and both tamper controls), PTY and persistence passed. [Frames and calibration](evidence/daily-pair/README.md) show an interrupted check earning nothing, two baselines, one drill and two later checks with no gain. Scope: host adapters tested, kernel decisions proved, learning effectiveness unestablished; public release tracked by #127. |
+| #113 · seeded replay | `b5a95de`: [measured replay](evidence/daily-pair/README.md) at 5 and 15 minutes, raw 60×18 frames, re-seeded history and a required cold-profile divergence. 485 workspace tests. |
 | #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Adaptive sessions implemented on the RC.5 branch; main integration and publication pending. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
 
 ## RC.6 · isolated development
@@ -33,7 +34,12 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
 - #125 `d965eb6` ([decision](docs/rfcs/2026-12-18-programming-languages.md)): 150 plain examples per new language, Python 39 practice / 60 baseline / 60 later, TypeScript 32 / 40 / 40. Each of ten new directions has at least 20 matched IDs on each side in one context. [Coverage](corpus/coach-coverage-v1.tsv) also marks unsupported contexts. Existing Rust and shell banks are byte-identical. Six offline code-corpus tests and Docker corpus passed. The first concurrent Docker quality attempt reported four writer `StartupTimeout` failures; unchanged rerun passed including TLC and 29 Python tests. No timeout was raised. No new language selection is wired by this corpus slice; the expanded kernel requires its own gate.
 
-## Programming practice · not a shipped mode
+## rc.5 · Programming practice (#128 release qualification tracked separately)
+
+- #158: the first `./ci qualify` on `714935d` stopped before candidate creation: `no SUPPORTED_SCHEMA in crates/data/src/schema.rs`. The alias was not a decimal literal. `candidate_can_read_the_current_workspace_schema` reproduced this on the real checkout. Keep the supported version readable separately from the permanent schema 9 ledger boundary; no schema, migration or gate policy changed. Require a fresh candidate, not a resume.
+- #155: [hosted proof watchdog](docs/rfcs/2026-12-18-hosted-proof-budget.md) set to 330 minutes for 204–208 serial controls. The job must still finish successfully; no change to the gate command, toolchain, receipt, negative controls or product deadlines.
+
+Schema 9 is a one-way upgrade. Use the previous release's `cadence backup --output ~/cadence-before-code.sqlite3` before the first open. Keep the file for rollback. Restoring in a schema 9 build keeps practice available but permanently disables fresh reserved checks in that profile.
 
 - #115, #116, #124 `3556d2f`, `3cb5b55`, `8746233`: startup scopes, sealed proposals, reducer/worker delivery and separate review. [Temporary-profile evidence](evidence/programming-coach/README.md) covers both daily languages, a later-day Rust comparison, synthetic replay, exact deadline, exhaustion and rollback. 530 workspace tests, strict Clippy, formatting, perf compilation, Tauten, boundary and verify passed at `8746233`. The following entries record earlier component snapshots, not current limitations.
 

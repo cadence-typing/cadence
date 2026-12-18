@@ -24,8 +24,10 @@ use rusqlite::{Connection, OptionalExtension};
 
 use crate::StoreError;
 
-/// Highest supported persistence schema version.
-pub const SUPPORTED_SCHEMA: i64 = RETIREMENT_SCHEMA;
+/// Highest supported persistence schema version. Keep this a decimal literal:
+/// `xtask` reads it from the clean candidate without linking the data adapter.
+/// Unlike the historical boundaries below, this advances on each migration.
+pub const SUPPORTED_SCHEMA: i64 = 9;
 
 /// First schema with a one-use retirement ledger.
 pub(crate) const RETIREMENT_SCHEMA: i64 = 9;

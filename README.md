@@ -21,7 +21,7 @@ Cadence is an offline typing trainer. Run `cadence`, press Enter, and it walks y
 
 ## Install
 
-> **Before trying a schema 8 build on an existing profile**, use your previous version to run `cadence backup --output ~/cadence-before-pairs.sqlite3`. Keep that file. Opening the profile migrates it; RC.3 and older refuse the upgraded database. To go back, close Cadence, reinstall the old version and run `cadence restore --from ~/cadence-before-pairs.sqlite3` with that version. The backup predates any new practice.
+> **Before upgrading to RC.5 on an existing profile**, use your current version to run `cadence backup --output ~/cadence-before-code.sqlite3`. Keep that file. RC.5 opens schema 9; RC.4 and older refuse the upgraded database. To go back, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-code.sqlite3` with that version. The backup predates any new practice. If a previous restore left a `.previous` file, archive it safely first; Cadence won't overwrite it.
 
 ```sh
 curl -fsSL https://cadence-typing.github.io/install.sh | sh
@@ -38,7 +38,7 @@ sh install.sh --uninstall            # removes what it installed; keeps your his
 
 You can also download the tarball and `SHA256SUMS` from [Releases](https://github.com/cadence-typing/cadence/releases) and run `sha256sum --check`. Checksums detect corrupted or altered downloads; **they are not signatures**.
 
-For **schema 9 development builds** (after the schema 8 pair coach), make a separate backup with the last version you used before opening a profile. The one-use programming check ledger is independent of saved scores. A restored backup might omit more recent exposures, so restoring with a schema 9 build disables fresh programming checks in the restored profile. Ordinary practice remains available. Do not edit schema versions or copy live database files by hand.
+The one-use programming check ledger is independent of saved scores. A restored backup might omit more recent exposures, so restoring with a schema 9 build disables fresh programming checks in the restored profile. Ordinary practice remains available. Do not edit schema versions or copy live database files by hand.
 
 ## Use
 
@@ -63,14 +63,14 @@ The first run asks three things (keyboard layout, whether you have a numpad, ses
 | Enter | start, continue, submit a numpad entry (and type a newline in code) |
 | Esc | pause; while paused, `e` ends the session and shows your review |
 | Ctrl-C | end practice and show the review (saved as unfinished) |
-| `c` | pair coach on Today or Progress in a daily plan (development builds after RC.3) |
+| `c` | pair coach on Today or Progress in a daily plan (RC.4) |
 | `s` | settings (start screen or paused): display changes apply at once, the rest next session |
 | `?` | every key for the screen you are on |
 | F2 | cycle text size: auto → large → normal |
 
 During practice every printable key is practice input. Switching windows or pasting pauses practice; a paste never inserts text. Progress lives in `$XDG_DATA_HOME/cadence` (usually `~/.local/share/cadence`). Use `--profile-dir` to keep a separate profile. Imported text and code packs are never compared with, and never feed, your standard scores.
 
-### Daily programming (schema 9 development builds)
+### Daily programming (RC.5)
 
 From Today press `s`, move to `programming`, choose `rust`, `shell` or `alternate` with the arrow keys and press Enter to save. Restart for the new plan. Choose `off` to return to the ordinary routine. The same choice is available as `programming = "alternate"` in the `[session]` section of `config.toml`. With no setting it stays off.
 
@@ -94,7 +94,7 @@ The first line of counts is the number of live sessions read for that language a
 
 Only **Before** and **Later** can support the comparison. **Mixed** and **Drill** are separate. A retired ID is unavailable to both modes, even if an interruption left it unscored. The retirement count is not a measure of improvement.
 
-### Pair coach (after RC.3)
+### Pair coach (RC.4 and later)
 
 Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.
 
