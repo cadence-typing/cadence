@@ -1,4 +1,5 @@
 //! Mixed daily program with real scored sessions, SQLite and restart.
+mod delivery;
 use super::{Run, play};
 use crate::{Material, cli::Options, session};
 use cadence_core::MonoTick;
@@ -174,6 +175,14 @@ fn start(
     let engine = material
         .build_engine(options, policy, &startup, day)?
         .with_layout(options.layout, session::content_class(options));
+    let engine = crate::programming::attach(
+        engine,
+        options,
+        policy,
+        &startup,
+        day,
+        crate::programming::Host::Synthetic,
+    )?;
     let mut run = Run {
         engine,
         store,

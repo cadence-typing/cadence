@@ -438,6 +438,8 @@ pub struct PreparedView {
     pub numpad_off: bool,
     /// Daily programming phase, if selected. Never a standalone pack.
     pub daily_programming: Option<(&'static str, u64)>,
+    /// Programming context and actual service counts, never sealed text.
+    pub programming: Option<crate::programming::Report>,
     /// The bindings honoured now, from the command table (#80).
     pub commands: &'static [crate::commands::Binding],
     /// The help overlay, when open: the bindings of the state beneath (#80).

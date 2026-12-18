@@ -76,13 +76,14 @@ fn target(engine: &Engine) -> TestResult<String> {
 
 #[test]
 fn one_pass_requires_deliberate_acceptance_and_escape_leaves_today_alone() -> TestResult {
-    let mut engine = ready(Some(Next::Practise {
+    let offer = Some(Next::Practise {
         role: Role::Baseline,
         support: Support {
             count: 6,
             sessions: 1,
         },
-    }))?;
+    });
+    let mut engine = ready(offer)?;
     assert!(engine.offers(Action::PairReport));
     assert!(!engine.offers(Action::BeginCoached));
     engine.reduce(envelope(1, 1, content('c')));
@@ -121,7 +122,8 @@ fn one_pass_requires_deliberate_acceptance_and_escape_leaves_today_alone() -> Te
             assert!(frame.contains(text), "missing {text}:\n{frame}");
         }
     }
-    let mut declined = engine.clone();
+    let mut declined = ready(offer)?;
+    declined.reduce(envelope(1, 1, content('c')));
     declined.reduce(envelope(2, 2, EventKind::Key(Key::Escape)));
     declined.reduce(envelope(3, 3, EventKind::Key(Key::Enter)));
     assert_eq!(target(&declined)?, "cat");

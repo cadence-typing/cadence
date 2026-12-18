@@ -84,6 +84,7 @@ impl Engine {
                 .phases
                 .iter()
                 .any(|p| p.phase == cadence_trainer::Phase::Numpad),
+            programming: self.program.as_ref().map(|program| program.report),
             daily_programming: self
                 .plan
                 .phases
@@ -225,6 +226,26 @@ impl Engine {
         // this session, or the list restarted), otherwise nothing.
         let wrapped = self.list_wrapped;
         const RESTARTED: &str = "repeat \u{b7} list restarted";
+        if let ExerciseKind::Programming(_, _, purpose) = exercise.kind {
+            use cadence_core::chunks::code_pairs::Purpose;
+            let label = |name: &str, pair: cadence_core::code::Pair| {
+                format!(
+                    "{name} · {}{}",
+                    char::from(pair.first),
+                    char::from(pair.second)
+                )
+            };
+            return Some(match purpose {
+                Purpose::Mixed if wrapped => "Mixed practice · repeat".into(),
+                Purpose::Mixed => "Mixed practice · nothing runs".into(),
+                Purpose::Contrast if wrapped => "Other practice · repeat".into(),
+                Purpose::Contrast => "Other practice · not a check".into(),
+                Purpose::Baseline(pair) => label("Baseline check", pair),
+                Purpose::Drill(pair) if wrapped => label("Repeat drill", pair),
+                Purpose::Drill(pair) => label("Drill", pair),
+                Purpose::FollowUp(pair) => label("Later check", pair),
+            });
+        }
         if let Some(caption) = &exercise.caption {
             return Some(if wrapped {
                 format!("{caption} \u{b7} list restarted")
@@ -445,12 +466,25 @@ impl Engine {
                 };
                 PhaseOverview {
                     label: phase_label(phase.phase),
-                    purpose: phase_purpose(
+                    purpose: match (
                         phase.phase,
-                        self.learning.evidence.plan.mode,
-                        self.phase_targets(phase.phase).as_deref(),
-                        self.content_class == cadence_core::progress::ContentClass::Operators,
-                    ),
+                        self.program.as_ref().map(|p| p.report.activity),
+                    ) {
+                        (
+                            Phase::CodeRust | Phase::CodeShell,
+                            Some(crate::programming::Activity::Check),
+                        ) => "Fresh checks among other examples. Nothing runs.".into(),
+                        (
+                            Phase::CodeRust | Phase::CodeShell,
+                            Some(crate::programming::Activity::Drill),
+                        ) => "Alternate focused and unrelated examples. Nothing runs.".into(),
+                        _ => phase_purpose(
+                            phase.phase,
+                            self.learning.evidence.plan.mode,
+                            self.phase_targets(phase.phase).as_deref(),
+                            self.content_class == cadence_core::progress::ContentClass::Operators,
+                        ),
+                    },
                     seconds: phase.seconds,
                     state,
                 }

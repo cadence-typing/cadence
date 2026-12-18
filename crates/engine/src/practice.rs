@@ -85,6 +85,7 @@ impl Engine {
         Ok(None)
     }
     pub(super) fn open_exercise(&mut self, at: MonoTick) -> Result<(), CoreError> {
+        self.open_program()?;
         let phase = self
             .plan
             .phases
@@ -165,6 +166,7 @@ impl Engine {
                 .map(|phase| track_phase(phase.phase))
                 .ok_or_else(|| invalid("missing phase"))??;
             self.learning.cut(track)?;
+            self.close_program()?;
         }
         Ok(())
     }

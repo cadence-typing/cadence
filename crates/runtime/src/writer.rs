@@ -54,6 +54,8 @@ pub enum WriterError {
     Spawn(std::io::Error),
     /// Store startup did not finish within its watchdog.
     StartupTimeout,
+    /// A retirement reply did not arrive during shutdown.
+    RetirementTimeout,
     /// The owner has not yet consumed its reserved terminal result.
     Busy,
     /// The writer exited without a terminal result.
@@ -68,6 +70,9 @@ impl std::fmt::Display for WriterError {
             Self::Store(error) => error.fmt(f),
             Self::Spawn(error) => write!(f, "cannot start progress writer: {error}"),
             Self::StartupTimeout => f.write_str("progress writer startup timed out"),
+            Self::RetirementTimeout => {
+                f.write_str("programming retirement not acknowledged during shutdown")
+            }
             Self::Busy => f.write_str("progress writer's reserved slot is occupied"),
             Self::Disconnected => {
                 f.write_str("progress writer disconnected before acknowledgement")
@@ -216,6 +221,23 @@ impl SaveWorker {
             Err(TryRecvError::Empty) => Ok(None),
             Err(TryRecvError::Disconnected) => Err(WriterError::Disconnected),
         }
+    }
+
+    /// Drain an aborted phase only after terminal restoration. Normal
+    /// admission uses `try_retirement`, never this blocking teardown.
+    /// # Errors
+    /// Lost or stalled writer. The caller must treat this as unacknowledged.
+    pub fn drain_retirement(&mut self) -> Result<Option<CheckAnswer>, WriterError> {
+        let Some(reply) = self.check.take() else {
+            return Ok(None);
+        };
+        reply
+            .recv_timeout(STORE_STARTUP_TIMEOUT)
+            .map(Some)
+            .map_err(|error| match error {
+                mpsc::RecvTimeoutError::Timeout => WriterError::RetirementTimeout,
+                mpsc::RecvTimeoutError::Disconnected => WriterError::Disconnected,
+            })
     }
 
     /// Asks for the newest `limit` sessions' history (#81).

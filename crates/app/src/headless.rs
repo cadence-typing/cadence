@@ -217,6 +217,15 @@ impl StoreServices {
             .build_engine(&options, &policy, &bootstrap, self.day)
             .map_err(|error| error.to_string())?
             .with_layout(options.layout, crate::session::content_class(&options));
+        let engine = crate::programming::attach(
+            engine,
+            &options,
+            &policy,
+            &bootstrap,
+            self.day,
+            crate::programming::Host::Synthetic,
+        )
+        .map_err(|error| error.to_string())?;
         self.with_settings(engine)
     }
 }

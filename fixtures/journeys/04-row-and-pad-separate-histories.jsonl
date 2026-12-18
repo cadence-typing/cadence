@@ -1,21 +1,21 @@
 {"build":"0.1.0-rc.3","capabilities":{"keyboard":"normalized","terminal":"test-backend"},"clock":"virtual","record_content":true,"services":"fixture-or-profile","trace_version":1,"type":"header"}
 {"line":{"args":{"scenario":"row-and-pad"},"id":"1","op":"hello","v":1},"type":"request"}
-{"line":{"id":"1","ok":true,"result":{"clock":"virtual","event_seq":"2","limits":{"line_bytes":1048576,"response_cache":1024,"text_units":8192},"scenario":"row-and-pad","state_revision":"2","version":"0.1.0-rc.3","view_digest":"2e67c83deb71bf0de86fb896209a8f71"},"v":1},"type":"response"}
+{"line":{"id":"1","ok":true,"result":{"clock":"virtual","event_seq":"2","limits":{"line_bytes":1048576,"response_cache":1024,"text_units":8192},"scenario":"row-and-pad","state_revision":"2","version":"0.1.0-rc.3","view_digest":"226c13f7a16ccf5ed05a899d2f797e52"},"v":1},"type":"response"}
 {"line":{"args":{"name":"StartDrill"},"id":"2","op":"action","v":1},"type":"request"}
-{"line":{"id":"2","ok":true,"result":{"durable_commit_seq":"1","event_seq":"4","state_revision":"4","view_digest":"397f15d728642a767bae003e6e3b0cb9"},"v":1},"type":"response"}
+{"line":{"id":"2","ok":true,"result":{"durable_commit_seq":"1","event_seq":"4","state_revision":"4","view_digest":"6496abf34efbe3c549f3d95a54f3af91"},"v":1},"type":"response"}
 {"line":{"args":{"inter_key_microseconds":300000,"text":"room 1234"},"id":"3","op":"text","v":1},"type":"request"}
-{"line":{"id":"3","ok":true,"result":{"durable_commit_seq":"3","event_seq":"23","state_revision":"23","view_digest":"5dbe2302b69fbd17dd50a88496f339e0"},"v":1},"type":"response"}
+{"line":{"id":"3","ok":true,"result":{"durable_commit_seq":"3","event_seq":"23","state_revision":"23","view_digest":"fe7e111c6efda19b95c0b1b828037fc9"},"v":1},"type":"response"}
 {"line":{"args":{"microseconds":30000000},"id":"4","op":"advance","v":1},"type":"request"}
-{"line":{"id":"4","ok":true,"result":{"durable_commit_seq":"4","event_seq":"25","state_revision":"25","view_digest":"cac38e0c4b9a3d8c1950a5ca6b489e1f"},"v":1},"type":"response"}
+{"line":{"id":"4","ok":true,"result":{"durable_commit_seq":"4","event_seq":"25","state_revision":"25","view_digest":"6673fe030c164ed78432a86b950fa9cb"},"v":1},"type":"response"}
 {"line":{"args":{"microseconds":1000000},"id":"5","op":"advance","v":1},"type":"request"}
-{"line":{"id":"5","ok":true,"result":{"durable_commit_seq":"4","event_seq":"26","state_revision":"26","view_digest":"82ebb1d2a849622a039ef937aa5ecfd4"},"v":1},"type":"response"}
+{"line":{"id":"5","ok":true,"result":{"durable_commit_seq":"4","event_seq":"26","state_revision":"26","view_digest":"a964449cd8ead53e63415cc30ed6a8bf"},"v":1},"type":"response"}
 {"line":{"args":{"name":"NextPhase"},"id":"6","op":"action","v":1},"type":"request"}
-{"line":{"id":"6","ok":true,"result":{"durable_commit_seq":"4","event_seq":"27","state_revision":"27","view_digest":"730b428ff4f4e282bb301a1acb66b6dc"},"v":1},"type":"response"}
+{"line":{"id":"6","ok":true,"result":{"durable_commit_seq":"4","event_seq":"27","state_revision":"27","view_digest":"310a12fea61c8ed6393d657d4f5fda9a"},"v":1},"type":"response"}
 {"line":{"args":{"inter_key_microseconds":300000,"text":"1234"},"id":"7","op":"text","v":1},"type":"request"}
-{"line":{"id":"7","ok":true,"result":{"durable_commit_seq":"4","event_seq":"34","state_revision":"34","view_digest":"5b58a1e588a98f949432d1c6a1328114"},"v":1},"type":"response"}
+{"line":{"id":"7","ok":true,"result":{"durable_commit_seq":"4","event_seq":"34","state_revision":"34","view_digest":"a1f92284206fc1d1274c35892fa54fc6"},"v":1},"type":"response"}
 {"line":{"args":{"key":"Enter","kind":"press","modifiers":[],"source":"numpad"},"id":"8","op":"key","v":1},"type":"request"}
-{"line":{"id":"8","ok":true,"result":{"durable_commit_seq":"5","event_seq":"36","state_revision":"36","view_digest":"69c9d5c151ddb2706ad5bc7b5039b839"},"v":1},"type":"response"}
+{"line":{"id":"8","ok":true,"result":{"durable_commit_seq":"5","event_seq":"36","state_revision":"36","view_digest":"cd35252e005867ef3aee30524f157910"},"v":1},"type":"response"}
 {"line":{"args":{},"id":"9","op":"snapshot","v":1},"type":"request"}
-{"line":{"id":"9","ok":true,"result":{"active_micros":"30900000","available_actions":["Pause"],"destination":"Today","durable_commit_seq":"5","elapsed_micros":"34300001","ended_early":false,"event_seq":"36","input_owner":"Practice","notice":null,"pending_jobs":[],"pending_settings_jobs":[],"plan_basis":"cold_start","screen":"practice","settings_open":false,"setup":false,"state_revision":"36","theme":"dark","tracks":[{"active_micros":"30000000","attempt":{"attempted":"9","correct":"9"},"deletions":"0","first_pass":{"attempted":"9","correct":"9"},"track":"number row"},{"active_micros":"900000","attempt":{"attempted":"4","correct":"4"},"deletions":"0","first_pass":{"attempted":"4","correct":"4"},"track":"numpad"}],"view_digest":"69c9d5c151ddb2706ad5bc7b5039b839"},"v":1},"type":"response"}
+{"line":{"id":"9","ok":true,"result":{"active_micros":"30900000","available_actions":["Pause"],"destination":"Today","durable_commit_seq":"5","elapsed_micros":"34300001","ended_early":false,"event_seq":"36","input_owner":"Practice","notice":null,"pending_jobs":[],"pending_settings_jobs":[],"plan_basis":"cold_start","screen":"practice","settings_open":false,"setup":false,"state_revision":"36","theme":"dark","tracks":[{"active_micros":"30000000","attempt":{"attempted":"9","correct":"9"},"deletions":"0","first_pass":{"attempted":"9","correct":"9"},"track":"number row"},{"active_micros":"900000","attempt":{"attempted":"4","correct":"4"},"deletions":"0","first_pass":{"attempted":"4","correct":"4"},"track":"numpad"}],"view_digest":"cd35252e005867ef3aee30524f157910"},"v":1},"type":"response"}
 {"line":{"args":{"flush":true},"id":"10","op":"quit","v":1},"type":"request"}
-{"line":{"id":"10","ok":true,"result":{"durable_commit_seq":"6","event_seq":"38","saved":true,"state_revision":"38","view_digest":"352d857ccbcea6d83b618c1c2631aa58"},"v":1},"type":"response"}
+{"line":{"id":"10","ok":true,"result":{"durable_commit_seq":"6","event_seq":"38","saved":true,"state_revision":"38","view_digest":"0c5027e0a47178a0cc894394ac970714"},"v":1},"type":"response"}

@@ -40,6 +40,7 @@ struct Owner {
     engine: Engine,
     seq: EventSeq,
     dispatch: Option<Checkpoint>,
+    retirement: Option<cadence_core::retirement::Request>,
 }
 
 impl Owner {
@@ -48,6 +49,7 @@ impl Owner {
             engine,
             seq: EventSeq::INITIAL,
             dispatch: None,
+            retirement: None,
         }
     }
 
@@ -64,6 +66,12 @@ impl Owner {
             kind,
         });
         self.seq = next;
+        if let Some(request) = transition.retirement.take() {
+            if self.retirement.is_some() {
+                return Err("overlapping code retirement".into());
+            }
+            self.retirement = Some(request);
+        }
         if let Some(checkpoint) = transition.checkpoint.take() {
             if self.dispatch.is_some() {
                 return Err("invariant: an undispatched checkpoint would be overwritten".into());
@@ -150,6 +158,35 @@ pub fn run(
 
     let outcome = loop {
         dispatch_pending(&worker, &mut owner.dispatch)?;
+        if let Some(request) = &owner.retirement {
+            match worker.try_retire(request) {
+                Ok(()) => owner.retirement = None,
+                Err(WriterError::Busy) => {}
+                Err(error) => return Err(error.into()),
+            }
+        }
+        if let Some(answer) = worker.try_retirement()? {
+            let transition = owner.apply(
+                elapsed_since(origin)?,
+                EventKind::Retirement(crate::programming::receipt(answer)),
+                Ports {
+                    config: &config,
+                    worker: &worker,
+                },
+            )?;
+            if transition.quit {
+                break transition.exit_failed;
+            }
+            if transition.dirty {
+                draw(
+                    &owner.engine,
+                    &mut terminal,
+                    elapsed_since(origin)?,
+                    palette,
+                )?;
+                last_frame = Instant::now();
+            }
+        }
         // Bound result service to one retained terminal outcome per turn.
         if let Some(result) = worker.try_result()? {
             let transition = owner.apply(
@@ -300,6 +337,18 @@ pub fn run(
             "quit without saving the unacknowledged tail; prior committed history remains safe"
                 .into(),
         );
+    }
+    if let Some(answer) = worker.drain_retirement()? {
+        // The phase is already closed. Consume the fact as a late reply;
+        // never use a shutdown receipt to reconstruct a display.
+        owner.apply(
+            elapsed_since(origin)?,
+            EventKind::Retirement(crate::programming::receipt(answer)),
+            Ports {
+                config: &config,
+                worker: &worker,
+            },
+        )?;
     }
     worker.finish()?;
     config.finish()?;

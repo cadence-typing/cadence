@@ -30,7 +30,7 @@ fn context(key: WordContext) -> &'static str {
     }
 }
 
-fn millis(gap: Micros) -> String {
+pub(crate) fn millis(gap: Micros) -> String {
     const MICROS_PER_MILLISECOND: u64 = 1_000;
     match gap.as_us().checked_div(MICROS_PER_MILLISECOND) {
         Some(0) => "<1".into(),
@@ -72,7 +72,7 @@ fn check(name: &str, d: Distribution) -> String {
     )
 }
 
-fn conclusion(result: Verdict) -> &'static str {
+pub(crate) fn conclusion(result: Verdict) -> &'static str {
     match result {
         Verdict::Unavailable | Verdict::Invalid => "Not enough matched evidence to compare checks.",
         Verdict::Compared {

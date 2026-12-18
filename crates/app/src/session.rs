@@ -97,7 +97,7 @@ fn prepare(
         (Some(options.layout), crate::score_affecting(&loaded.config))
     };
     let material = crate::Material::load()?;
-    let (worker, bootstrap) = SaveWorker::open(
+    let (mut worker, bootstrap) = SaveWorker::open(
         options.profile.clone(),
         policy.learning.history_window(),
         practice_basis(&options, layout),
@@ -115,6 +115,14 @@ fn prepare(
                 .as_deref()
                 .and_then(std::path::Path::parent),
         ));
+    let engine = crate::programming::attach(
+        engine,
+        &options,
+        policy,
+        &bootstrap,
+        day,
+        crate::programming::Host::Live(&mut worker),
+    )?;
     let engine = if first_run {
         engine.with_first_run()
     } else {

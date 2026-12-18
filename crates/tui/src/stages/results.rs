@@ -42,6 +42,11 @@ pub(super) fn paint(
         minimal(buffer, area, "Session review", "Save & exit", view, palette);
         return;
     }
+    let code = super::programming::results(view);
+    let code_rows = u16::try_from(code.len())
+        .unwrap_or(u16::MAX)
+        .min(area.height.saturating_sub(minimum));
+    let minimum = minimum.saturating_add(code_rows);
     let detailed_height = minimum.saturating_add(table_rows);
     let show_table = area.height >= detailed_height;
     let base = if show_table { detailed_height } else { minimum };
@@ -121,9 +126,16 @@ pub(super) fn paint(
         text(
             buffer,
             take(&mut body, 1),
-            "Resize for per-track details",
+            if view.programming.and_then(|report| report.finding).is_some() {
+                "Median [middle half] · exclusions affect timing only"
+            } else {
+                "Resize for per-track details"
+            },
             style(palette, Role::Muted),
         );
+    }
+    for line in code.into_iter().take(usize::from(code_rows)) {
+        text(buffer, take(&mut body, 1), line, style(palette, Role::Text));
     }
     if show_slips {
         let row = take(&mut body, 1);

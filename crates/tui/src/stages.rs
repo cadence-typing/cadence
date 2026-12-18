@@ -12,6 +12,7 @@ use ratatui::widgets::{Block, Borders, Paragraph, Widget, Wrap};
 use crate::native_text::NativeText;
 use crate::theme::{Palette, SemanticRole as Role};
 mod headlines;
+mod programming;
 mod results;
 
 const STAGE_MAX_WIDTH: u16 = 92;
@@ -158,15 +159,19 @@ fn landing(
             format!("Last session{speed}{accuracy} · {}{ending}", last.when())
         },
     );
+    let lesson = view.programming.filter(|p| p.finding.is_some());
     text(
         buffer,
         take(&mut body, 1),
-        history,
+        lesson.map_or(history, programming::title),
         style(palette, Role::Muted),
     );
     if baseline != 0 {
         let row = take(&mut body, 1);
-        let line = targets_line(&view.learning, row.width);
+        let line = lesson.and_then(|p| p.finding).map_or_else(
+            || targets_line(&view.learning, row.width),
+            programming::reason,
+        );
         text(buffer, row, line, style(palette, Role::Muted));
         if goals != 0 {
             let row = take(&mut body, 1);

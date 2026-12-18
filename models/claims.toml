@@ -373,8 +373,23 @@ module = "CodeRetirement"
 dir = "models"
 config = "CodeRetirement.cfg"
 invariants = ["TypeOK", "DisplayAfterCommit", "OneOwner", "FreshSuccess", "FreshFailure", "AtMostOneDisplay", "RetirementPersists"]
-status = "design-probe"
-blocked_on = "#115: reducer allocation, single-writer retirement and recovery tests are not mapped yet"
+status = "mapped"
+production_symbols = [
+  "cadence_kernel::code_coach::allocation_step",
+  "cadence_core::retirement::delivery::Stream::step",
+  "cadence_engine::programming::{request_next, deliver, open_program, close_program, program_receipt, program_effect}",
+  "cadence_trainer::packs::bank::admission::PendingCheck::{exercise, release}",
+  "cadence_runtime::writer::SaveWorker::{open_checks, try_retire, try_retirement, drain_retirement}",
+  "cadence_data::retirement::{begin_checks, retire, validate}",
+]
+runtime_tests = [
+  "cadence::scripted_sessions::programming::delivery::actual_commits_precede_ten_unique_checks_then_drill_and_later_comparison",
+  "cadence::scripted_sessions::programming::delivery::retirement::real_phase_waits_for_current_commit_and_ignores_aborted_replies",
+  "cadence::scripted_sessions::programming::delivery::retirement::refused_and_restored_checks_keep_practice_but_never_claim_a_target",
+  "cadence::lost_reply_recovers_once_then_restart_excludes_without_a_score",
+  "cadence::every_owner_field_fences_both_outcomes_and_an_abort_consumes_the_ordinal",
+  "cadence-data::tests::retirement::only_an_exact_retry_in_the_issuing_run_recovers_a_receipt",
+]
 
 [[model.mutant]]
 config = "CodeRetirement-early-ack.cfg"

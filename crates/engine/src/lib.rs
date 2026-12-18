@@ -12,6 +12,7 @@ mod learning;
 mod navigation;
 mod practice;
 mod presentation;
+pub mod programming;
 pub mod progress;
 mod review;
 pub mod settings;
@@ -110,6 +111,8 @@ pub struct Transition {
     pub outcome: DomainOutcome,
     /// At most one outstanding full cumulative checkpoint.
     pub checkpoint: Option<Checkpoint>,
+    /// A one-use programming retirement, separate from the score receipt.
+    pub retirement: Option<cadence_core::retirement::Request>,
     /// A ticketed job started by this event (#75).
     pub job: Option<jobs::JobTicket>,
     /// The causal group of the dispatched checkpoint (#71): the event that
@@ -126,6 +129,7 @@ impl Transition {
             quit: false,
             outcome,
             checkpoint: None,
+            retirement: None,
             checkpoint_group: None,
             job: None,
             exit_failed: false,
@@ -141,9 +145,10 @@ enum Screen {
 }
 
 /// Pure plan-driven engine. Storage readiness is supplied as an event.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A live writer run is linear: neither clone nor debug-dump the engine.
 pub struct Engine {
     plan: SessionPlan,
+    program: Option<Box<programming::Program>>,
     coaching: Option<coaching::Choice>,
     screen: Screen,
     phase_index: usize,
@@ -245,6 +250,17 @@ impl Engine {
                 return Err(invalid("a typed review needs time"));
             }
             for e in &p.exercises {
+                use cadence_core::chunks::code_pairs::Purpose;
+                if matches!(
+                    e.kind,
+                    cadence_trainer::ExerciseKind::Programming(
+                        _,
+                        _,
+                        Purpose::Baseline(_) | Purpose::FollowUp(_)
+                    )
+                ) {
+                    return Err(invalid("reserved exercise in repeatable plan"));
+                }
                 Self::validate_exercise(e, p.phase)?;
             }
         }
@@ -264,6 +280,7 @@ impl Engine {
         Ok(Self {
             plan,
             coaching: None,
+            program: None,
             learning,
             screen: Screen::Today,
             phase_index: 0,
@@ -458,6 +475,7 @@ impl Engine {
                 history,
             } => self.storage_ready(next_session, day, history)?,
             EventKind::SaveResult(result) => self.save_result(result, &mut t)?,
+            EventKind::Retirement(receipt) => self.program_receipt(receipt)?,
             EventKind::StartJob(kind) => t.job = self.jobs.start(kind),
             EventKind::JobResult { ticket, outcome } => {
                 if self.jobs.result(ticket, outcome) {
@@ -506,6 +524,7 @@ impl Engine {
         self.dispatch_checkpoint(at, &mut t)?;
         // Only a follow-up dispatched in this reduction inherits (#71).
         self.ack_group = None;
+        t.retirement = self.program_effect()?;
         Ok(t)
     }
     fn invalidate(&mut self, reason: CoreError) -> Transition {
