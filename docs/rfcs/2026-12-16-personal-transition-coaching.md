@@ -55,7 +55,15 @@ Schema 8 is an admission boundary, not a table rewrite: schema 7 readers must re
 
 Reject empty encoding 2, noncanonical rows, invalid or overlapping spans, duplicate positions and out-of-bounds deltas. The existing target index bound permits at most 4095 opportunities. Legacy observations remain totals only. Decoding, byte identity, SQL migration and durable row binding are tested adapters, independent of the new decisions. No collection or interpretation before #111 admission. Verify backups and mixed exports on temporary profiles before rollout.
 
+### Matched windows and recommendation (#113)
+
+Use the learner's existing session horizon before extracting samples. Replay that set in durable session ID order (local days can move backwards). For a given layout, main lane, word track, exact corpus and policy digests and effective ceiling, group by `word_coach::context`: 2–4, 5–8 or 9+ letters, then start/interior/end. Keep separate role windows. A check or drill must never supply its designated observation to the ordinary comparison. Derive support and thresholds from the validated `statistics` and `learning` fields of the recorded policy, not new literals in the UI.
+
+For each ordinary context sort one pool of retained clean gaps with their pair identities. To find a peer quantile, skip the candidate's sorted positions; count a session once if any *other* pair supplied evidence, separately for attempts and clean gaps. Test against direct exclusion and sorting after eviction, including tied times and the one-pair case. This is tested arithmetic and indexing; it changes neither `transition::signal` nor `transition::prefer`. The kernel still owns support, thresholds and ranking.
+
 ## Decision log
+
+2026-12-18 — Accepted #113 matched window adapter. Reuse the ordinary learner's horizon and policy fields. One sort per context avoids sorting the pool once per candidate. Do not turn a median of pair medians into a learner's median.
 
 2026-12-18 — Accepted the #112 typed storage format before implementation. Record one explicit outcome per position rather than independent arrays of counts and gaps which could disagree. No new checkpoint protocol.
 
