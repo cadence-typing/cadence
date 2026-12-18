@@ -2142,3 +2142,128 @@ name = "word-exceed-cap"
 file = "crates/kernel/src/word_coach.rs"
 before = "offer.owned < offer.cap"
 after = "offer.owned <= offer.cap"
+
+# Authored snippet selection and retirement admission (#115)
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::compatible"
+lean = "cadence_kernel.code_coach.compatible"
+theorems = ["Proofs.CodeCoach.compatible_exact", "Proofs.CodeCoach.compatible_total"]
+total = "Proofs.CodeCoach.compatible_total"
+mutants = ["code-ignore-pack", "code-mix-modes"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::contains_pair"
+lean = "cadence_kernel.code_coach.contains_pair"
+theorems = ["Proofs.CodeCoach.contains_pair_exact", "Proofs.CodeCoach.contains_pair_total"]
+total = "Proofs.CodeCoach.contains_pair_total"
+mutants = ["code-reverse-pair", "code-count-single-colon"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::choose"
+lean = "cadence_kernel.code_coach.choose"
+theorems = ["Proofs.CodeCoach.choose_exact", "Proofs.CodeCoach.choose_total", "Proofs.CodeCoach.choose_bounded"]
+total = "Proofs.CodeCoach.choose_total"
+mutants = ["code-outside-prefix", "code-leak-reserved", "code-reverse-tie"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::check_slot"
+lean = "cadence_kernel.code_coach.check_slot"
+theorems = ["Proofs.CodeCoach.check_slot_exact", "Proofs.CodeCoach.check_slot_total"]
+total = "Proofs.CodeCoach.check_slot_total"
+mutants = ["code-ignore-retirement", "code-same-day"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/code_coach.rs"
+function = "code_coach::allocation_step"
+lean = "cadence_kernel.code_coach.allocation_step"
+theorems = ["Proofs.CodeCoach.allocation_step_exact", "Proofs.CodeCoach.allocation_step_total", "Proofs.CodeCoach.reveal_iff_committed"]
+total = "Proofs.CodeCoach.allocation_step_total"
+mutants = ["code-early-reveal", "code-stale-commit", "code-stale-failure", "code-replay-reveal"]
+
+[[mutant]]
+name = "code-ignore-pack"
+file = "crates/kernel/src/code_coach.rs"
+before = "&& sample.pack == required.pack"
+after = "&& true"
+
+[[mutant]]
+name = "code-mix-modes"
+file = "crates/kernel/src/code_coach.rs"
+before = "&& sample.mode == required.mode"
+after = "&& true"
+
+[[mutant]]
+name = "code-reverse-pair"
+file = "crates/kernel/src/code_coach.rs"
+before = "*first == pair.first && *second == pair.second"
+after = "*first == pair.second && *second == pair.first"
+
+[[mutant]]
+name = "code-count-single-colon"
+file = "crates/kernel/src/code_coach.rs"
+before = "offset.checked_add(1)"
+after = "offset.checked_add(0)"
+
+[[mutant]]
+name = "code-outside-prefix"
+file = "crates/kernel/src/code_coach.rs"
+before = "if draw.index >= bound"
+after = "if draw.index > bound"
+
+[[mutant]]
+name = "code-leak-reserved"
+file = "crates/kernel/src/code_coach.rs"
+before = "matches!(candidate.role, Role::Practice)"
+after = "matches!(candidate.role, Role::Practice | Role::Baseline)"
+
+[[mutant]]
+name = "code-reverse-tie"
+file = "crates/kernel/src/code_coach.rs"
+before = "prior.index <= draw.index"
+after = "prior.index >= draw.index"
+
+[[mutant]]
+name = "code-ignore-retirement"
+file = "crates/kernel/src/code_coach.rs"
+before = "if retired || !matched {"
+after = "if !matched {"
+
+[[mutant]]
+name = "code-same-day"
+file = "crates/kernel/src/code_coach.rs"
+before = "today > day && matches!"
+after = "today >= day && matches!"
+
+[[mutant]]
+name = "code-early-reveal"
+file = "crates/kernel/src/code_coach.rs"
+before = "(Allocation::Waiting(id), Action::Retire(id))"
+after = "(Allocation::Waiting(id), Action::Reveal(id))"
+
+[[mutant]]
+name = "code-stale-commit"
+file = "crates/kernel/src/code_coach.rs"
+before = "if same(id, receipt) {"
+after = "if id.session == receipt.session {"
+
+[[mutant]]
+name = "code-stale-failure"
+file = "crates/kernel/src/code_coach.rs"
+before = "if same(id, failure) {"
+after = "if id.item == failure.item {"
+
+[[mutant]]
+name = "code-replay-reveal"
+file = "crates/kernel/src/code_coach.rs"
+before = "(Allocation::Closed, Action::Reveal(id))"
+after = "(state, Action::Reveal(id))"

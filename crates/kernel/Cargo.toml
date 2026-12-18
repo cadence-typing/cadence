@@ -132,6 +132,11 @@ start_from = [
     "cadence_kernel::word_coach::context",
     "cadence_kernel::word_coach::stage",
     "cadence_kernel::word_coach::slot",
+    "cadence_kernel::code_coach::compatible",
+    "cadence_kernel::code_coach::contains_pair",
+    "cadence_kernel::code_coach::choose",
+    "cadence_kernel::code_coach::check_slot",
+    "cadence_kernel::code_coach::allocation_step",
 ]
 
 # Stated locally, not inherited: the proof gate translates this crate in a

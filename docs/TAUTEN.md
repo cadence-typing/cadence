@@ -24,6 +24,10 @@ established. Read the badge column literally.
 
 `Proofs/WordCoach.lean` adds exact and totality theorems on the extracted `word_coach` decisions before they enter the planner. `context` assigns position and length band (two-letter precedence and short-band boundary mutants). `stage` waits for the applicable baseline and a later follow-up (same-day, sparse baseline and attempts-as-clean mutants). `slot` restricts coaching to spaced fresh admissible targets within the focus cap (review, due, drill reuse, adjacency and cap mutants). Actual offsets, counts, calendar, prior use and corpus matching remain host facts. No proof receipt or planner call claimed here.
 
+### Candidate claims — #115 (pending)
+
+`Proofs/CodeCoach.lean` covers `code_coach` with five exact and totality pairs: cohort compatibility (pack, mode), at-offset adjacency (reverse, single colon), seeded fold step and preservation of the prefix bound (outside prefix, reserved leak, tie), reserved eligibility (retired, same day), and allocation with a reveal iff the waiting identity matches a commit (early, stale success, stale failure, replay). The parenthesized controls are registered, not results. The host must decode correctly, intern full identities without truncation, seed and order the prefix, supply real eligibility facts and commit before acknowledging. No claim about the writer, recovery, TLC or a running coach yet.
+
 ## Pins
 
 | What | Pin | Why |
