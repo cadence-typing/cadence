@@ -5,6 +5,109 @@ use cadence_driver::trace::{Header, Recorder, replay};
 use serde_json::{Value, json};
 
 #[test]
+fn measured_drill_replays_but_synthetic_checks_never_reserve() -> TestResult {
+    use cadence_data::{ProgressStore, retirement::Checks};
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    let profile = |baseline: bool| -> TestResult<_> {
+        let dir = tempfile::tempdir()?;
+        super::seed(dir.path(), &material, &policy)?;
+        if baseline {
+            for _ in 0..2 {
+                let live = Live::open(dir.path(), &material, &policy, &super::options(), DAY)?;
+                let (report, ids) = live.complete(true)?;
+                assert_eq!((report.targeted, ids.len()), (10, 10));
+            }
+        }
+        std::fs::write(
+            dir.path().join("config.toml"),
+            "[session]\nminutes=5\n[keyboard]\nlayout='us'\n",
+        )?;
+        Ok(dir)
+    };
+    let live_dir = profile(true)?;
+    let mut opts = super::options();
+    opts.seed = None;
+    let mut live = Live::open(live_dir.path(), &material, &policy, &opts, DAY)?;
+    assert_eq!(live.report()?.activity, super::Activity::Drill);
+    let today = live.frame()?;
+    live.send(EventKind::Key(Key::Enter))?;
+    let drill = live.frame()?;
+    assert!(drill.contains("Drill") && drill.contains("::"));
+    live.send(EventKind::Key(Key::Interrupt))?;
+    assert!(live.send(EventKind::Key(Key::Enter))?);
+    live.writer.finish()?;
+    let record = |dir: &std::path::Path| -> TestResult<_> {
+        let mut host = crate::headless::open_host(dir)?;
+        let mut protocol = Protocol::new();
+        let mut recorder = Recorder::new(&Header {
+            version: env!("CARGO_PKG_VERSION").into(),
+            record_content: true,
+        });
+        let requests = [
+            ("hello", json!({"scenario":"coach-rust"})),
+            ("resize", json!({"columns":60,"rows":18})),
+            ("capture", json!({"format":"both"})),
+            (
+                "key",
+                json!({"key":"Enter","kind":"press","source":"unverified","modifiers":[]}),
+            ),
+            ("capture", json!({"format":"both"})),
+            ("quit", json!({"flush":true})),
+        ];
+        let mut frames = Vec::new();
+        for (seq, (op, args)) in (1_u64..).zip(requests) {
+            let request =
+                serde_json::to_vec(&json!({"v":1,"id":seq.to_string(),"op":op,"args":args}))?;
+            let reply = protocol.handle(&request, &mut host);
+            let response: Value = serde_json::from_str(&reply)?;
+            assert_eq!(response["ok"], true, "{reply}");
+            if op == "capture" {
+                frames.push(
+                    response["result"]["text"]
+                        .as_str()
+                        .ok_or("capture missing")?
+                        .to_owned(),
+                );
+            }
+            recorder.record(&request, &reply);
+        }
+        Ok((recorder.text(), frames))
+    };
+    let first = profile(true)?;
+    let (trace, frames) = record(first.path())?;
+    assert_eq!(frames, [today, drill]);
+    let replayed = profile(true)?;
+    let pictures = replay(&trace, &mut crate::headless::open_host(replayed.path())?)
+        .map_err(|d| d.report())?;
+    assert_eq!(pictures.len(), 2);
+    let cold = tempfile::tempdir()?;
+    std::fs::copy(
+        first.path().join("config.toml"),
+        cold.path().join("config.toml"),
+    )?;
+    assert!(replay(&trace, &mut crate::headless::open_host(cold.path())?).is_err());
+    let due = profile(false)?;
+    let (_, fallback) = record(due.path())?;
+    assert!(fallback[0].contains("No fresh check available"));
+    assert!(fallback[1].contains("Mixed practice"));
+    let mut store = ProgressStore::open_in(due.path())?;
+    let next = store
+        .bootstrap(policy.learning.history_window())?
+        .next_session;
+    let Checks::Ready { run, retired } = store.begin_checks(next)? else {
+        return Err("unexpected restore".into());
+    };
+    assert_eq!(
+        run.generation.get(),
+        1,
+        "synthetic run opened live authority"
+    );
+    assert!(retired.is_empty());
+    Ok(())
+}
+
+#[test]
 fn daily_programming_matches_live_headless_and_replay_at_minimum_size() -> TestResult {
     let material = Material::load()?;
     let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;

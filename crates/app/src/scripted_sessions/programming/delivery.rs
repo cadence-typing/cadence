@@ -1,4 +1,5 @@
 //! Live writer and reducer, with deterministic receipt delivery at boundaries.
+mod daily;
 mod replay;
 mod retirement;
 use super::{DAY, Material, Options, Path, TestResult, TrainerPolicy, session};
@@ -140,6 +141,10 @@ impl Live {
                     let frame = self.frame()?;
                     println!("{frame}\n");
                     assert!(frame.contains("first pass") && frame.contains("targeted"));
+                    if self.view().daily_programming.is_none() {
+                        assert!(!frame.contains("No slips on key pairs"));
+                        assert!(frame.contains("WPM · code only"), "{frame}");
+                    }
                     summary = Some(self.report()?);
                     Key::Enter
                 }

@@ -87,6 +87,50 @@ fn real_phase_waits_for_current_commit_and_ignores_aborted_replies() -> TestResu
 }
 
 #[test]
+fn lost_boundary_grants_exhaust_a_real_bank_without_awarding_checks() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    seed(dir.path(), &material, &policy)?;
+    let mut retired = std::collections::BTreeSet::new();
+    // At most the 30 Rust mapping baseline IDs in the shipped coverage table.
+    for _ in 0..=30 {
+        let mut live = Live::open(dir.path(), &material, &policy, &options(), DAY)?;
+        let report = live.report()?;
+        let finding = report.finding.ok_or("lost mixed support")?;
+        assert_eq!(finding.before.attempts, 0);
+        if report.activity == Activity::Unavailable {
+            assert!(!retired.is_empty());
+            assert!(live.frame()?.contains("No fresh check available"));
+            let (summary, issued) = live.complete(false)?;
+            assert_eq!(summary.targeted, 0);
+            assert!(issued.is_empty());
+            return Ok(());
+        }
+        let owner = request(&mut live)?;
+        assert!(retired.insert(owner.item.clone()));
+        live.writer.try_retire(&owner)?;
+        let committed = wait(|| live.writer.try_retirement())?;
+        assert!(matches!(committed.1, Ok(Outcome::Recorded)));
+        live.send(EventKind::Key(Key::Content(super::super::super::unit(
+            'x',
+        )?)))?;
+        live.now += 300_000_000;
+        live.send(EventKind::Retirement(receipt(committed)))?;
+        assert_eq!(live.report()?.targeted, 0);
+        assert!(matches!(
+            live.view().screen,
+            ScreenView::PhaseComplete { .. }
+        ));
+        live.now += 1_000_000;
+        live.send(EventKind::Key(Key::Enter))?;
+        assert!(live.send(EventKind::Key(Key::Enter))?);
+        live.writer.finish()?;
+    }
+    Err("exhausted check bank still offers a check".into())
+}
+
+#[test]
 fn refused_and_restored_checks_keep_practice_but_never_claim_a_target() -> TestResult {
     let dir = tempfile::tempdir()?;
     let material = Material::load()?;
