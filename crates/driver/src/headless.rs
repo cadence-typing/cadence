@@ -92,8 +92,6 @@ pub struct Headless<S: Services> {
 /// recorded journeys use.
 pub const ACTION_NAMES: &[&str] = &[
     "Begin",
-    "PairReport",
-    "BeginCoached",
     "StartDailyPlan",
     "StartDrill",
     "Continue",
@@ -124,8 +122,6 @@ pub const ACTION_NAMES: &[&str] = &[
 fn action_named(name: &str) -> Option<Action> {
     Some(match name {
         "Begin" | "StartDailyPlan" | "StartDrill" => Action::Begin,
-        "PairReport" => Action::PairReport,
-        "BeginCoached" => Action::BeginCoached,
         "Continue" | "NextPhase" => Action::Continue,
         "Quit" => Action::Quit,
         "Pause" => Action::Pause,
@@ -582,20 +578,16 @@ impl<S: Services> Headless<S> {
                 })
             })
             .collect();
-        let mut actions: Vec<&str> = match &view.screen {
-            ScreenView::Today { .. } if view.pair_report.is_some() => vec![],
+        let actions: Vec<&str> = match &view.screen {
+            // Pair controls use `key` on wire v1. Never advertise a semantic
+            // action outside the pinned request schema or start by accident.
+            ScreenView::Today { .. } if view.pair_report.is_some() => vec!["Quit"],
             ScreenView::Today { .. } => vec!["StartDailyPlan"],
             ScreenView::Practice { paused: true, .. } => vec!["Resume"],
             ScreenView::Practice { .. } => vec!["Pause"],
             ScreenView::PhaseComplete { .. } => vec!["NextPhase"],
             ScreenView::Summary => vec![],
         };
-        if engine.offers(Action::PairReport) {
-            actions.push("PairReport");
-        }
-        if engine.offers(Action::BeginCoached) {
-            actions.push("BeginCoached");
-        }
         let mut result = self.revisions();
         result.insert("screen".into(), json!(screen));
         result.insert(
