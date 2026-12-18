@@ -2,6 +2,61 @@
 use super::*;
 use cadence_core::chunks::word_pairs::{Exclusion, Outcome, Role, WordPair};
 
+fn lesson(role: Role, served: &str) -> Result<Driver, Error> {
+    use cadence_trainer::coaching::Designation;
+    let first = words_exercise(&[("follow", 1, Lane::Target)])?;
+    let mut next = words_exercise(&[("go", 2, Lane::Review), ("banana", 3, Lane::Target)])?;
+    if role != Role::Ordinary {
+        next.words[1].designation = Some(Designation {
+            word: WordId::new(3)?,
+            second: cadence_core::TextUnitIndex::new(4)?,
+            target: [unit('a')?, unit('n')?],
+            role,
+        });
+    }
+    let mut driver = Driver::new(engine(vec![PlannedPhase {
+        phase: Phase::AdaptiveWords,
+        seconds: 60,
+        exercises: vec![first, next],
+    }])?)?;
+    driver.key(0, Key::Enter)?;
+    driver.typed(SECOND, 'x')?;
+    driver.key(1_100_000, Key::Backspace)?;
+    // The first miss sends `follow` to the next exercise in place of `go`.
+    for (at, c) in (1_200_000..).step_by(100_000).zip(served.chars()) {
+        driver.typed(at, c)?;
+    }
+    driver.send(4_000_000, EventKind::Terminate)?;
+    Ok(driver)
+}
+
+#[test]
+fn only_the_designated_occurrence_moves_with_its_word_and_scoring_is_identical() -> TestResult {
+    let text = "followfollow banana";
+    let ordinary = lesson(Role::Ordinary, text)?;
+    for role in [Role::Baseline, Role::Drill, Role::FollowUp] {
+        let labelled = lesson(role, text)?;
+        assert_eq!(
+            labelled.last.as_ref().map(|s| &s.progress),
+            ordinary.last.as_ref().map(|s| &s.progress)
+        );
+        let mut expected = pairs(&ordinary);
+        let repeated: Vec<_> = expected
+            .iter_mut()
+            .filter(|row| row.word.id.get() == 3 && row.target.map(TrainingChar::get) == ['a', 'n'])
+            .collect();
+        let [earlier, marked] = repeated
+            .try_into()
+            .map_err(|rows: Vec<_>| format!("expected both occurrences, got {}", rows.len()))?;
+        assert_eq!((earlier.position.get(), marked.position.get()), (9, 11));
+        marked.role = role;
+        assert_eq!(pairs(&labelled), expected);
+        let short = lesson(role, "followfollow bana")?;
+        assert!(pairs(&short).iter().all(|row| row.role == Role::Ordinary));
+    }
+    Ok(())
+}
+
 fn start() -> Result<Driver, Error> {
     let mut driver = Driver::new(words_engine()?)?;
     driver.key(0, Key::Enter)?;

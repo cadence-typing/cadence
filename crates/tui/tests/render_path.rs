@@ -430,6 +430,7 @@ fn slotted(
                     lane: *lane,
                     focus: None,
                     due_review: false,
+                    designation: None,
                 })
             })
             .collect::<Result<_, cadence_core::CoreError>>()?,

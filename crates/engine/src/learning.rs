@@ -203,6 +203,15 @@ impl Learning {
         exercise: &PlannedExercise,
         phase: cadence_trainer::Phase,
     ) -> Result<Vec<TrainingChar>, CoreError> {
+        for slot in &exercise.words {
+            if slot.designation.is_some()
+                && (phase != cadence_trainer::Phase::AdaptiveWords
+                    || slot.lane != Lane::Target
+                    || slot.due_review)
+            {
+                return Err(invalid("lesson designation outside adaptive target"));
+            }
+        }
         let mut slots = Cow::Borrowed(exercise.words.as_slice());
         let units = self.open_slots(exercise, &mut slots)?;
         self.words = OpenWord::resolve(&slots, &units)?;
@@ -284,6 +293,7 @@ impl Learning {
                 lane: Lane::Review,
                 focus: None,
                 due_review: false,
+                designation: None,
             };
             *piece = next.units;
             *done = true;

@@ -1,7 +1,7 @@
 //! Actual word spans are resolved once, after the reinforcement queue has
 //! substituted its words. Never use offsets from the pre-substitution text.
 
-use cadence_core::chunks::word_pairs::ServedWord;
+use cadence_core::chunks::word_pairs::{Role, ServedWord};
 use cadence_core::learning::SkillKey;
 use cadence_core::{CoreError, TextUnitIndex, TrainingChar};
 use cadence_trainer::{Lane, PlannedWord};
@@ -14,13 +14,48 @@ pub(crate) struct OpenWord {
     pub(crate) lane: Lane,
     pub(crate) focus: Option<SkillKey>,
     pub(crate) due_review: bool,
+    designation: Option<(TextUnitIndex, Role)>,
 }
 
 fn position(offset: usize) -> Result<TextUnitIndex, CoreError> {
     TextUnitIndex::new(u32::try_from(offset).map_err(|_wide| invalid("word offset too large"))?)
 }
 
+fn bind(
+    slot: &PlannedWord,
+    piece: &[TrainingChar],
+    start: usize,
+) -> Result<Option<(TextUnitIndex, Role)>, CoreError> {
+    let Some(mark) = slot.designation else {
+        return Ok(None);
+    };
+    let second = usize::try_from(mark.second.get()).map_err(|_wide| invalid("lesson offset"))?;
+    let actual = second
+        .checked_sub(1)
+        .and_then(|first| piece.get(first..=second));
+    if mark.word != slot.id
+        || mark.role == Role::Ordinary
+        || actual != Some(mark.target.as_slice())
+        || !mark
+            .target
+            .iter()
+            .all(|unit| unit.get().is_ascii_lowercase())
+    {
+        return Err(invalid("lesson does not match served word"));
+    }
+    let absolute = start
+        .checked_add(second)
+        .ok_or_else(|| invalid("lesson position overflow"))?;
+    Ok(Some((position(absolute)?, mark.role)))
+}
+
 impl OpenWord {
+    pub(super) fn role_at(self, position: TextUnitIndex) -> Role {
+        self.designation
+            .filter(|(at, _)| *at == position)
+            .map_or(Role::Ordinary, |(_, role)| role)
+    }
+
     /// Delimit by the same single spaces the word planner and substitution
     /// code emit. Plain exercises without corpus IDs have no word slots.
     pub(super) fn resolve(
@@ -53,6 +88,7 @@ impl OpenWord {
                 lane: slot.lane,
                 focus: slot.focus,
                 due_review: slot.due_review,
+                designation: bind(slot, piece, start)?,
             });
             start = end
                 .checked_add(1)
@@ -87,6 +123,7 @@ mod tests {
             lane,
             focus: None,
             due_review: false,
+            designation: None,
         })
     }
 
@@ -140,6 +177,45 @@ mod tests {
             plan.units
         );
         assert_eq!(learning.words[1].served.start, position(3)?);
+        Ok(())
+    }
+
+    #[test]
+    fn invalid_lesson_never_binds_a_nearby_opportunity() -> TestResult {
+        use cadence_trainer::coaching::Designation;
+        let target = validate_target("these", Layout::Us)?;
+        let mut planned = slot(7, Lane::Target)?;
+        let mark = Designation {
+            word: planned.id,
+            second: position(1)?,
+            target: [target[0], target[1]],
+            role: Role::Baseline,
+        };
+        for designation in [
+            Designation {
+                word: WordId::new(8)?,
+                ..mark
+            },
+            Designation {
+                second: position(0)?,
+                ..mark
+            },
+            Designation {
+                second: position(2)?,
+                ..mark
+            },
+            Designation {
+                second: position(5)?,
+                ..mark
+            },
+            Designation {
+                role: Role::Ordinary,
+                ..mark
+            },
+        ] {
+            planned.designation = Some(designation);
+            assert!(OpenWord::resolve(&[planned], &target).is_err());
+        }
         Ok(())
     }
 

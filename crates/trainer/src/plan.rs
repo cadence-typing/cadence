@@ -77,6 +77,8 @@ pub struct PlannedWord {
     pub focus: Option<SkillKey>,
     /// Whether it is a due spaced review.
     pub due_review: bool,
+    /// One marked opportunity, only for a coached adaptive target slot.
+    pub designation: Option<crate::coaching::Designation>,
 }
 
 /// One planned exercise: an immutable target plus its track kind.

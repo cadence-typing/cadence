@@ -1,7 +1,7 @@
 //! One kernel observation supplies both existing skill totals and the
 //! optional within-word distribution. Repairs never revisit this path.
 
-use cadence_core::chunks::word_pairs::{Exclusion, Outcome, Role, WordPair};
+use cadence_core::chunks::word_pairs::{Exclusion, Outcome, WordPair};
 use cadence_core::evidence::{Anchor, Insertion, Interval, Mark, Observation, observe};
 use cadence_core::learning::{KeyLane, Skill, SkillKey};
 use cadence_core::{CoreError, Micros, TextUnitIndex, TrainingChar};
@@ -110,7 +110,7 @@ impl Learning {
             position,
             target,
             word: slot.served,
-            role: Role::Ordinary,
+            role: slot.role_at(position),
             outcome,
         })
     }

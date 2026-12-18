@@ -294,6 +294,7 @@ impl<'a> WordSelector<'a> {
                     lane: Lane::Target,
                     focus: Some(key),
                     due_review: false,
+                    designation: None,
                 }));
             }
         }
@@ -309,6 +310,7 @@ impl<'a> WordSelector<'a> {
                     lane: Lane::Review,
                     focus: None,
                     due_review: true,
+                    designation: None,
                 });
             }
         }
@@ -372,6 +374,7 @@ impl<'a> WordSelector<'a> {
             lane,
             focus: None,
             due_review: false,
+            designation: None,
         }))
     }
 

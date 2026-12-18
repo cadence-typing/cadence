@@ -1,12 +1,27 @@
 //! Daily coaching (#113): adapt matched, bounded history to the shared
 //! decision kernel. Presentation receives the measurements, not a formula.
 
-use cadence_core::CoreError;
+use cadence_core::chunks::word_pairs::Role;
 use cadence_core::word_window::{
     Comparison, OrdinaryContext, Policy, Signal, Support, Target, WordContext, prefer, signal,
 };
+use cadence_core::{CoreError, TextUnitIndex, TrainingChar, WordId};
 
 use crate::TrainerPolicy;
+
+/// Identity of the single opportunity labelled by a lesson slot. The
+/// reducer binds this to the served word after earlier substitutions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Designation {
+    /// Expected corpus identity.
+    pub word: WordId,
+    /// Zero-based offset of the second letter within the word.
+    pub second: TextUnitIndex,
+    /// Adjacent lowercase target letters at that offset.
+    pub target: [TrainingChar; 2],
+    /// Baseline, drill or follow-up. Ordinary slots have no designation.
+    pub role: Role,
+}
 
 /// Why this direction was selected over the other candidates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
