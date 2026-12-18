@@ -78,7 +78,15 @@ For coverage, pair the two reserved roles within `(language, pair, context, deco
 
 Allocate one single-use wait state per reserved display. Only a fresh request starts it. During a wait the same request may resubmit, never reveal. Only a matching committed receipt reveals and closes it; matching refusal or abort closes without disclosure. Late, foreign and duplicate events have no effect. Compare the full owner (profile, bank, content, session, check and generation) before classifying any receipt. The driver may use collision-free, lifetime-scoped references to full IDs in the pure step, never lossy hashes. Persist full identities. The write transaction, crash/restart behavior and actual one-use display still require the separately mapped TLC model and SQLite tests; local admission alone cannot prove them.
 
+### Index and draw adapter (#115)
+
+For a directed pair, filter the postings for its first byte with `contains_pair` at the stored offset. A matched snippet contributes one candidate regardless of overlap count; opportunity reports retain every offset. The practice draw visits the stable-ID prefix of the compiled language bank, including ineligible IDs, capped by the validated `selection.maximum_candidates_per_slot` (v5: 256, covering both complete initial banks). Draw exactly one ChaCha8 `next_u64` per visited ID from a private seeded stream. Never consume more tickets on rejection. A mixed draw allows every practice family except the recent families supplied by the planner. A target draw also requires actual pair membership. No winner means no draw, not permission to look outside the prefix.
+
+A check query instead supplies the pair, authored context and numeric length/symbol bands of the matched set. Visit the same stable order. Require all of those facts, the reserved role for the current stage, day and absence from the retirement set via `check_slot`. Return metadata and offsets only. A matching ID is **not** a display grant. Keep the distinction between this tested bank traversal, proved eligibility, and the independent durable display protocol.
+
 ## Decision log
+
+2026-12-18 — Accepted #115 selection adapter. Use the existing validated scan budget; bind draws to stable item order rather than row order or number of matching offsets. Keep indexed eligibility distinct from presentation and exercise all shipped postings against an independent scan.
 
 2026-12-18 — Accepted #115 index boundary. Parse only the two compiled, corpus-gated files of a shipped language. File size and row counts are fixed at build time. Index every decoded byte offset by first unit, including the last one; this is a superset, never a pair decision. The proved predicate must filter offsets before planning. Keep payloads private and omit them from diagnostics. Account for the two exact file hashes separately from each stable item ID; sorting by full ID, not TSV order, precedes tie draws. The offline corpus checker remains responsible for structural template review and coverage.
 
