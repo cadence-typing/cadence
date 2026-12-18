@@ -68,6 +68,7 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Unbounded protocol proofs as kernel machines in Lean](2026-11-26-protocol-proofs-as-kernel-machines.md) | accepted | complete | [#12](https://github.com/cadence-typing/cadence/issues/12) |
 | — | [Full numeric keypad practice](2026-11-27-full-numeric-keypad-practice.md) | accepted | complete | [#101](https://github.com/cadence-typing/cadence/issues/101) |
 | — | [Personal transition coaching in daily practice](2026-12-16-personal-transition-coaching.md) | accepted | in-progress | [#107](https://github.com/cadence-typing/cadence/issues/107) |
+| — | [Four programming languages and comparable Progress](2026-12-18-programming-languages.md) | accepted | in-progress | [#125](https://github.com/cadence-typing/cadence/issues/125), [#126](https://github.com/cadence-typing/cadence/issues/126) |
 | — | [Adaptive code practice and fresh snippet checks](2026-12-16-adaptive-code-practice.md) | accepted | in-progress | [#108](https://github.com/cadence-typing/cadence/issues/108) |
 | — | [Alder colour in the terminal](2026-12-16-alder-terminal-palette.md) | accepted | complete | [#117](https://github.com/cadence-typing/cadence/issues/117) |
 | — | [Enforce the Cadence dependency order with Tauten](2026-12-16-enforced-layers.md) | accepted | complete | [#118](https://github.com/cadence-typing/cadence/issues/118) |
