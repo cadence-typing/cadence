@@ -84,7 +84,11 @@ fn decode_row(row: &rusqlite::Row<'_>) -> Result<ObservationChunk, StoreError> {
     let payload: Vec<u8> = row.get(0)?;
     let chunk = ObservationChunk::decode(&payload)
         .map_err(|error| StoreError::Corrupt(error.to_string()))?;
-    if chunk.digest().to_hex() != row.get::<_, String>(1)?
+    if chunk
+        .digest()
+        .map_err(|e| StoreError::Corrupt(e.to_string()))?
+        .to_hex()
+        != row.get::<_, String>(1)?
         || chunk.seq != read_integer(row.get(2)?, "chunk_seq")?
         || chunk.track.key() != row.get::<_, String>(3)?
     {
@@ -158,7 +162,10 @@ pub(crate) fn append(
 ) -> Result<(), StoreError> {
     let mut last = stored_last(tx, session)?;
     for chunk in &evidence.chunks {
-        let digest = chunk.digest().to_hex();
+        let digest = chunk
+            .digest()
+            .map_err(|e| StoreError::InvalidCheckpoint(e.to_string()))?
+            .to_hex();
         let same = stored_digest(tx, session, chunk.seq)?.is_some_and(|stored| stored == digest);
         match admit(last.unwrap_or(0), last.is_some(), chunk.seq, same) {
             Admit::Append => {
@@ -170,7 +177,9 @@ pub(crate) fn append(
                     session,
                     sql_integer(chunk.seq, "chunk_seq")?,
                     chunk.track.key(),
-                    chunk.encode(),
+                    chunk
+                        .encode()
+                        .map_err(|e| StoreError::InvalidCheckpoint(e.to_string()))?,
                     digest
                 ])?;
                 crate::learning_rows::fold_chunk(tx, session, chunk)?;

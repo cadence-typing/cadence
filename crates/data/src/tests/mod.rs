@@ -84,7 +84,7 @@ pub(super) fn chunked(
     let mut value = GENESIS;
     for (seq, step) in (1_u64..).zip(steps) {
         let chunk = ObservationChunk::between(seq, Track::Words, step, &before)?;
-        value = chain(value, chunk.digest());
+        value = chain(value, chunk.digest()?);
         chunks.push(chunk);
         before = step.clone();
     }

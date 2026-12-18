@@ -48,9 +48,16 @@ impl PortableChunk {
         Ok(Self {
             seq: chunk.seq,
             track: chunk.track.key(),
-            digest: chunk.digest().to_hex(),
-            payload: serde_json::from_slice(&chunk.encode())
-                .map_err(|error| StoreError::Export(error.to_string()))?,
+            digest: chunk
+                .digest()
+                .map_err(|error| StoreError::Export(error.to_string()))?
+                .to_hex(),
+            payload: serde_json::from_slice(
+                &chunk
+                    .encode()
+                    .map_err(|error| StoreError::Export(error.to_string()))?,
+            )
+            .map_err(|error| StoreError::Export(error.to_string()))?,
         })
     }
 }

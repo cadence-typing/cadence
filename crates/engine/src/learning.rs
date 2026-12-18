@@ -118,7 +118,7 @@ impl ChunkLog {
         {
             return Ok(());
         }
-        self.chain = cadence_core::chunks::chain(self.chain, chunk.digest());
+        self.chain = cadence_core::chunks::chain(self.chain, chunk.digest()?);
         self.through = seq;
         self.unacknowledged.push(chunk);
         Ok(())
@@ -206,12 +206,15 @@ impl Learning {
         let mut slots = Cow::Borrowed(exercise.words.as_slice());
         let units = self.open_slots(exercise, &mut slots)?;
         self.words = OpenWord::resolve(&slots, &units)?;
-        self.pairs = match (phase, self.words.last()) {
-            (cadence_trainer::Phase::AdaptiveWords, Some(last)) => Some(WordPairs::for_exercise(
+        self.pairs = if phase == cadence_trainer::Phase::AdaptiveWords
+            && let Some(last) = self.words.last()
+        {
+            Some(WordPairs::for_exercise(
                 self.adaptation.hesitation_ceiling,
                 last.served.last,
-            )?),
-            _ => None,
+            )?)
+        } else {
+            None
         };
         // Count servings after substitution: what the learner sees (#7).
         self.served_before.clear();

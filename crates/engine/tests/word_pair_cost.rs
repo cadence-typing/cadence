@@ -51,9 +51,9 @@ fn all_second_positions_fit_without_growth_on_admission() -> Result<(), Box<dyn 
     assert_eq!(growth.allocations, 0);
     assert_eq!(growth.reallocations, 0);
     assert_eq!(batch.observations().len(), usize::try_from(last.get())?);
-    let legacy_bytes = base.encode().len();
+    let legacy_bytes = base.encode()?.len();
     let chunk = base.with_word_pairs(batch)?;
-    let bytes = chunk.encode();
+    let bytes = chunk.encode()?;
     eprintln!(
         "{} transitions: {} reserved bytes, {} allocations during append, {} encoded bytes (totals-only: {legacy_bytes})",
         last.get(),

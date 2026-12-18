@@ -30,16 +30,21 @@ fn sample() -> Result<WordPair, Box<dyn std::error::Error>> {
 #[test]
 fn old_bytes_are_unchanged_and_new_rows_bind_the_digest() -> TestResult {
     let legacy = ObservationChunk::decode(LEGACY)?;
-    assert_eq!(legacy.encode(), LEGACY);
+    assert_eq!(legacy.encode()?, LEGACY);
     assert_eq!(legacy.word_pairs(), None);
     let mut pairs = WordPairs::new(Micros::from_us(120_000))?;
     assert!(legacy.clone().with_word_pairs(pairs.clone()).is_err());
     pairs.push(sample()?)?;
     let extended = legacy.clone().with_word_pairs(pairs.clone())?;
     assert!(extended.clone().with_word_pairs(pairs).is_err());
-    let encoded = extended.encode();
+    let encoded = extended.encode()?;
+    use sha2::{Digest, Sha256};
+    assert_eq!(
+        extended.digest()?.as_bytes(),
+        &<[u8; 32]>::from(Sha256::digest(&encoded))
+    );
     assert_eq!(ObservationChunk::decode(&encoded)?, extended);
-    assert_ne!(legacy.digest(), extended.digest());
+    assert_ne!(legacy.digest()?, extended.digest()?);
     let mut value: serde_json::Value = serde_json::from_slice(&encoded)?;
     assert_eq!(
         value["word_pairs"]["observations"][0],
@@ -96,7 +101,7 @@ fn every_exclusion_round_trips_without_inventing_a_gap() -> TestResult {
                 ..sample()?
             })?;
             let chunk = ObservationChunk::decode(LEGACY)?.with_word_pairs(pairs)?;
-            assert_eq!(ObservationChunk::decode(&chunk.encode())?, chunk);
+            assert_eq!(ObservationChunk::decode(&chunk.encode()?)?, chunk);
         }
     }
     Ok(())
@@ -157,7 +162,7 @@ fn maximum_target_keeps_all_repeated_letter_opportunities() -> TestResult {
     }
     assert_eq!(pairs.observations().len(), 4095);
     let chunk = ObservationChunk::decode(LEGACY)?.with_word_pairs(pairs)?;
-    let bytes = chunk.encode();
+    let bytes = chunk.encode()?;
     println!("4095 repeated-letter transitions: {} bytes", bytes.len());
     assert_eq!(ObservationChunk::decode(&bytes)?, chunk);
     Ok(())

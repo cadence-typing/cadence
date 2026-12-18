@@ -1,7 +1,8 @@
 //! Encoding 2: ordered, bounded within-word first outcomes (#112).
 //! Pure wire types. No inference from legacy totals, scoring, or selection.
 
-use serde_json::{Value, json};
+use serde::{Serialize, Serializer};
+use serde_json::Value;
 
 use super::invalid;
 use crate::{CoreError, Micros, TextUnitIndex, TrainingChar, WordId};
@@ -129,25 +130,36 @@ pub struct WordPair {
     pub outcome: Outcome,
 }
 
-impl WordPair {
-    fn encode(self) -> Value {
+impl Serialize for WordPair {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::Error;
         let [a, b] = self.target;
-        let pair: String = [a.get(), b.get()].into_iter().collect();
-        let result = match self.outcome {
-            Outcome::Timed(gap) => json!(gap.as_us()),
-            Outcome::Excluded(reason) => json!(reason.key()),
-        };
-        json!([
+        let ascii = |unit: TrainingChar| u8::try_from(unit.get()).map_err(S::Error::custom);
+        let bytes = [ascii(a)?, ascii(b)?];
+        let pair = core::str::from_utf8(&bytes).map_err(S::Error::custom)?;
+        (
             self.position.get(),
             pair,
             self.word.id.get(),
             self.word.start.get(),
             self.word.last.get(),
             self.role.key(),
-            result
-        ])
+            self.outcome,
+        )
+            .serialize(serializer)
     }
+}
 
+impl Serialize for Outcome {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Timed(gap) => serializer.serialize_u64(gap.as_us()),
+            Self::Excluded(reason) => serializer.serialize_str(reason.key()),
+        }
+    }
+}
+
+impl WordPair {
     fn decode(row: &Value) -> Result<Self, CoreError> {
         let bad = || invalid("malformed word transition");
         let [pos, pair, id, start, last, role, result] = row.as_array().ok_or_else(bad)?.as_slice()
@@ -269,16 +281,6 @@ impl WordPairs {
         }
         self.observations.push(pair);
         Ok(())
-    }
-
-    pub(super) fn encode(&self) -> Value {
-        let rows: Vec<_> = self
-            .observations
-            .iter()
-            .copied()
-            .map(WordPair::encode)
-            .collect();
-        json!({"ceiling_us": self.ceiling.as_us(), "observations": rows})
     }
 
     pub(super) fn decode(value: &Value) -> Result<Self, CoreError> {

@@ -50,7 +50,7 @@ fn save(id: u64, extended: bool) -> Result<Checkpoint, Box<dyn std::error::Error
             .pop()
             .ok_or("missing chunk")?
             .with_word_pairs(pairs)?;
-        batch.chain = chain(GENESIS, chunk.digest());
+        batch.chain = chain(GENESIS, chunk.digest()?);
         batch.chunks.push(chunk);
     }
     Ok(Checkpoint::new(
@@ -74,12 +74,12 @@ fn migration_preserves_old_bytes_and_mixed_backup_export_and_replay() -> TestRes
         store
             .connection
             .execute("UPDATE schema_info SET version=7", [])?;
-        store.session_chunks(old.key.session)?[0].encode()
+        store.session_chunks(old.key.session)?[0].encode()?
     };
     let mut store = ProgressStore::open_in(source.path())?;
     assert_eq!(crate::schema::inspect(&store.connection)?, SUPPORTED_SCHEMA);
     assert!(!store.apply_checkpoint(&old)?.created);
-    assert_eq!(store.session_chunks(old.key.session)?[0].encode(), bytes);
+    assert_eq!(store.session_chunks(old.key.session)?[0].encode()?, bytes);
     assert!(store.apply_checkpoint(&new)?.created);
     assert!(!store.apply_checkpoint(&new)?.created);
     let batch = store.session_chunks(new.key.session)?;
@@ -97,7 +97,10 @@ fn migration_preserves_old_bytes_and_mixed_backup_export_and_replay() -> TestRes
     ProgressStore::restore(target.path(), &backup)?;
     let reopened = ProgressStore::open_in(target.path())?;
     assert_eq!(reopened.session_history()?, store.session_history()?);
-    assert_eq!(reopened.session_chunks(old.key.session)?[0].encode(), bytes);
+    assert_eq!(
+        reopened.session_chunks(old.key.session)?[0].encode()?,
+        bytes
+    );
     assert_eq!(reopened.session_chunks(new.key.session)?, batch);
     let file = target.path().join("mixed.json");
     reopened.export_to(&file)?;
@@ -125,7 +128,7 @@ fn exercises(id: u64, count: u64) -> Result<Checkpoint, Box<dyn std::error::Erro
     for seq in 1..=count {
         let mut next = template.clone();
         next.seq = seq;
-        batch.chain = chain(batch.chain, next.digest());
+        batch.chain = chain(batch.chain, next.digest()?);
         batch.chunks.push(next);
     }
     batch.through = count;
