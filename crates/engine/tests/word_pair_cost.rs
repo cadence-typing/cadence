@@ -52,7 +52,13 @@ fn all_second_positions_fit_without_growth_on_admission() -> Result<(), Box<dyn 
     assert_eq!(growth.reallocations, 0);
     assert_eq!(batch.observations().len(), usize::try_from(last.get())?);
     let legacy_bytes = base.encode()?.len();
+    let legacy_cost = hash_and_clone(&base)?;
     let chunk = base.with_word_pairs(batch)?;
+    assert_eq!(
+        hash_and_clone(&chunk)?,
+        legacy_cost,
+        "neither hashing nor retrying should allocate per observation"
+    );
     let bytes = chunk.encode()?;
     eprintln!(
         "{} transitions: {} reserved bytes, {} allocations during append, {} encoded bytes (totals-only: {legacy_bytes})",
@@ -71,6 +77,13 @@ fn all_second_positions_fit_without_growth_on_admission() -> Result<(), Box<dyn 
         "non-closing key grew from {short} to {long} bytes"
     );
     Ok(())
+}
+
+fn hash_and_clone(chunk: &ObservationChunk) -> Result<usize, cadence_core::CoreError> {
+    let region = Region::new(GLOBAL);
+    let retry = std::hint::black_box(chunk.clone());
+    std::hint::black_box(retry.digest()?);
+    Ok(region.change().bytes_allocated)
 }
 
 fn through_reducer(length: usize) -> Result<usize, Box<dyn std::error::Error>> {
