@@ -75,7 +75,15 @@ Only replace a target word in the policy’s named `target_maximum_band` with an
 
 `c` on Today or Progress opens the same read-only pair report. Escape goes back without altering the plan. Only a report with prepared teaching or check material offers Enter to practise in the daily routine; otherwise explain what is missing. Enter on Today itself always starts ordinary practice. The reducer owns this choice. Build the alternative words list once before input, keeping the ordinary one. Exchange the lists on explicit acceptance only. When the proved cycle reports the first wrap, restore the ordinary list; the wrap must not reissue a labelled check. No lesson slot, matching or timing calculation in a widget. Both key and action delivery use the same command table.
 
+### Planner and startup adapter (#113)
+
+Freeze the ordinary plan first, including its RNG draws. Index the current winning direction in the selected familiarity band once at startup, retaining one matching second position per word in corpus order. Shuffle this private list with the plan seed; do not advance the ordinary RNG. Treat every ordinary planned word (including warm-up), the lesson's actual used IDs and queued due words as unavailable to the additional draw. For a fresh candidate the prior target count is zero and the repeat gap has no previous block. Check these facts with the normal quota and gap rules. Count existing ownership including the untouched suffix of the block. Only swap a target after the proved slot rule approves it; keep every other word and the original budget. Bound per-slot scans by `maximum_candidates_per_slot`; a refusal is ordinary practice, not a reason to search unboundedly. Show a reason even when no suitable material remains.
+
+Use the same `Material` identities and writer-side projection in live, replay and headless daily startup. The age horizon is `learning.history_sessions`, **not** `max(history_sessions, prose_no_repeat_sessions)` even though the broader startup read serves both. Do not attach a report to an explicit track, standalone pack or unchosen layout.
+
 ## Decision log
+
+2026-12-18 — Accepted the #113 prebuilt alternate-list adapter. A stricter exclusion of the whole ordinary plan preserves later repeats and FIFO reviews without a second planning pass. Verify seeded replay, no-keypad and both short and default budgets, due transfer protection and exhausted material.
 
 2026-12-18 — Accepted the #113 report interaction and one-pass presentation. Reuse the existing practice start and cycle; this is command routing and presentation, not a new lesson selection rule. Show the clean denominator independently of attempts, including zero.
 
