@@ -109,7 +109,7 @@ mod tests {
             PlannedExercise::plain(validate_target("go home", Layout::Us)?, ExerciseKind::Words);
         plan.words = vec![slot(1, Lane::Review)?, slot(2, Lane::Target)?];
         learning.enqueue(WordId::new(3)?, validate_target("follow", Layout::Us)?);
-        let units = learning.open(&plan)?;
+        let units = learning.open(&plan, cadence_trainer::Phase::AdaptiveWords)?;
         assert_eq!(units, validate_target("follow home", Layout::Us)?);
         let [first, second] = learning.words.as_slice() else {
             return Err("expected two words".into());
@@ -135,7 +135,10 @@ mod tests {
             Some(validate_target("home", Layout::Us)?.as_slice())
         );
         assert_eq!(plan.words, [slot(1, Lane::Review)?, slot(2, Lane::Target)?]);
-        assert_eq!(learning.open(&plan)?, plan.units);
+        assert_eq!(
+            learning.open(&plan, cadence_trainer::Phase::AdaptiveWords)?,
+            plan.units
+        );
         assert_eq!(learning.words[1].served.start, position(3)?);
         Ok(())
     }

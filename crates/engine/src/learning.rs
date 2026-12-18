@@ -5,6 +5,7 @@
 //! the moment it is typed and is never rewritten by a later correction.
 //! Clean intervals use active time, so pauses never count as hesitation;
 //! the hesitation ceiling excludes long gaps from the learner model only.
+mod pairs;
 mod words;
 
 use std::borrow::Cow;
@@ -12,21 +13,13 @@ use std::collections::{BTreeMap, VecDeque};
 use words::OpenWord;
 
 use cadence_core::alphabet::TrainingChar;
-use cadence_core::learning::{KeyLane, SessionLearning, Skill, SkillKey};
+use cadence_core::chunks::word_pairs::WordPairs;
+use cadence_core::learning::SessionLearning;
 use cadence_core::ledger::Slot;
-use cadence_core::{CoreError, Micros, WordId, evidence, queue, slots};
+use cadence_core::{CoreError, WordId, evidence::Anchor, queue, slots};
 use cadence_trainer::{Adaptation, ExerciseKind, Lane, PlannedExercise, PlannedWord, WordSpan};
 
 use super::invalid;
-
-/// The last clean first attempt, for the next transition's interval.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct KeyMark {
-    position: usize,
-    active: Micros,
-    /// The timing segment it was typed in (`TimingSegments::segment_ordinal`).
-    segment: u64,
-}
 
 /// A missed word waiting to be served again this session.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,7 +33,9 @@ struct Reinforcement {
 pub(super) struct Learning {
     pub(super) evidence: SessionLearning,
     adaptation: Adaptation,
-    mark: Option<KeyMark>,
+    mark: Anchor,
+    /// Only the open adaptive words exercise, not closing review or warm-up.
+    pairs: Option<WordPairs>,
     queue: VecDeque<Reinforcement>,
     served: BTreeMap<WordId, u32>,
     /// Word slots of the open exercise after any substitution.
@@ -97,10 +92,11 @@ impl ChunkLog {
 
     /// Cuts the evidence added since the last close as the next chunk; a
     /// close that added nothing cuts none.
-    pub(super) fn cut(
+    fn cut(
         &mut self,
         track: cadence_core::progress::Track,
         evidence: &SessionLearning,
+        pairs: Option<WordPairs>,
     ) -> Result<(), CoreError> {
         let seq = self
             .through
@@ -108,13 +104,17 @@ impl ChunkLog {
             .ok_or(CoreError::ArithmeticOverflow {
                 operation: "observation chunk sequence",
             })?;
-        let chunk =
+        let mut chunk =
             cadence_core::chunks::ObservationChunk::between(seq, track, evidence, &self.closed)?;
+        if let Some(batch) = pairs.filter(|batch| !batch.observations().is_empty()) {
+            chunk = chunk.with_word_pairs(batch)?;
+        }
         self.closed = evidence.clone();
         if chunk.skills.is_empty()
             && chunk.words.is_empty()
             && chunk.passages.is_empty()
             && chunk.reinforced == 0
+            && chunk.word_pairs().is_none()
         {
             return Ok(());
         }
@@ -166,7 +166,8 @@ impl Learning {
             chunks: ChunkLog::new(&evidence),
             evidence,
             adaptation,
-            mark: None,
+            mark: Anchor::Break,
+            pairs: None,
             queue: VecDeque::with_capacity(adaptation.reinforcement_capacity),
             served: BTreeMap::new(),
             words: Vec::new(),
@@ -183,89 +184,16 @@ impl Learning {
         }
     }
 
-    /// Forgets the timing anchor (deletion or a new exercise).
-    pub(super) fn break_timing(&mut self) {
-        self.mark = None;
+    pub(super) fn cut(&mut self, track: cadence_core::progress::Track) -> Result<(), CoreError> {
+        self.chunks.cut(track, &self.evidence, self.pairs.take())
     }
 
-    /// Records a first attempt at `position` of `target`, typed at `active`
-    /// in timing segment `segment`; `previous` is the first outcome of the
-    /// position before it.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "one call site passes the ledger facts the kernel decides from"
-    )]
-    pub(super) fn first_attempt(
-        &mut self,
-        target: &[TrainingChar],
-        position: usize,
-        matched: bool,
-        previous: Slot,
-        active: Micros,
-        segment: u64,
-        lane: KeyLane,
-    ) -> Result<(), CoreError> {
-        let unit = *target
-            .get(position)
-            .ok_or_else(|| invalid("first attempt beyond target"))?;
-        self.evidence.observe_skill(
-            SkillKey {
-                lane,
-                skill: Skill::Unit(unit),
-            },
-            !matched,
-            None,
-        )?;
-        if let Some(previous_unit) = position.checked_sub(1).and_then(|p| target.get(p)) {
-            // The kernel decides both (L-02, L-03): the transition is
-            // correct only if both keys were, and its interval is a sample
-            // only when adjacent, matched, unpaused, positive and in range.
-            let anchor = self.mark.map_or(
-                evidence::Mark {
-                    present: false,
-                    position: 0,
-                    active_us: 0,
-                    segment: 0,
-                },
-                |mark| evidence::Mark {
-                    present: true,
-                    position: mark.position,
-                    active_us: mark.active.as_us(),
-                    segment: mark.segment,
-                },
-            );
-            let interval = match evidence::clean_interval(
-                anchor,
-                position,
-                matched,
-                active.as_us(),
-                segment,
-                self.adaptation.hesitation_ceiling.as_us(),
-            ) {
-                evidence::Interval::Timed(gap) => Some(Micros::from_us(gap)),
-                evidence::Interval::NoAnchor
-                | evidence::Interval::NotAdjacent
-                | evidence::Interval::Error
-                | evidence::Interval::CrossesPause
-                | evidence::Interval::Unresolved
-                | evidence::Interval::Backward
-                | evidence::Interval::AboveCeiling => None,
-            };
-            self.evidence.observe_skill(
-                SkillKey {
-                    lane,
-                    skill: Skill::Bigram(*previous_unit, unit),
-                },
-                !evidence::pair_first_correct(previous, matched),
-                interval,
-            )?;
-        }
-        self.mark = matched.then_some(KeyMark {
-            position,
-            active,
-            segment,
-        });
-        Ok(())
+    pub(super) fn break_timing(&mut self) {
+        self.mark = Anchor::Break;
+    }
+
+    pub(super) fn edit_timing(&mut self) {
+        self.mark = Anchor::Edited;
     }
 
     /// Prepares the target for `exercise`, substituting queued missed words
@@ -273,10 +201,18 @@ impl Learning {
     pub(super) fn open(
         &mut self,
         exercise: &PlannedExercise,
+        phase: cadence_trainer::Phase,
     ) -> Result<Vec<TrainingChar>, CoreError> {
         let mut slots = Cow::Borrowed(exercise.words.as_slice());
         let units = self.open_slots(exercise, &mut slots)?;
         self.words = OpenWord::resolve(&slots, &units)?;
+        self.pairs = match (phase, self.words.last()) {
+            (cadence_trainer::Phase::AdaptiveWords, Some(last)) => Some(WordPairs::for_exercise(
+                self.adaptation.hesitation_ceiling,
+                last.served.last,
+            )?),
+            _ => None,
+        };
         // Count servings after substitution: what the learner sees (#7).
         self.served_before.clear();
         for slot in &self.words {
@@ -292,7 +228,7 @@ impl Learning {
         exercise: &PlannedExercise,
         slots: &mut Cow<'_, [PlannedWord]>,
     ) -> Result<Vec<TrainingChar>, CoreError> {
-        self.mark = None;
+        self.break_timing();
         self.substituted = false;
         if numeric(exercise.kind) {
             return Ok(self.open_numeric(exercise));
@@ -475,7 +411,7 @@ impl Learning {
         exercise: &PlannedExercise,
         ledger: &cadence_core::ledger::AttemptLedger,
     ) -> Result<(), CoreError> {
-        self.mark = None;
+        self.break_timing();
         if numeric(exercise.kind) {
             self.close_numeric(ledger)?;
         }

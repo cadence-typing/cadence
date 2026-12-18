@@ -62,6 +62,9 @@ impl Engine {
 
     /// Pauses running practice for `reason`; an existing pause keeps its reason.
     pub(super) fn pause_for(&mut self, at: MonoTick, reason: PauseReason) -> Result<(), CoreError> {
+        if reason == PauseReason::PasteRejected && self.screen == Screen::Practice {
+            self.learning.break_timing();
+        }
         // Focus loss or a paste during a stall takes over its reason, so
         // the late acknowledgement does not resume this pause (#51).
         if self.session_state == SessionState::Paused

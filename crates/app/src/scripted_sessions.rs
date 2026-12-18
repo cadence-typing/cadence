@@ -173,10 +173,44 @@ fn sessions(profile: &std::path::Path) -> Result<(), Box<dyn std::error::Error>>
         60,
         crate::session::practice_basis(&options, Some(options.layout)),
     )?;
+    check_reopened_pairs(&store)?;
     assert_eq!(after.probes.shown.len(), 1);
     assert_eq!(after.probes.completed_with_prose_since, 0);
     assert_eq!(probes, 1, "{summary:#?}");
     assert!(raised && lowered, "{summary:#?}");
+    Ok(())
+}
+
+/// Walk actual durable chunks, not a recomputation from the aggregate counts.
+fn check_reopened_pairs(store: &ProgressStore) -> Result<(), Box<dyn std::error::Error>> {
+    use cadence_core::chunks::word_pairs::{Exclusion, Outcome, Role};
+    let mut daily = 0;
+    let mut with_misses = 0;
+    for session in store.session_history()? {
+        let mut timed = false;
+        let mut missed = false;
+        let mut observed = false;
+        store.visit_word_samples(session.checkpoint.key, |sample| {
+            let pair = sample.pair();
+            assert_eq!(pair.role, Role::Ordinary);
+            assert_eq!(sample.session(), session.checkpoint.key.session);
+            assert!(pair.position > pair.word.start && pair.position <= pair.word.last);
+            observed = true;
+            timed |= matches!(pair.outcome, Outcome::Timed(_));
+            missed |= pair.outcome == Outcome::Excluded(Exclusion::Miss);
+            Ok(())
+        })?;
+        if session.checkpoint.progress.pack_digest.is_some() {
+            assert!(!observed, "a pack left word coaching samples");
+        } else {
+            assert!(timed, "daily word gaps missing after restart");
+            daily += 1;
+            if missed {
+                with_misses += 1;
+            }
+        }
+    }
+    assert_eq!((daily, with_misses), (8, 1));
     Ok(())
 }
 
