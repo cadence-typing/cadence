@@ -54,6 +54,7 @@ impl Engine {
             setup: self.setup_view(),
             commands: self.commands(),
             help: self.help_view(),
+            pair_report: self.pair_view(),
             destination: self.destination_view(),
             key_guide,
             content_note: match self.content_class {
@@ -235,6 +236,17 @@ impl Engine {
         }
         let words = &self.learning.words;
         let mut parts = Vec::new();
+        if let Some(mark) = exercise.words.iter().find_map(|word| word.designation) {
+            use cadence_core::chunks::word_pairs::Role;
+            let purpose = match mark.role {
+                Role::Baseline => "Baseline check",
+                Role::Drill => "Pair practice",
+                Role::FollowUp => "Later check",
+                Role::Ordinary => "Words",
+            };
+            let [a, b] = mark.target;
+            parts.push(format!("{purpose} · {}{}", a.get(), b.get()));
+        }
         let mut focus: Vec<String> = Vec::new();
         for word in words {
             if let Some(key) = word.focus {

@@ -44,7 +44,15 @@ fn lengths() -> &'static [i64] {
     }
 }
 
-/// Where the learner is outside practice, and the help overlay.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum Panel {
+    #[default]
+    None,
+    Help,
+    Pair,
+}
+
+/// Where the learner is outside practice, and the overlay.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) struct Navigation {
     destination: Destination,
@@ -52,7 +60,7 @@ pub(crate) struct Navigation {
     track: usize,
     /// Index into the offered lengths (the shortest by default).
     length: usize,
-    help: bool,
+    panel: Panel,
 }
 
 const fn cycle(index: usize, len: usize, forward: bool) -> usize {
@@ -83,11 +91,18 @@ impl crate::Engine {
                     .is_ok_and(|track| track == cadence_core::progress::Track::Numpad),
             pause_reason: self.pause_reason,
             destination: self.navigation.destination,
-            help: self.navigation.help,
+            help: self.navigation.panel == Panel::Help,
+            pair_report: self.coaching.is_some(),
             overlay: if self.setup.is_some() {
                 crate::commands::Overlay::Setup
             } else if self.settings.is_open() {
                 crate::commands::Overlay::Settings
+            } else if self.navigation.panel == Panel::Pair {
+                if self.can_practise_pair() {
+                    crate::commands::Overlay::PairOffer
+                } else {
+                    crate::commands::Overlay::PairRead
+                }
             } else {
                 crate::commands::Overlay::None
             },
@@ -115,12 +130,19 @@ impl crate::Engine {
 
     /// The bindings help lists: those of the state beneath it.
     pub(crate) fn help_view(&self) -> Option<&'static [Binding]> {
-        self.navigation.help.then(|| {
+        (self.navigation.panel == Panel::Help).then(|| {
             bindings_for(CommandState {
                 help: false,
                 ..self.command_state()
             })
         })
+    }
+
+    pub(crate) fn pair_view(&self) -> Option<std::sync::Arc<crate::coaching::Report>> {
+        self.coaching
+            .as_ref()
+            .filter(|_| self.navigation.panel == Panel::Pair)
+            .map(|choice| choice.report.clone())
     }
 
     pub(crate) fn destination_view(&self) -> DestinationView {
@@ -217,7 +239,28 @@ impl crate::Engine {
                     self.progress.begin(t.job);
                 }
             }
-            Action::Help => self.navigation.help = !self.navigation.help,
+            Action::Help => {
+                self.navigation.panel = if self.navigation.panel == Panel::Help {
+                    Panel::None
+                } else {
+                    Panel::Help
+                }
+            }
+            Action::PairReport => {
+                self.navigation.panel = if self.navigation.panel == Panel::Pair {
+                    Panel::None
+                } else {
+                    Panel::Pair
+                }
+            }
+            Action::BeginCoached => {
+                if self.viewport == ViewportState::Usable {
+                    self.accept_pair()?;
+                    self.navigation.panel = Panel::None;
+                    self.navigation.destination = Destination::Today;
+                    t.outcome = self.begin_today(at)?;
+                }
+            }
             Action::Settings => {
                 if self.settings_openable() {
                     // A reopened overlay is a new requester: a late answer

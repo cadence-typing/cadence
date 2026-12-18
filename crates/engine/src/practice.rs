@@ -344,6 +344,9 @@ impl Engine {
         // exercise, or the first again when the list is exhausted.
         let advance = cycle_advance(self.exercise_index, count);
         self.exercise_index = advance.next;
+        if advance.wrapped && !self.list_wrapped {
+            self.restore_ordinary_words();
+        }
         self.list_wrapped = self.list_wrapped || advance.wrapped;
         self.open_exercise(at)?;
         self.mark_due();

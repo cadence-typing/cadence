@@ -51,6 +51,7 @@ fn every_command_is_reachable_by_its_keys() {
                         enter_submits,
                         pause_reason: reason,
                         destination,
+                        pair_report: false,
                         help,
                         overlay: cadence_engine::commands::Overlay::None,
                     };

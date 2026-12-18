@@ -29,7 +29,7 @@ pub fn paint(
 ) {
     let area = area.intersection(buffer.area);
     // Under the settings overlay every row is normal size (#79).
-    let support = if view.settings.is_some() || view.setup.is_some() {
+    let support = if view.settings.is_some() || view.setup.is_some() || view.pair_report.is_some() {
         cadence_engine::view::TextSupport::NormalOnly
     } else {
         view.text_support
@@ -63,13 +63,18 @@ pub fn paint(
         horizontal: 2,
         vertical: 1,
     });
-    let actual_text_size = match &view.screen {
-        ScreenView::Practice { .. } => {
-            crate::practice::paint(buffer, body, view, palette, &mut native)
-        }
-        ScreenView::Today { .. } | ScreenView::PhaseComplete { .. } | ScreenView::Summary => {
-            crate::stages::paint(buffer, body, view, palette, &mut native);
-            ResolvedTextSize::Normal
+    let actual_text_size = if let Some(report) = &view.pair_report {
+        crate::coaching::paint(buffer, body, report, palette);
+        ResolvedTextSize::Normal
+    } else {
+        match &view.screen {
+            ScreenView::Practice { .. } => {
+                crate::practice::paint(buffer, body, view, palette, &mut native)
+            }
+            ScreenView::Today { .. } | ScreenView::PhaseComplete { .. } | ScreenView::Summary => {
+                crate::stages::paint(buffer, body, view, palette, &mut native);
+                ResolvedTextSize::Normal
+            }
         }
     };
     if let Some(help) = view.help {

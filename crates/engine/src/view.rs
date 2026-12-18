@@ -444,6 +444,8 @@ pub struct PreparedView {
     pub destination: DestinationView,
     /// The Progress destination, when selected (#81).
     pub progress: Option<crate::progress::ProgressView>,
+    /// Open daily pair comparison; absent during practice.
+    pub pair_report: Option<std::sync::Arc<crate::coaching::Report>>,
     /// A pack session's results caption (#85): imported text and code are
     /// never compared with standard practice.
     pub content_note: Option<&'static str>,
