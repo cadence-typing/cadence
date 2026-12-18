@@ -1,10 +1,14 @@
-//! Bounded storage and order statistics for one already matched word-pair
-//! bucket (#112). The trainer supplies the session horizon, eligibility and
-//! context; this module neither chooses a target nor makes a comparison.
+//! Bounded word-pair evidence and order statistics (#112, #113). The caller
+//! supplies live rows in durable order and their measured word contexts.
+//! The kernel owns eligibility, selection and comparisons.
 
+mod lessons;
 mod peers;
 mod scope;
-pub use cadence_kernel::transition::{Policy, Sample, Signal, Support, Target, prefer, signal};
+pub use cadence_kernel::transition::{
+    Policy, Sample, Signal, Support, Target, Verdict, prefer, signal,
+};
+pub use lessons::{Lesson, Side, WordHistory, WordQuery};
 pub use peers::{Comparison, OrdinaryContext};
 pub use scope::{WordContext, WordMeasurement};
 

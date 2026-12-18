@@ -1,6 +1,9 @@
 #![cfg(test)]
 //! #113: compare the pooled rank index with direct filtering and sorting.
 
+#[path = "word_peers/checks.rs"]
+mod checks;
+
 use std::collections::BTreeSet;
 
 use cadence_core::chunks::ObservationChunk;
