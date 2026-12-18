@@ -80,6 +80,8 @@ Allocate one single-use wait state per reserved display. Only a fresh request st
 
 ## Decision log
 
+2026-12-18 — Accepted #115 index boundary. Parse only the two compiled, corpus-gated files of a shipped language. File size and row counts are fixed at build time. Index every decoded byte offset by first unit, including the last one; this is a superset, never a pair decision. The proved predicate must filter offsets before planning. Keep payloads private and omit them from diagnostics. Account for the two exact file hashes separately from each stable item ID; sorting by full ID, not TSV order, precedes tie draws. The offline corpus checker remains responsible for structural template review and coverage.
+
 2026-12-18 — Split #124 language rotation into a completion filter and a setting resolver so interrupted, synthetic and standalone facts can be tested independently. The integrated template supplies ordered minimum and residual seconds to the existing allocator. `contributes` is an additional partition guard, not a replacement for existing per-track eligibility.
 
 2026-12-18 — Accepted the #115 bounded fold, at-offset semantics and single-use wait contract before implementation. Boundaries, role leaks, stale receipts, early and duplicate reveals require negative controls.
