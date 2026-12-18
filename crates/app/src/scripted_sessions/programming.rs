@@ -12,6 +12,83 @@ use std::path::Path;
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
 const DAY: i64 = 20_500;
 
+#[test]
+fn standalone_code_cannot_move_due_words_pace_or_the_eighth_probe() -> TestResult {
+    use cadence_core::progress::ContentClass;
+    use std::cell::RefCell;
+    let control = tempfile::tempdir()?;
+    let extra = tempfile::tempdir()?;
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    let mut options = Options::defaults();
+    options.minutes = Some(5);
+    let basis = session::practice_basis(&options, Some(options.layout));
+    let read = |dir: &Path| {
+        ProgressStore::open_in(dir)?.bootstrap_for(policy.learning.history_window(), basis)
+    };
+    for seed in 1..=7 {
+        options.seed = Some(seed);
+        for dir in [control.path(), extra.path()] {
+            let mut run = start(dir, &material, &policy, &options, DAY)?;
+            play(&mut run, |keys, _, _| seed == 7 && keys.is_multiple_of(8))?;
+        }
+    }
+    let reference = read(control.path())?;
+    assert_eq!(reference.probes.completed_with_prose_since, 7);
+    for (language, track) in [
+        (Language::Rust, Track::CodeRust),
+        (Language::Shell, Track::CodeShell),
+    ] {
+        options.pack = Some(crate::cli::PackChoice::Coach(language));
+        let mut run = start(extra.path(), &material, &policy, &options, DAY)?;
+        let view = run.engine.prepare(MonoTick::from_us(run.now));
+        assert_eq!(view.phases.len(), 1);
+        assert_eq!(view.phases[0].seconds, 300);
+        assert!(!view.learning.probe_today);
+        assert!(view.learning.goals.is_empty() && view.learning.focus.is_empty());
+        play(&mut run, |key, _, _| key.is_multiple_of(13))?;
+        let history = run.store.session_history()?;
+        let progress = &history
+            .last()
+            .ok_or("missing coached pack")?
+            .checkpoint
+            .progress;
+        assert_eq!(progress.content_class, ContentClass::Code);
+        assert_eq!(progress.active_micros, 300_000_000);
+        assert_eq!(progress.status, ProgressStatus::Completed);
+        assert_eq!(progress.tracks.len(), 1);
+        let score = &progress.tracks[0];
+        assert_eq!(score.track, track);
+        assert!(score.deletions > 0 && score.first_correct < score.first_attempted);
+        drop(run);
+        let after = read(extra.path())?;
+        assert_eq!(after.learner, reference.learner);
+        assert_eq!(after.pace_recent, reference.pace_recent);
+        assert_eq!(after.pace_targets, reference.pace_targets);
+        assert_eq!(after.probes, reference.probes);
+        assert_eq!(after.prior_language, None);
+    }
+    options.pack = None;
+    options.seed = Some(8);
+    let targets = |dir: &Path| -> TestResult<_> {
+        let mut run = start(dir, &material, &policy, &options, DAY + 1)?;
+        let view = run.engine.prepare(MonoTick::from_us(run.now));
+        assert!(view.learning.probe_today);
+        let prompts = RefCell::new(Vec::new());
+        play(&mut run, |_, c, phase| {
+            prompts.borrow_mut().push((phase.to_owned(), c));
+            false
+        })?;
+        Ok((
+            view.learning.goals,
+            view.learning.focus,
+            prompts.into_inner(),
+        ))
+    };
+    assert_eq!(targets(control.path())?, targets(extra.path())?);
+    Ok(())
+}
+
 fn start(
     dir: &Path,
     material: &Material,
