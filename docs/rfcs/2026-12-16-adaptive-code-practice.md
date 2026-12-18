@@ -106,7 +106,13 @@ Schema 9 encoding 3 is additive. Neither encoding 1 nor 2 changes. One immutable
 
 The actual reducer uses the same `observe` once, with the same scoring ledger, anchors and timing rules. Preallocate for the validated exercise before its first key and share the frozen delta on retries. A run of mixed practice is not a check. Chronology, decoded material lookup, relative offsets, byte serialization and digest construction are tested plumbing. Recommendation, timing selection and gain decisions stay in the proved kernel.
 
+### Standalone entry (#116)
+
+Resolve `--coach` and `--pack` into one typed selection after parsing, before profile or terminal startup. Reject duplicate options and `--track` conflicts. Allocate the whole supported duration to a single programming track, with no ordinary review fallback, target, probe or pace goal. Only a standalone one-track programming summary may show its code rate as the headline. The ordinary headline of a mixed session still excludes code. Keep the plain pack digest as the pack identifier, with independent bank identities in encoding 3. `hello` scenarios `coach-rust` and `coach-shell` select this same real plan using the fixture clock and profile's settings. No synthetic session can retire live checks. Keep `--pack` alone on its existing planner.
+
 ## Decision log
+
+2026-12-18 — Accepted standalone composition for #116: the explicit duration belongs to one programming phase. The wire-v1 scenario selects inputs, not a separate practice path.
 
 2026-12-18 — Accepted encoding 3 for #116. Bind the actual shipped material, not a seed or proposed offset. Ordered outcomes alone suffice to recover the opportunities against the exact compiled revision. Keep unknown revisions as history, never as fresh evidence.
 
