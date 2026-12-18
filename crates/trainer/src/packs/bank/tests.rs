@@ -1,5 +1,7 @@
 use super::*;
 
+mod selection;
+
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 // Adversarial decoding fixtures, not shipped material. Include an overlap,
