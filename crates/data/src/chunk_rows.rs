@@ -118,15 +118,29 @@ pub(crate) fn load(
     connection: &Connection,
     session: i64,
 ) -> Result<Vec<ObservationChunk>, StoreError> {
+    let mut chunks = Vec::new();
+    visit(connection, session, |chunk| {
+        chunks.push(chunk);
+        Ok(())
+    })?;
+    Ok(chunks)
+}
+
+/// Decode a single exercise at a time, in durable order. The primary key
+/// makes a checkpoint retry invisible to this projection.
+pub(crate) fn visit(
+    connection: &Connection,
+    session: i64,
+    mut consume: impl FnMut(ObservationChunk) -> Result<(), StoreError>,
+) -> Result<(), StoreError> {
     let mut statement = connection.prepare_cached(
         "SELECT payload,digest,chunk_seq,track FROM observation_chunks WHERE session_id=?1 ORDER BY chunk_seq",
     )?;
     let mut rows = statement.query([session])?;
-    let mut chunks = Vec::new();
     while let Some(row) = rows.next()? {
-        chunks.push(decode_row(row)?);
+        consume(decode_row(row)?)?;
     }
-    Ok(chunks)
+    Ok(())
 }
 
 /// Appends a checkpoint's chunks and folds the new ones into the derived

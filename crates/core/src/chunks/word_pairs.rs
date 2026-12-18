@@ -191,7 +191,7 @@ pub struct WordPairs {
 }
 
 impl WordPairs {
-    /// Begin an exercise with its configured timing ceiling.
+    /// Start a batch when the number of observations is not known, e.g. on decode.
     ///
     /// # Errors
     /// A zero ceiling is not a measurement policy.
@@ -203,6 +203,25 @@ impl WordPairs {
             ceiling,
             observations: Vec::new(),
         })
+    }
+
+    /// Reserve once when opening the actual, post-substitution exercise.
+    /// Every possible second position fits: the final zero-based offset
+    /// equals the maximum number of pairs. No growth during key admission.
+    ///
+    /// # Errors
+    /// Reject zero ceiling or insufficient capacity before practice starts.
+    pub fn for_exercise(ceiling: Micros, last: TextUnitIndex) -> Result<Self, CoreError> {
+        let mut pairs = Self::new(ceiling)?;
+        let full = || CoreError::CapacityExhausted {
+            limit: "word transition batch",
+        };
+        let count = usize::try_from(last.get()).map_err(|_wide| full())?;
+        pairs
+            .observations
+            .try_reserve_exact(count)
+            .map_err(|_capacity| full())?;
+        Ok(pairs)
     }
 
     /// The ceiling against which gaps were admitted.

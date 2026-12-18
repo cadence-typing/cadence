@@ -529,6 +529,44 @@ impl ProgressStore {
         crate::chunk_rows::load(&self.connection, sql_integer(session.get(), "session_id")?)
     }
 
+    /// Stream one already selected session into a private rebuild, in exercise
+    /// and target order, without materialising the session's chunk history.
+    /// No inference from legacy totals. Publish the rebuild only on success.
+    ///
+    /// # Errors
+    /// Missing or stale checkpoint, invalid chain, damaged payload, or an
+    /// observation the caller cannot retain. Discard the partial rebuild.
+    pub fn visit_word_samples(
+        &self,
+        key: SaveKey,
+        mut consume: impl FnMut(
+            cadence_core::word_window::WordSample,
+        ) -> Result<(), cadence_core::CoreError>,
+    ) -> Result<(), StoreError> {
+        use cadence_core::word_window::WordSample;
+        let stored = records::load_session(&self.connection, key.session)?
+            .ok_or(StoreError::StaleSequence)?;
+        if stored.checkpoint.key != key {
+            return Err(StoreError::StaleSequence);
+        }
+        let Evidence::Chunked(batch) = stored.checkpoint.evidence else {
+            return Ok(());
+        };
+        let session = sql_integer(key.session.get(), "session_id")?;
+        let corrupt = |error: cadence_core::CoreError| StoreError::Corrupt(error.to_string());
+        crate::chunk_rows::visit(&self.connection, session, |chunk| {
+            if chunk.seq > batch.through {
+                return Err(StoreError::Corrupt(
+                    "chunk past checkpoint watermark".into(),
+                ));
+            }
+            for sample in WordSample::in_chunk(key.session, &chunk).map_err(corrupt)? {
+                consume(sample).map_err(corrupt)?;
+            }
+            Ok(())
+        })
+    }
+
     /// Every chunked or legacy session's chunk and derived watermarks (#11).
     ///
     /// # Errors

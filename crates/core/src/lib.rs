@@ -42,6 +42,7 @@ pub mod slots;
 pub mod tick;
 pub mod ticket;
 pub mod units;
+pub mod word_window;
 
 pub use alphabet::{AlphabetError, Layout, TrainingChar, validate_target};
 pub use error::CoreError;

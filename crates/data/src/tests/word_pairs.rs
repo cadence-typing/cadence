@@ -115,6 +115,90 @@ fn migration_preserves_old_bytes_and_mixed_backup_export_and_replay() -> TestRes
     Ok(())
 }
 
+fn exercises(id: u64, count: u64) -> Result<Checkpoint, Box<dyn std::error::Error>> {
+    let base = save(id, true)?;
+    let Evidence::Chunked(mut batch) = base.evidence else {
+        return Err("expected chunks".into());
+    };
+    let template = batch.chunks.pop().ok_or("missing chunk")?;
+    batch.chain = GENESIS;
+    for seq in 1..=count {
+        let mut next = template.clone();
+        next.seq = seq;
+        batch.chain = chain(batch.chain, next.digest());
+        batch.chunks.push(next);
+    }
+    batch.through = count;
+    let mut progress = base.progress;
+    let track = progress.tracks.first_mut().ok_or("missing track")?;
+    let units = count.checked_mul(3).ok_or("unit count overflow")?;
+    track.first_correct = units;
+    track.first_attempted = units;
+    track.correct_attempts = units;
+    track.content_attempts = units;
+    track.deletions = 0;
+    track.overflow_attempts = 0;
+    track.correct_units = units;
+    track.active_micros = count.checked_mul(900_000).ok_or("clock overflow")?;
+    progress.active_micros = track.active_micros;
+    Ok(Checkpoint::new(
+        base.key.session,
+        base.key.sequence,
+        progress,
+        Evidence::Chunked(batch),
+    )?)
+}
+
+#[test]
+fn streamed_rebuild_matches_incremental_eviction_across_reopen_and_retries() -> TestResult {
+    use cadence_core::word_window::{PairWindow, WordSample};
+    let profile = tempfile::tempdir()?;
+    let sessions = [save(1, false)?, exercises(2, 60)?, exercises(3, 65)?];
+    let mut incremental = PairWindow::default();
+    {
+        let mut store = ProgressStore::open_in(profile.path())?;
+        for checkpoint in &sessions {
+            assert!(store.apply_checkpoint(checkpoint)?.created);
+            assert!(!store.apply_checkpoint(checkpoint)?.created);
+            let Evidence::Chunked(batch) = &checkpoint.evidence else {
+                return Err("expected chunks".into());
+            };
+            for chunk in &batch.chunks {
+                for sample in WordSample::in_chunk(checkpoint.key.session, chunk)? {
+                    incremental.append(sample)?;
+                }
+            }
+        }
+    }
+    let reopened = ProgressStore::open_in(profile.path())?;
+    let mut rebuilt = PairWindow::default();
+    let mut seen = 0;
+    for checkpoint in &sessions {
+        reopened.visit_word_samples(checkpoint.key, |sample| {
+            seen += 1;
+            rebuilt.append(sample)
+        })?;
+    }
+    assert_eq!(seen, 125);
+    assert_eq!(rebuilt, incremental);
+    assert_eq!(rebuilt.samples().len(), 100);
+    assert_eq!(
+        rebuilt
+            .samples()
+            .filter(|s| s.session() == sessions[1].key.session)
+            .count(),
+        35
+    );
+    assert_eq!(rebuilt.distribution()?.timed_sessions, 2);
+    let mut stale = sessions[2].key;
+    stale.digest = sessions[1].key.digest;
+    assert_eq!(
+        reopened.visit_word_samples(stale, |_| panic!("stale sample")),
+        Err(StoreError::StaleSequence)
+    );
+    Ok(())
+}
+
 #[test]
 fn damaged_payload_or_wrong_reader_version_cannot_replace_a_valid_profile() -> TestResult {
     let source = tempfile::tempdir()?;
