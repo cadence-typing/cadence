@@ -2,15 +2,15 @@
 rfc: 2026-12-16-personal-transition-coaching
 title: Personal transition coaching in daily practice
 status: accepted
-implementation: not-started
+implementation: in-progress
 authors: [astra]
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18
 issue: https://github.com/cadence-typing/cadence/issues/107
 milestone: 0.1.0-rc.4
 supersedes: []
 superseded_by: []
-blocked_on: [https://github.com/cadence-typing/cadence/issues/109]
+blocked_on: []
 ---
 
 # RFC: Personal transition coaching in daily practice
@@ -50,5 +50,7 @@ Progress can say “th · 3 misses in 24 tries over 3 sessions. Clean gaps: 184 
 Restore [#109](https://github.com/cadence-typing/cadence/issues/109) first. [#111](https://github.com/cadence-typing/cadence/issues/111) owns shared proofs; [#112](https://github.com/cadence-typing/cadence/issues/112) owns crash, mixed-version, eviction and cost tests. [#113](https://github.com/cadence-typing/cadence/issues/113) owns word-specific proofs, opt-in planning and 60×18 live/headless/replay journeys at five and fifteen minutes. Compare against identical seeded ordinary runs. Existing totals alone cannot distinguish a stable rhythm from a long tail; retaining a raw event stream would collect more than needed.
 
 ## Decision log
+
+2026-12-18 — Start #111 after #109 landed. Bound attempted and clean counts (including pooled peers) and contributing sessions to `u32`; adapters must refuse non-representable inputs. Use exact `u64` cross products for the two count fractions, then the existing proved `u128` fraction comparator for thresholds and ranking. A clean interval is a subset of first-correct opportunities. Require a positive median exactly for non-empty clean evidence. A valid error comparison does not need timing floors. Distinguish insufficient evidence from an observed flat result. Check identity, disjointness and local days are host facts, not elapsed-time estimates. [Public preview exit](https://github.com/cadence-typing/cadence/issues/127).
 
 2026-12-16 — Accepted under agent default. Reconstructed from #107 and #111–113 because the linked draft was unavailable. Thresholds and window are initial policy hypotheses, not efficacy claims. No unresolved owner blocker.
