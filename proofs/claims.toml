@@ -2286,7 +2286,7 @@ function = "daily_code::language"
 lean = "cadence_kernel.daily_code.language"
 theorems = ["Proofs.DailyCode.language_exact", "Proofs.DailyCode.language_total"]
 total = "Proofs.DailyCode.language_total"
-mutants = ["daily-start-shell", "daily-ignore-fixed"]
+mutants = ["daily-start-shell", "daily-ignore-fixed", "daily-skip-python", "daily-skip-typescript", "daily-expand-alternate"]
 
 [[claim]]
 crate = "cadence-kernel"
@@ -2295,7 +2295,7 @@ function = "daily_code::contributes"
 lean = "cadence_kernel.daily_code.contributes"
 theorems = ["Proofs.DailyCode.contributes_exact", "Proofs.DailyCode.contributes_total"]
 total = "Proofs.DailyCode.contributes_total"
-mutants = ["daily-pool-into-words", "daily-pool-languages"]
+mutants = ["daily-pool-into-words", "daily-pool-languages", "daily-pool-python-typescript"]
 
 [[claim]]
 crate = "cadence-kernel"
@@ -2321,8 +2321,32 @@ after = "(Mode::Daily, Origin::Complete | Origin::Interrupted, Some(next))"
 [[mutant]]
 name = "daily-start-shell"
 file = "crates/kernel/src/daily_code.rs"
-before = "Some(Language::Shell) | None => Some(Language::Rust),"
-after = "Some(Language::Shell) | None => Some(Language::Shell),"
+before = "Some(Language::Shell | Language::Python | Language::TypeScript) | None => {\n                Some(Language::Rust)"
+after = "Some(Language::Shell | Language::Python | Language::TypeScript) | None => {\n                Some(Language::Shell)"
+
+[[mutant]]
+name = "daily-skip-python"
+file = "crates/kernel/src/daily_code.rs"
+before = "Some(Language::Shell) => Some(Language::Python),"
+after = "Some(Language::Shell) => Some(Language::TypeScript),"
+
+[[mutant]]
+name = "daily-skip-typescript"
+file = "crates/kernel/src/daily_code.rs"
+before = "Some(Language::Python) => Some(Language::TypeScript),"
+after = "Some(Language::Python) => Some(Language::Rust),"
+
+[[mutant]]
+name = "daily-expand-alternate"
+file = "crates/kernel/src/daily_code.rs"
+before = "Some(Language::Shell | Language::Python | Language::TypeScript) | None => {"
+after = "Some(Language::Shell) => Some(Language::Python),\n            Some(Language::Python | Language::TypeScript) | None => {"
+
+[[mutant]]
+name = "daily-pool-python-typescript"
+file = "crates/kernel/src/daily_code.rs"
+before = "Partition::Code(Language::Python),\n                Partition::Code(Language::Python)"
+after = "Partition::Code(Language::Python),\n                Partition::Code(Language::Python | Language::TypeScript)"
 
 [[mutant]]
 name = "daily-ignore-fixed"
