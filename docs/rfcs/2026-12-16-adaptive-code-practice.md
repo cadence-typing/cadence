@@ -2,7 +2,7 @@
 rfc: 2026-12-16-adaptive-code-practice
 title: Adaptive code practice and fresh snippet checks
 status: accepted
-implementation: in-progress
+implementation: complete
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-18
@@ -10,7 +10,7 @@ issue: https://github.com/cadence-typing/cadence/issues/108
 milestone: 0.1.0-rc.5
 supersedes: []
 superseded_by: []
-blocked_on: [https://github.com/cadence-typing/cadence/issues/112]
+blocked_on: []
 ---
 
 # RFC: Adaptive code practice and fresh snippet checks

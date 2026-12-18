@@ -1,6 +1,6 @@
 # Cadence implementation and feedback-build status
 
-`0.1.0-rc.4` is an **unsigned, unpromoted development bundle**, not a
+`0.1.0-rc.5` is an **unsigned, unpromoted development bundle**, not a
 P8-qualified release: promotion to `0.1.0` needs authorized signing (#13),
 the shared Buildbot recovery gate (#14) and the owner's real-terminal
 journey (#98). Earlier commit messages overstated P0–P2 completion: passing tests,
@@ -28,7 +28,9 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 | #113 · seeded replay | `b5a95de`: [measured replay](evidence/daily-pair/README.md) at 5 and 15 minutes, raw 60×18 frames, re-seeded history and a required cold-profile divergence. 485 workspace tests. |
 | #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Adaptive sessions implemented on the RC.5 branch; main integration and publication pending. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
 
-## Programming practice · not a shipped mode
+## rc.5 · Programming practice (#128 release qualification tracked separately)
+
+Schema 9 is a one-way upgrade. Use the previous release's `cadence backup --output ~/cadence-before-code.sqlite3` before the first open. Keep the file for rollback. Restoring in a schema 9 build keeps practice available but permanently disables fresh reserved checks in that profile.
 
 - #115, #116, #124 `3556d2f`, `3cb5b55`, `8746233`: startup scopes, sealed proposals, reducer/worker delivery and separate review. [Temporary-profile evidence](evidence/programming-coach/README.md) covers both daily languages, a later-day Rust comparison, synthetic replay, exact deadline, exhaustion and rollback. 530 workspace tests, strict Clippy, formatting, perf compilation, Tauten, boundary and verify passed at `8746233`. The following entries record earlier component snapshots, not current limitations.
 
