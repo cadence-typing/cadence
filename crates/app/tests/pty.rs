@@ -192,6 +192,30 @@ fn launch_type_and_quit_restore_the_terminal() -> TestResult {
     session.finish(at)
 }
 
+/// #113: a new profile can inspect the evidence floor without committing
+/// to a session. Escape must leave the ordinary start available.
+#[test]
+fn inspect_and_decline_sparse_coaching_at_minimum_size() -> TestResult {
+    for minutes in ["5", "15"] {
+        let mut session =
+            Session::start(60, 18, &["--utc-offset", "+00:00", "--minutes", minutes])?;
+        let at = session.expect(0, b"pair coach")?;
+        session.send(b"c")?;
+        // The number line is a sparse cell diff; the headless journey
+        // checks its complete text rather than matching terminal escapes.
+        let at = session.expect(at, b"No clear pair to practise yet")?;
+        session.send(b"\x1b")?;
+        let at = session.expect(at, b"pair coach")?;
+        session.send(b"\r")?;
+        let at = session.expect(at, b"warm-up")?;
+        session.send(b"\x03")?;
+        let at = session.expect(at, b"Session review")?;
+        session.send(b"\r")?;
+        session.finish(at)?;
+    }
+    Ok(())
+}
+
 /// SIGWINCH: a resize brings a new, non-empty frame; below 60x18 practice
 /// pauses and says so, and recovers when the terminal grows again.
 #[test]
