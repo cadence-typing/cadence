@@ -263,11 +263,11 @@ impl Engine {
             .zip(exercise.words.iter().map(|w| w.id))
             .zip(self.learning.served_before.iter().copied())
             .map(|((word, planned), served_before)| {
-                let reinforcement = word.lane == Lane::Review && word.id != planned;
+                let reinforcement = word.lane == Lane::Review && word.served.id != planned;
                 label::of(label::Facts {
                     served_before,
                     reinforcement,
-                    due_review: word.due_review || (reinforcement && due_in_plan(word.id)),
+                    due_review: word.due_review || (reinforcement && due_in_plan(word.served.id)),
                     wrapped,
                     recent_passage: false,
                 })
@@ -281,12 +281,12 @@ impl Engine {
             self.ledger
                 .as_ref()
                 .map(|ledger| {
-                    ledger
-                        .target()
-                        .split(|unit| unit.get() == ' ')
+                    words
+                        .iter()
                         .zip(labels.iter())
                         .filter(|(_, label)| **label == wanted)
-                        .map(|(units, _)| units.iter().map(|unit| unit.get()).collect())
+                        .filter_map(|(word, _)| word.units(ledger.target()))
+                        .map(|units| units.iter().map(|unit| unit.get()).collect())
                         .collect()
                 })
                 .unwrap_or_default()

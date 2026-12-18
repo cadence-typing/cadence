@@ -5,7 +5,11 @@
 //! the moment it is typed and is never rewritten by a later correction.
 //! Clean intervals use active time, so pauses never count as hesitation;
 //! the hesitation ceiling excludes long gaps from the learner model only.
+mod words;
+
+use std::borrow::Cow;
 use std::collections::{BTreeMap, VecDeque};
+use words::OpenWord;
 
 use cadence_core::alphabet::TrainingChar;
 use cadence_core::learning::{KeyLane, SessionLearning, Skill, SkillKey};
@@ -40,7 +44,7 @@ pub(super) struct Learning {
     queue: VecDeque<Reinforcement>,
     served: BTreeMap<WordId, u32>,
     /// Word slots of the open exercise after any substitution.
-    pub(super) words: Vec<PlannedWord>,
+    pub(super) words: Vec<OpenWord>,
     /// Missed numeric entries waiting to return in this phase (#59);
     /// session-local, discarded at the phase's end.
     numeric: VecDeque<NumericReturn>,
@@ -270,21 +274,26 @@ impl Learning {
         &mut self,
         exercise: &PlannedExercise,
     ) -> Result<Vec<TrainingChar>, CoreError> {
-        let units = self.open_slots(exercise)?;
+        let mut slots = Cow::Borrowed(exercise.words.as_slice());
+        let units = self.open_slots(exercise, &mut slots)?;
+        self.words = OpenWord::resolve(&slots, &units)?;
         // Count servings after substitution: what the learner sees (#7).
         self.served_before.clear();
         for slot in &self.words {
-            let seen = self.seen_words.entry(slot.id).or_insert(0);
+            let seen = self.seen_words.entry(slot.served.id).or_insert(0);
             self.served_before.push(*seen);
             *seen = seen.saturating_add(1);
         }
         Ok(units)
     }
 
-    fn open_slots(&mut self, exercise: &PlannedExercise) -> Result<Vec<TrainingChar>, CoreError> {
+    fn open_slots(
+        &mut self,
+        exercise: &PlannedExercise,
+        slots: &mut Cow<'_, [PlannedWord]>,
+    ) -> Result<Vec<TrainingChar>, CoreError> {
         self.mark = None;
         self.substituted = false;
-        self.words.clone_from(&exercise.words);
         if numeric(exercise.kind) {
             return Ok(self.open_numeric(exercise));
         }
@@ -297,7 +306,7 @@ impl Learning {
             .split(|unit| unit.get() == ' ')
             .map(<[TrainingChar]>::to_vec)
             .collect();
-        if pieces.len() != self.words.len() {
+        if pieces.len() != slots.len() {
             return Err(invalid("word slots do not match the target"));
         }
         // Place each queued word with the proved
@@ -305,12 +314,12 @@ impl Learning {
         // due review first, then a broad slot; never a target slot or a due
         // review, and never a word already in the exercise (it stays queued
         // for the next exercise). Each slot is replaced at most once.
-        let mut replaced = vec![false; self.words.len()];
+        let mut replaced = vec![false; slots.len()];
         let mut waiting = VecDeque::with_capacity(self.queue.len());
         while let Some(next) = self.queue.pop_front() {
-            let present = self.words.iter().any(|slot| slot.id == next.word);
+            let present = slots.iter().any(|slot| slot.id == next.word);
             let fits = |wanted: Lane| {
-                self.words.iter().zip(&replaced).position(|(slot, done)| {
+                slots.iter().zip(&replaced).position(|(slot, done)| {
                     !done
                         && slot.lane == wanted
                         && slots::substitute(slot_lane(slot.lane), slot.due_review, present)
@@ -325,7 +334,7 @@ impl Learning {
                 continue;
             };
             let (Some(slot), Some(piece), Some(done)) = (
-                self.words.get_mut(index),
+                slots.to_mut().get_mut(index),
                 pieces.get_mut(index),
                 replaced.get_mut(index),
             ) else {
@@ -485,41 +494,27 @@ impl Learning {
         }
         let outcomes = ledger.first_outcomes();
         let flags = ledger.word_flags();
-        let mut end = 0_usize;
         for (index, word) in std::mem::take(&mut self.words).into_iter().enumerate() {
-            let length = ledger
-                .target()
-                .get(end..)
-                .and_then(|rest| rest.iter().position(|unit| unit.get() == ' '))
-                .unwrap_or_else(|| ledger.target().len().saturating_sub(end));
-            let last = end.checked_add(length).and_then(|e| e.checked_sub(1));
-            end = end
-                .checked_add(length)
-                .and_then(|e| e.checked_add(1))
-                .ok_or_else(|| invalid("word boundary overflow"))?;
-            let completed = last
-                .and_then(|position| outcomes.get(position))
-                .is_some_and(|slot| *slot != Slot::Open);
+            let last = usize::try_from(word.served.last.get())
+                .map_err(|_wide| invalid("word offset too large"))?;
+            let completed = *outcomes
+                .get(last)
+                .ok_or_else(|| invalid("word outside ledger"))?
+                != Slot::Open;
             let Some(flag) = flags.get(index) else {
                 return Err(invalid("word flags do not match slots"));
             };
             if !completed || flag.interrupted || flag.pasted {
                 continue;
             }
-            self.evidence.observe_word(word.id, flag.any_error)?;
+            self.evidence.observe_word(word.served.id, flag.any_error)?;
             // Warm-up misses return in the words phase too (#47).
             if flag.any_error && matches!(exercise.kind, ExerciseKind::Words | ExerciseKind::WarmUp)
             {
-                let start = end
-                    .checked_sub(1)
-                    .and_then(|e| e.checked_sub(length))
-                    .ok_or_else(|| invalid("word span underflow"))?;
-                let units = start
-                    .checked_add(length)
-                    .and_then(|stop| ledger.target().get(start..stop))
-                    .ok_or_else(|| invalid("word span outside target"))?
-                    .to_vec();
-                self.enqueue(word.id, units);
+                let units = word
+                    .units(ledger.target())
+                    .ok_or_else(|| invalid("word span outside target"))?;
+                self.enqueue(word.served.id, units.to_vec());
             }
         }
         Ok(())
