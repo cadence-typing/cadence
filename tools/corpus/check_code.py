@@ -103,6 +103,8 @@ def check(prefix, path):
 TARGETS = {
     "rust": ("::", "->", "=>", "||", "!=", ">=", "<="),
     "shell": ("&&", "||", ">>", "$(", "${"),
+    "python": ("==", "!=", ">=", "<=", "**"),
+    "typescript": ("=>", "?.", "??", "&&", "||"),
 }
 LENGTH_BAND, SYMBOL_BAND = 10, 5
 MIN_FAMILIES, CHECK_IDS = 3, 20

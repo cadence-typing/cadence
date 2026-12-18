@@ -296,6 +296,22 @@
       "coach-shell-reserved-v1.tsv": {
         "sha256": "150d50f7cd9a0d2b5eb571c6aefb2ed65f06380c125a8b82dc0e293ce6093bed",
         "snippets": 90
+      },
+      "coach-python-practice-v1.tsv": {
+        "sha256": "78f96608371066ef639494b597b170383a81ba497643fcbe83a136b2ad93d256",
+        "snippets": 39
+      },
+      "coach-python-reserved-v1.tsv": {
+        "sha256": "cbb72275cd46bd135ff371145f47d0f2f57e28f85ad68a93c568ddc0ae8edf6c",
+        "snippets": 120
+      },
+      "coach-typescript-practice-v1.tsv": {
+        "sha256": "6082f108e2c1486d40e4108b63c2c043c930446c3b770f3e07029b0b7ad19724",
+        "snippets": 32
+      },
+      "coach-typescript-reserved-v1.tsv": {
+        "sha256": "46a02655afdee7d24bc9b0ed3bfed1a13d00b20c7092aa666c572d2280c1683f",
+        "snippets": 80
       }
     }
   },
@@ -313,6 +329,24 @@
       "file": "code-shell-v1.tsv",
       "sha256": "d3e8515513974d03e95c1326a437bee948f8e0ffd2b63fd958be91c06fb3ecc4",
       "snippets": 198,
+      "licence": "Apache-2.0 OR MIT",
+      "source": "written for this repository",
+      "check": "tools/corpus/check_code.py",
+      "encoding": "id<TAB>snippet; \\n is a newline, \\\\ a backslash"
+    },
+    "code-python": {
+      "file": "code-python-v1.tsv",
+      "sha256": "da488c80e74db3fd96478f4eab98c7c18348b529e40e1c9ddd690f6931abb46e",
+      "snippets": 150,
+      "licence": "Apache-2.0 OR MIT",
+      "source": "written for this repository",
+      "check": "tools/corpus/check_code.py",
+      "encoding": "id<TAB>snippet; \\n is a newline, \\\\ a backslash"
+    },
+    "code-typescript": {
+      "file": "code-typescript-v1.tsv",
+      "sha256": "e148ca2b5ae74ec4b6bb20fe9dfdf8bad0539a59e86f76babeb57b4896782753",
+      "snippets": 150,
       "licence": "Apache-2.0 OR MIT",
       "source": "written for this repository",
       "check": "tools/corpus/check_code.py",

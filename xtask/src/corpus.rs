@@ -178,6 +178,8 @@ pub fn check() -> Result<(), String> {
     for (name, file) in [
         ("code-rust", "corpus/code-rust-v1.tsv"),
         ("code-shell", "corpus/code-shell-v1.tsv"),
+        ("code-python", "corpus/code-python-v1.tsv"),
+        ("code-typescript", "corpus/code-typescript-v1.tsv"),
     ] {
         let text = std::fs::read_to_string(root.join(file))
             .map_err(|error| format!("cannot read {file}: {error}"))?;

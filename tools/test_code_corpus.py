@@ -73,6 +73,24 @@ class CodeBanks(unittest.TestCase):
         with self.assertRaisesRegex(code.Bad, 'insufficient practice families'):
             code.coverage('rust', [], bank('reserved'))
 
+    def test_four_language_coverage_and_preserved_layout(self):
+        for language, indent, target in [('python', 4, '**'), ('typescript', 2, '?.')]:
+            with self.subTest(language=language):
+                plain = code.check(language, code.CORPUS / f'code-{language}-v1.tsv')
+                self.assertTrue(any('\n' + ' ' * indent in text for text in plain))
+                self.assertTrue(any('"' in text for text in plain))
+                samples = [row for kind in code.ROLES for row in code.rows(
+                    language, kind, code.lines_of(code.CORPUS / f'coach-{language}-{kind}-v1.tsv'))]
+                report = code.coverage(language, plain, samples)
+                self.assertEqual(report, code.coverage(language, plain, reversed(samples)))
+                self.assertTrue(any(line.startswith(f'{language}\t{target}\tbaseline\t')
+                                    and line.endswith('\t20\tavailable') for line in report))
+                # A single missing matched identity must fail even with repeated hits.
+                removed = next(row for row in samples if row[1] == 'follow-up' and target in row[-1])
+                samples.remove(removed)
+                with self.assertRaisesRegex(code.Bad, 'insufficient matched reserved IDs'):
+                    code.coverage(language, plain, samples)
+
     def test_actual_corpus_and_corrupt_manifest_or_report(self):
         self.assertGreater(code.verify(), 0)
         with tempfile.TemporaryDirectory() as directory:

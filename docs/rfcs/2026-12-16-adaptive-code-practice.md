@@ -122,6 +122,10 @@ Use the existing proved draw, stage, membership and allocation steps. A request 
 
 Use one session per stage, with at most the ceiling of the support floor divided by the session floor in fresh examples per session (v5: ten). Before a baseline, subtract prior reached baseline demand from the fresh follow-up inventory of the same length and symbol bands. For a follow-up, draw only the unmatched baseline bands. Use the stable catalog order for these constrained checks. A drill alternates seeded, family-diverse examples of the target direction with unrelated practice. Unrelated examples deliberately filtered during lessons are recorded as `contrast` (new encoding 3 purpose), never as independent mixed support. This prevents steering the next recommendation with selected material. Reuse the explicit mixed sample if no lesson is available. Results describe only the opportunities actually reached. These are tested material and scheduling adapters; no new arithmetic of accuracy, evidence threshold or comparative gain.
 
+## Implementation evidence
+
+Through `8746233` on the RC.5 branch the startup projection, standalone and daily material, writer, reducer, report and replay paths are integrated. [Evidence and reproducible tests](../../evidence/programming-coach/README.md) cover successful and withheld delivery, sparse and exhausted stock, interrupted and later days, equivalent seeded profiles and synthetic refusal. The mapped TLC model passed its six calibrations. See [the proof record](../TAUTEN.md) for the kernel/host boundary. Release integration and the previous-public-binary upgrade gate are separate, tracked in [#128](https://github.com/cadence-typing/cadence/issues/128).
+
 ## Decision log
 
 2026-12-18 — Accepted asynchronous one-ahead delivery and controlled contrast material: leave ordinary practice responsive, never exhaust a bank merely by opening Today, and avoid treating targeted examples as mixed evidence.

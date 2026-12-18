@@ -1,0 +1,39 @@
+python-e5a90ad3b109bdc5e822dfe097938c061e560465c7a892c2c82599621c40da9c	practice	condition	lookup	if event.kind == "resize":\n    adjust(event.size)
+python-f0db089639ed669e6d67059df37c5902b4f31d668e8713d364b6fe0566d388b6	practice	condition	compare	return old.name == new.name
+python-52e03c82ce8947006e70224aebf4f545cc532120fe1361160b18bdcc7a2327e5	practice	condition	suffix	is_test = file.suffix == ".py"
+python-bda4053281bcd8c369c9942857058808e8942bafb9bd8858e2233406fdd6d2ca	practice	condition	step	if index % 2 == 0:\n    yield index
+python-dc574de04dae57cd9d2a483ad196b9c73ef374c70fe537a97151fcdf5c22a010	practice	condition	found	assert count == len(items)
+python-be19bcf2cb8a36b8d6eaf871353c729327f2fbf6890deea79f03e504926ae686	practice	condition	identity	equal = left == right and x == y
+python-7b63dde5474ede3b04c1c6cb967b06da86bd7b2a48c7a8d1e6b4257f50b184da	practice	condition	mode	while state != "done":\n    state = step(state)
+python-bf384181f5e9f3bb3dcc8c62ae82b11826307b7bc6ab77723184770833f904e4	practice	condition	keys	if current.key != previous.key:\n    reset()
+python-6f7dd60025a2952d623ea3c5a4b74b35e81b346935f2ce8ea484f8b5035da186	practice	condition	dirty	dirty = saved != (width, height)
+python-24f98ee20280b959e0b2c50afe5f73df0f2b6e1b140cb213ecce4130a56e2043	practice	condition	expect	assert answer != "", "missing value"
+python-3f9d5d8bc86a1f4a8563858dcc7a65b31939845a44e3588bf8179c3200ad7586	practice	condition	filter	valid = [x for x in rows if x != header]
+python-3d8021206f988bccdd600ee40c995634da37752b41d3f16b8fe1d5d4c04e2f4a	practice	condition	changed	return label.strip() != last.strip()
+python-06c3d1d57b408ed7923302629c3c338d585b40860952823c8eaaf550a39d9825	practice	condition	room	if len(batch) >= 12:\n    flush(batch)
+python-a679b4f94406a6ab8834838f6d390a7d159b394687cbccb260f1a9b108736a7d	practice	condition	outside	outside = x >= width or y >= height
+python-ca5c8417241ea2da7638f22fc3b8ca479946944323fb1613038e900e4aae4367	practice	condition	sorted	assert now >= start >= 0
+python-d97a856985a6a0e7d1eee3d286234cfe503a7aad93243b26346da293eda75923	practice	condition	timer	while seconds >= 60:\n    seconds -= 60
+python-d19cf360c75d875c1ed82a07dff4417656b32c4efd36fd988a0d6adfa0313384	practice	condition	age	return today - born >= age
+python-4f7a7a28d5f5df85efcd2f94e917d9644cfa3b35f6af6e7d540befb4e609f37a	practice	condition	quality	scores = [s for s in values if s >= cutoff]
+python-93ec5bb516fd72ed465bedd68297f524a25c0dd6fd7b79dd00189e8ac32449aa	practice	condition	range	if 0 <= col < width:\n    draw(col)
+python-e4e47e6660f1a2763e3209c9ba882ace8aebbf85700acf5bde90381b5aaf7de9	practice	condition	inside	fits = width <= limit and height <= limit
+python-d40114d416d303c29b5252d75c06ce2623043342162981d12dfaec47cc5f85ac	practice	condition	nonempty	assert 1 <= len(parts) <= 4
+python-2d9f2c6502efc739d8e11347d2aa2aad6ab6683358e099648737edf4e42d36b8	practice	condition	stop	while lo <= hi:\n    mid = (lo + hi) // 2
+python-53e237dd231f86cf4d4542207532a60432f4ac482f7b3b256da5942e052d9894	practice	condition	same	return abs(a - b) <= tolerance
+python-977fefd786e3d82c8d8f52af57f9d1aa67adb34e2ea477aae1472968f326762f	practice	condition	window	kept = [n for n in nums if n <= cap]
+python-c365ad99dad912c43b8aa49ee6d71ffc7693e8c1e0e757205b69cc43c114fe88	practice	calculation	area	area = math.pi * radius ** 2
+python-cfa2c9b6d07e0c5983733849859511c9f11410bb6ccdc16c91e2a61d589b2d33	practice	calculation	cube	def cube(n):\n    return n ** 3
+python-6813ad75d4d4ea62bef6765d5b2fec1e7347a4b52f40c8abd0f72675bb7d38a8	practice	calculation	weighted	return (x ** 2 + y ** 2) ** 0.5
+python-21e299330d741c6bbd44e05b605f9b1f42d2d7b65e11cce8c63f4934e403a54f	practice	calculation	squares	squares = [i ** 2 for i in range(10)]
+python-ba628d3254122eb0f2ea57cb636033bf2144e8689e22903c0a806f7532b0024e	practice	calculation	flags	mask = 2 ** bits - 1
+python-d6cffcb3e803592b07eb1dca102945bff95cd633f638c8e36f7f7126bf12a246	practice	calculation	binary	if size >= 2 ** 10:\n    unit = "KiB"
+python-87c0dca08552400952dcecf930a841d29d4ee3d92cc751a6b3a7ec7fadc6c0c2	practice	calculation	root	assert root ** 2 <= value
+python-0a334ea13e25a2ada49c06b1051511caa729119d047a4019f814c2798d271a14	practice	calculation	power	huge = value >= base ** exponent
+python-08537c7ac363f16d5d1b4d6c3472262e2681560fcc238f425b5d977cf8f26e1b	practice	calculation	test	assert 2 ** 8 == 256
+python-a1d202a0e8edd2d36c5738f6ac490e103f63df90f6e9782cd3e068c3b5686a8a	practice	calculation	truncate	if step != 0:\n    return 10 ** step
+python-48457c5fb176f58b89e01ed7070cb4fa2e427402c9705723c481713654422d60	practice	calculation	distance	return dx ** 2 <= limit ** 2
+python-aa40437f33db76ca515a7f7f11e6144633a2d9a022dbea2f84863040f29c93f2	practice	calculation	precision	if digits >= 4:\n    scale = 10 ** digits
+python-6f83a64d54cab2d968d6c345ac70cccce0c098169912c4c0a3154cdc7a7dbbab	practice	calculation	error	assert error <= 10 ** -precision
+python-eaa962a5600b64bf0b5ca07989859000d2ab99e33992b2299f57d7fa4d854f7f	practice	calculation	bytes	if n >= 1024:\n    n //= 1024
+python-7b244581660e9eb2d692eeba2e0a150866e63c52098a4782c4db108dfeaf4120	practice	calculation	upper	if n <= bound:\n    return n * n
