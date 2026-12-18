@@ -6,7 +6,7 @@ mod peers;
 mod scope;
 pub use cadence_kernel::transition::{Policy, Sample, Signal, Support, Target, prefer, signal};
 pub use peers::{Comparison, OrdinaryContext};
-pub use scope::WordContext;
+pub use scope::{WordContext, WordMeasurement};
 
 use std::collections::{BTreeSet, VecDeque};
 use std::num::NonZeroU64;

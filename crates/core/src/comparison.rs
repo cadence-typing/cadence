@@ -43,7 +43,7 @@ impl PracticeBasis {
     }
 }
 
-const fn layout_code(layout: Option<Layout>) -> u64 {
+pub(crate) const fn layout_code(layout: Option<Layout>) -> u64 {
     match layout {
         None => 0,
         Some(Layout::Us) => 1,
@@ -52,7 +52,7 @@ const fn layout_code(layout: Option<Layout>) -> u64 {
     }
 }
 
-const fn track_bit(track: Track) -> u64 {
+pub(crate) const fn track_bit(track: Track) -> u64 {
     match track {
         Track::WarmUp => 1,
         Track::Words => 1 << 1,

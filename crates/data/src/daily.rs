@@ -7,7 +7,8 @@ use cadence_core::learning::{
     HistoricSession, KeyLane, LearnerHistory, PaceTargets, ProbeHistory, Skill, SkillKey,
 };
 use cadence_core::progress::{
-    ContentClass, HistorySummary, ProgressStatus, RECENT_SESSION_CAPACITY, SessionRecap, Track,
+    ContentClass, HistorySummary, ProgressStatus, RECENT_SESSION_CAPACITY, SaveKey, SessionRecap,
+    Track,
 };
 
 use crate::{StoreError, store::StoredSession};
@@ -36,8 +37,8 @@ pub(crate) fn learner(
     adopter: Option<Layout>,
     basis: PracticeBasis,
     window: usize,
-) -> LearnerHistory {
-    let mut recent: Vec<_> = sessions
+) -> (LearnerHistory, Vec<SaveKey>) {
+    let (mut recent, mut keys): (Vec<_>, Vec<_>) = sessions
         .iter()
         .rev()
         .filter(daily)
@@ -51,16 +52,20 @@ pub(crate) fn learner(
             } else if !basis.matches(layout, progress.content_class, Track::Numpad) {
                 learning.skills.retain(|key, _| key.lane != KeyLane::Numpad);
             }
-            Some(HistoricSession {
-                session: checkpoint.key.session,
-                day: progress.day,
-                learning,
-            })
+            Some((
+                HistoricSession {
+                    session: checkpoint.key.session,
+                    day: progress.day,
+                    learning,
+                },
+                checkpoint.key,
+            ))
         })
         .take(window)
-        .collect();
+        .unzip();
     recent.reverse();
-    LearnerHistory { sessions: recent }
+    keys.reverse();
+    (LearnerHistory { sessions: recent }, keys)
 }
 
 /// Separate from the display window so even a long run of packs cannot

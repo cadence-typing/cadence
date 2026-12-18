@@ -10,7 +10,7 @@ use rusqlite::Connection;
 use super::{TestResult, checkpoint, chunked};
 use crate::{ProgressStore, SUPPORTED_SCHEMA, StoreError, paths::DATABASE_FILE};
 
-fn save(id: u64, extended: bool) -> Result<Checkpoint, Box<dyn std::error::Error>> {
+pub(super) fn save(id: u64, extended: bool) -> Result<Checkpoint, Box<dyn std::error::Error>> {
     let mut base = checkpoint(id, 1, ProgressStatus::Completed)?;
     let track = base.progress.tracks.first_mut().ok_or("missing track")?;
     track.track = Track::Words;

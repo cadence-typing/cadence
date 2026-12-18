@@ -1,4 +1,101 @@
-//! Word context identifiers. This is an ordering schema, not a classifier.
+//! Word context identifiers and the measurement boundary for a live read.
+
+use cadence_kernel::transition::{Origin, Scope, eligible};
+
+use super::WordSample;
+use crate::chunks::word_pairs::Role;
+use crate::comparison::{layout_code, track_bit};
+use crate::progress::{ContentClass, ProgressStatus, SessionProgress, Track};
+use crate::{ContentDigest, Layout, Micros};
+
+/// The active plan's exact measurement identities. Hex rendering happens
+/// once, never per observation. No truncated digest or hash-table prefix.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WordMeasurement {
+    layout: Layout,
+    corpus: String,
+    policy: String,
+    ceiling: Micros,
+}
+
+impl WordMeasurement {
+    /// Use the same full corpus and trainer digests as the plan record.
+    #[must_use]
+    pub fn new(
+        layout: Layout,
+        corpus: ContentDigest,
+        policy: ContentDigest,
+        ceiling: Micros,
+    ) -> Self {
+        Self {
+            layout,
+            corpus: corpus.to_hex(),
+            policy: policy.to_hex(),
+            ceiling,
+        }
+    }
+
+    /// Test a row from the live-only learner projection, not an arbitrary
+    /// diagnostic/export row. Main lane and word track are fixed by the
+    /// `WordSample` codec. Both keypad choices have the same word scope.
+    #[must_use]
+    pub fn accepts_live(
+        &self,
+        progress: &SessionProgress,
+        sample: WordSample,
+        actual: WordContext,
+        required: WordContext,
+        role: Role,
+    ) -> bool {
+        // In this single comparison each digest domain contains only two
+        // identities. Intern the requested value as 1 and a different value
+        // as 0; equality compares every byte, including the last one.
+        const REQUESTED: u64 = 1;
+        const MAIN_LANE: u64 = 1;
+        let wanted = Scope {
+            layout: layout_code(Some(self.layout)),
+            lane: MAIN_LANE,
+            track: track_bit(Track::Words),
+            content: REQUESTED,
+            policy: REQUESTED,
+            role: role_code(role),
+            context: required.ordinal(),
+        };
+        let observed = Scope {
+            layout: layout_code(progress.layout),
+            content: u64::from(progress.corpus_digest == self.corpus),
+            policy: u64::from(
+                progress.policy_digest == self.policy && sample.ceiling() == self.ceiling,
+            ),
+            role: role_code(sample.pair().role),
+            context: actual.ordinal(),
+            ..wanted
+        };
+        eligible(live_origin(progress), observed, wanted)
+    }
+}
+
+fn live_origin(progress: &SessionProgress) -> Origin {
+    if progress.pack_digest.is_some() || !progress.tracks.iter().any(|t| t.track == Track::Words) {
+        return Origin::Outside;
+    }
+    match progress.content_class {
+        ContentClass::Code | ContentClass::Imported => Origin::Outside,
+        ContentClass::Standard | ContentClass::Operators => match progress.status {
+            ProgressStatus::Completed => Origin::Complete,
+            ProgressStatus::Abandoned | ProgressStatus::Running => Origin::Interrupted,
+        },
+    }
+}
+
+const fn role_code(role: Role) -> u64 {
+    match role {
+        Role::Ordinary => 0,
+        Role::Baseline => 1,
+        Role::Drill => 2,
+        Role::FollowUp => 3,
+    }
+}
 
 /// Stable context tie-break: increasing length band then start, interior, end.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
