@@ -163,6 +163,7 @@ impl ProgressStore {
                     "backup schema differs from source".into(),
                 ));
             }
+            crate::chunk_rows::validate_payloads(&target, SUPPORTED_SCHEMA)?;
             if records::validate_database(&target)? != expected {
                 return Err(StoreError::Corrupt(
                     "backup progress differs from source".into(),
@@ -271,7 +272,8 @@ fn validated(connection: &Connection) -> Result<(i64, usize), StoreError> {
             "the backup holds no progress database".into(),
         ));
     }
-    let sessions = if version == SUPPORTED_SCHEMA {
+    let sessions = if version >= schema::CHUNK_SCHEMA {
+        crate::chunk_rows::validate_payloads(connection, version)?;
         records::validate_database(connection)?.len()
     } else {
         let count: i64 =

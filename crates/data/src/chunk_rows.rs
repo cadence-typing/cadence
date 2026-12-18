@@ -80,6 +80,36 @@ pub(crate) fn chain_of(
     Ok(value)
 }
 
+fn decode_row(row: &rusqlite::Row<'_>) -> Result<ObservationChunk, StoreError> {
+    let payload: Vec<u8> = row.get(0)?;
+    let chunk = ObservationChunk::decode(&payload)
+        .map_err(|error| StoreError::Corrupt(error.to_string()))?;
+    if chunk.digest().to_hex() != row.get::<_, String>(1)?
+        || chunk.seq != read_integer(row.get(2)?, "chunk_seq")?
+        || chunk.track.key() != row.get::<_, String>(3)?
+    {
+        return Err(StoreError::Corrupt(
+            "chunk payload, digest and identity disagree".into(),
+        ));
+    }
+    Ok(chunk)
+}
+
+/// Stream one payload at a time when admitting a migration or backup.
+/// Checking just the chain of stored digests cannot detect damaged bytes.
+pub(crate) fn validate_payloads(connection: &Connection, schema: i64) -> Result<(), StoreError> {
+    let mut statement =
+        connection.prepare("SELECT payload,digest,chunk_seq,track FROM observation_chunks")?;
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let chunk = decode_row(row)?;
+        if schema == crate::schema::CHUNK_SCHEMA && chunk.word_pairs().is_some() {
+            return Err(StoreError::Corrupt("word transitions in schema 7".into()));
+        }
+    }
+    Ok(())
+}
+
 /// A session's stored chunks, in order (export, rebuild).
 ///
 /// # Errors
@@ -89,20 +119,12 @@ pub(crate) fn load(
     session: i64,
 ) -> Result<Vec<ObservationChunk>, StoreError> {
     let mut statement = connection.prepare_cached(
-        "SELECT payload, digest FROM observation_chunks WHERE session_id=?1 ORDER BY chunk_seq",
+        "SELECT payload,digest,chunk_seq,track FROM observation_chunks WHERE session_id=?1 ORDER BY chunk_seq",
     )?;
     let mut rows = statement.query([session])?;
     let mut chunks = Vec::new();
     while let Some(row) = rows.next()? {
-        let payload: Vec<u8> = row.get(0)?;
-        let chunk = ObservationChunk::decode(&payload)
-            .map_err(|error| StoreError::Corrupt(error.to_string()))?;
-        if chunk.digest().to_hex() != row.get::<_, String>(1)? {
-            return Err(StoreError::Corrupt(
-                "a chunk differs from its digest".into(),
-            ));
-        }
-        chunks.push(chunk);
+        chunks.push(decode_row(row)?);
     }
     Ok(chunks)
 }

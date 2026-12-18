@@ -9,6 +9,11 @@ handover's proof, vocabulary-vetting, adaptation, or qualification obligations.
 This ledger supersedes those completion claims; the original handover stays
 unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
+## Transition storage candidate · not a release
+
+- #112 (partial): the schema 8 reader admits canonical encoding 2 on the words track. Migration changes the reader version only, not any schema 7 payload, score, digest or chain. `core/tests/word_pairs.rs` checks the fixed encoding 1 bytes, all roles and exclusions, corruption and the target bound (166,931 bytes for the 4,095-row repeated-letter fixture; not a universal byte limit). `data::tests::word_pairs` covers migration, replay, mixed export, backup, restore and refusal of damaged data. The six persistence campaigns and double-fold negative control passed; all twelve headless journeys and both divergence controls passed. No inference from legacy totals.
+- Before a schema 8 build first opens a real profile, use the **previous** release's `cadence backup --output PATH` and retain that file. Older readers refuse schema 8. Downgrade by restoring the pre-upgrade backup, never by editing `schema_info`. This branch is not ready for owner profiles: collection, bounded history rebuild and input costs remain open, pending #111. No new kernel claim in the codec.
+
 ## Upcoming code banks · not a shipped mode
 
 - #114: `corpus/coach-*-v1.tsv` holds 86 practice and 250 reserved snippets for Rust and shell. [Coverage](corpus/coach-coverage-v1.tsv) counts distinct IDs and decoded opportunities separately; each of twelve declared pairs has at least one context with 20 matched IDs per reserved role. Counts overlap between targets; the available stock shrinks with use. Undeclared pairs are unavailable for checks. Shapes and bands are screening tools, not a claim of equal difficulty.

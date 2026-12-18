@@ -7,6 +7,7 @@ mod daily;
 mod disk;
 mod learning;
 mod schema;
+mod word_pairs;
 
 use cadence_core::progress::{Checkpoint, ProgressStatus, SessionProgress, Track, TrackProgress};
 use cadence_core::{CommitSeq, SessionId};

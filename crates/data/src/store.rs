@@ -92,6 +92,9 @@ impl ProgressStore {
             Connection::open_with_flags(&database, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         // Recheck under the lifetime lock; the preflight cannot authorize a raced replacement.
         let current = preflight(&connection)?;
+        if current == schema::CHUNK_SCHEMA {
+            crate::chunk_rows::validate_payloads(&connection, current)?;
+        }
         connection.busy_timeout(BUSY_TIMEOUT)?;
         connection.pragma_update(None, "foreign_keys", "ON")?;
         connection.pragma_update(None, "synchronous", "FULL")?;
@@ -569,7 +572,7 @@ impl ProgressStore {
 
 fn preflight(connection: &Connection) -> Result<i64, StoreError> {
     let version = schema::inspect(connection)?;
-    if version == SUPPORTED_SCHEMA {
+    if version >= schema::CHUNK_SCHEMA {
         records::validate_database(connection)?;
     }
     Ok(version)

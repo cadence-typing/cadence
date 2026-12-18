@@ -12,13 +12,17 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::learning::{KeyLane, SessionLearning, Skill, SkillKey, SkillTally, WordTally};
-use crate::progress::Track;
+use crate::progress::{ContentClass, SessionProgress, Track};
 use crate::{ContentDigest, CoreError, PassageId, WordId};
 
 pub use cadence_kernel::chunks::{Admit, admit, watermark_ok};
 
-/// The chunk encoding's version.
-const ENCODING: u64 = 1;
+pub mod word_pairs;
+use word_pairs::WordPairs;
+
+/// The original totals and the additive word-transition wire versions.
+const TOTALS: u64 = 1;
+const WORD_PAIRS: u64 = 2;
 
 /// One closed exercise's evidence: what it added to the session's totals.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,6 +39,7 @@ pub struct ObservationChunk {
     pub passages: BTreeSet<PassageId>,
     /// Reinforcement substitutions the exercise added.
     pub reinforced: u64,
+    word_pairs: Option<WordPairs>,
 }
 
 fn invalid(reason: &'static str) -> CoreError {
@@ -98,7 +103,43 @@ impl ObservationChunk {
             words,
             passages: now.passages.difference(&before.passages).copied().collect(),
             reinforced: sub(now.reinforced, before.reinforced)?,
+            word_pairs: None,
         })
+    }
+
+    /// Attach a nonempty set of actual word observations exactly once.
+    ///
+    /// # Errors
+    /// A different track, empty set, or repeated attachment.
+    pub fn with_word_pairs(mut self, pairs: WordPairs) -> Result<Self, CoreError> {
+        if self.track != Track::Words
+            || self.word_pairs.is_some()
+            || pairs.observations().is_empty()
+        {
+            return Err(invalid("expected one nonempty words-track delta"));
+        }
+        self.word_pairs = Some(pairs);
+        Ok(self)
+    }
+
+    /// A word delta belongs only to an ordinary session's words track.
+    pub(crate) fn valid_for(&self, progress: &SessionProgress) -> bool {
+        self.word_pairs.is_none()
+            || (self.track == Track::Words
+                && matches!(
+                    progress.content_class,
+                    ContentClass::Standard | ContentClass::Operators
+                )
+                && progress
+                    .tracks
+                    .iter()
+                    .any(|track| track.track == Track::Words))
+    }
+
+    /// Older chunks have no distribution. Never infer one from totals.
+    #[must_use]
+    pub const fn word_pairs(&self) -> Option<&WordPairs> {
+        self.word_pairs.as_ref()
     }
 
     /// Adds this chunk's evidence to `totals`.
@@ -150,8 +191,8 @@ impl ObservationChunk {
             .map(|(word, t)| json!([word.get(), t.attempts, t.errors]))
             .collect();
         let passages: Vec<u64> = self.passages.iter().map(|p| p.get()).collect();
-        let value = json!({
-            "encoding": ENCODING,
+        let mut value = json!({
+            "encoding": if self.word_pairs.is_some() { WORD_PAIRS } else { TOTALS },
             "seq": self.seq,
             "track": self.track.key(),
             "skills": skills,
@@ -159,6 +200,9 @@ impl ObservationChunk {
             "passages": passages,
             "reinforced": self.reinforced,
         });
+        if let (Some(pairs), Value::Object(fields)) = (&self.word_pairs, &mut value) {
+            fields.insert("word_pairs".into(), pairs.encode());
+        }
         serde_json::to_vec(&value).unwrap_or_default()
     }
 
@@ -177,9 +221,11 @@ impl ObservationChunk {
         let bad = || invalid("malformed observation chunk");
         let value: Value = serde_json::from_slice(bytes).map_err(|_json| bad())?;
         let number = |v: &Value| v.as_u64().ok_or_else(bad);
-        if value.get("encoding").map(number).transpose()? != Some(ENCODING) {
-            return Err(invalid("unknown observation chunk encoding"));
-        }
+        let pairs = match value.get("encoding").map(number).transpose()? {
+            Some(TOTALS) => None,
+            Some(WORD_PAIRS) => Some(WordPairs::decode(value.get("word_pairs").ok_or_else(bad)?)?),
+            None | Some(_) => return Err(invalid("unknown observation chunk encoding")),
+        };
         let track = value
             .get("track")
             .and_then(Value::as_str)
@@ -239,6 +285,11 @@ impl ObservationChunk {
             words,
             passages,
             reinforced: value.get("reinforced").ok_or_else(bad).and_then(number)?,
+            word_pairs: None,
+        };
+        let chunk = match pairs {
+            Some(pairs) => chunk.with_word_pairs(pairs)?,
+            None => chunk,
         };
         if chunk.encode() != bytes {
             return Err(invalid("non-canonical observation chunk"));
