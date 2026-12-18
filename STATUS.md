@@ -14,6 +14,7 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 | Tracking | Implementation and evidence |
 |---|---|
 | #107, #111 | `crates/kernel/src/transition.rs`: first-encounter observations, eligibility, exact excess, stable selection and later checks. `crates/kernel/tests/transition.rs`: six boundary tests. `Proofs/Transition.lean`: five exact and totality pairs, twelve new source mutants. Full pinned gate on `1b98890`: 85/85 claims proved, 171 mutants killed, Tauten and verify passed. No engine, history or planner caller yet; #112 and #113 remain open. Public exit: #127. |
+| #113 · kernel | `crates/kernel/src/word_coach.rs`, three boundary tests and `Proofs/WordCoach.lean`: exact and total context, stage and slot theorems. Full pinned gate on `0a01865`: 88/88 claims proved, 181 mutants killed including ten new ones. Planner and UI remain separate obligations. |
 | #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Design only. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
 
 ## Upcoming code banks · not a shipped mode

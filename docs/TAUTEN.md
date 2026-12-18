@@ -20,9 +20,9 @@ established. Read the badge column literally.
 | `prefer` | trainer fold: error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | proved |
 | `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
 
-### Candidate claims — #113 (pending)
+### Word context, stages and protected slots — #113 (proved)
 
-`Proofs/WordCoach.lean` adds exact and totality theorems on the extracted `word_coach` decisions before they enter the planner. `context` assigns position and length band (two-letter precedence and short-band boundary mutants). `stage` waits for the applicable baseline and a later follow-up (same-day, sparse baseline and attempts-as-clean mutants). `slot` restricts coaching to spaced fresh admissible targets within the focus cap (review, due, drill reuse, adjacency and cap mutants). Actual offsets, counts, calendar, prior use and corpus matching remain host facts. No proof receipt or planner call claimed here.
+`Proofs/WordCoach.lean` adds exact and totality theorems on the extracted `word_coach` decisions before they enter the planner. `context` assigns position and length band (two-letter precedence and short-band boundary mutants). `stage` waits for the applicable baseline and a later follow-up (same-day, sparse baseline and attempts-as-clean mutants). `slot` restricts coaching to spaced fresh admissible targets within the focus cap (review, due, drill reuse, adjacency and cap mutants). Actual offsets, counts, calendar, prior use and corpus matching remain host facts. Pinned full gate on `0a018652d1fdccfd8ae9e5490d3e29ab06c064e5`: extraction, drift, build, axiom audit and 181 source mutants passed; 88/88 claims proved, naming 222 distinct theorems. This receipt covers the kernel, not the planner or the educational value of the exercise.
 
 ## Pins
 
