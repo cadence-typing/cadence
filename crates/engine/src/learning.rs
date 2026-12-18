@@ -5,24 +5,21 @@
 //! the moment it is typed and is never rewritten by a later correction.
 //! Clean intervals use active time, so pauses never count as hesitation;
 //! the hesitation ceiling excludes long gaps from the learner model only.
+mod pairs;
+mod words;
+
+use std::borrow::Cow;
 use std::collections::{BTreeMap, VecDeque};
+use words::OpenWord;
 
 use cadence_core::alphabet::TrainingChar;
-use cadence_core::learning::{KeyLane, SessionLearning, Skill, SkillKey};
+use cadence_core::chunks::word_pairs::WordPairs;
+use cadence_core::learning::SessionLearning;
 use cadence_core::ledger::Slot;
-use cadence_core::{CoreError, Micros, WordId, evidence, queue, slots};
+use cadence_core::{CoreError, WordId, evidence::Anchor, queue, slots};
 use cadence_trainer::{Adaptation, ExerciseKind, Lane, PlannedExercise, PlannedWord, WordSpan};
 
 use super::invalid;
-
-/// The last clean first attempt, for the next transition's interval.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct KeyMark {
-    position: usize,
-    active: Micros,
-    /// The timing segment it was typed in (`TimingSegments::segment_ordinal`).
-    segment: u64,
-}
 
 /// A missed word waiting to be served again this session.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,11 +33,13 @@ struct Reinforcement {
 pub(super) struct Learning {
     pub(super) evidence: SessionLearning,
     adaptation: Adaptation,
-    mark: Option<KeyMark>,
+    mark: Anchor,
+    /// Only the open adaptive words exercise, not closing review or warm-up.
+    pairs: Option<WordPairs>,
     queue: VecDeque<Reinforcement>,
     served: BTreeMap<WordId, u32>,
     /// Word slots of the open exercise after any substitution.
-    pub(super) words: Vec<PlannedWord>,
+    pub(super) words: Vec<OpenWord>,
     /// Missed numeric entries waiting to return in this phase (#59);
     /// session-local, discarded at the phase's end.
     numeric: VecDeque<NumericReturn>,
@@ -93,10 +92,11 @@ impl ChunkLog {
 
     /// Cuts the evidence added since the last close as the next chunk; a
     /// close that added nothing cuts none.
-    pub(super) fn cut(
+    fn cut(
         &mut self,
         track: cadence_core::progress::Track,
         evidence: &SessionLearning,
+        pairs: Option<WordPairs>,
     ) -> Result<(), CoreError> {
         let seq = self
             .through
@@ -104,17 +104,21 @@ impl ChunkLog {
             .ok_or(CoreError::ArithmeticOverflow {
                 operation: "observation chunk sequence",
             })?;
-        let chunk =
+        let mut chunk =
             cadence_core::chunks::ObservationChunk::between(seq, track, evidence, &self.closed)?;
+        if let Some(batch) = pairs.filter(|batch| !batch.observations().is_empty()) {
+            chunk = chunk.with_word_pairs(batch)?;
+        }
         self.closed = evidence.clone();
         if chunk.skills.is_empty()
             && chunk.words.is_empty()
             && chunk.passages.is_empty()
             && chunk.reinforced == 0
+            && chunk.word_pairs().is_none()
         {
             return Ok(());
         }
-        self.chain = cadence_core::chunks::chain(self.chain, chunk.digest());
+        self.chain = cadence_core::chunks::chain(self.chain, chunk.digest()?);
         self.through = seq;
         self.unacknowledged.push(chunk);
         Ok(())
@@ -162,7 +166,8 @@ impl Learning {
             chunks: ChunkLog::new(&evidence),
             evidence,
             adaptation,
-            mark: None,
+            mark: Anchor::Break,
+            pairs: None,
             queue: VecDeque::with_capacity(adaptation.reinforcement_capacity),
             served: BTreeMap::new(),
             words: Vec::new(),
@@ -179,89 +184,16 @@ impl Learning {
         }
     }
 
-    /// Forgets the timing anchor (deletion or a new exercise).
-    pub(super) fn break_timing(&mut self) {
-        self.mark = None;
+    pub(super) fn cut(&mut self, track: cadence_core::progress::Track) -> Result<(), CoreError> {
+        self.chunks.cut(track, &self.evidence, self.pairs.take())
     }
 
-    /// Records a first attempt at `position` of `target`, typed at `active`
-    /// in timing segment `segment`; `previous` is the first outcome of the
-    /// position before it.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "one call site passes the ledger facts the kernel decides from"
-    )]
-    pub(super) fn first_attempt(
-        &mut self,
-        target: &[TrainingChar],
-        position: usize,
-        matched: bool,
-        previous: Slot,
-        active: Micros,
-        segment: u64,
-        lane: KeyLane,
-    ) -> Result<(), CoreError> {
-        let unit = *target
-            .get(position)
-            .ok_or_else(|| invalid("first attempt beyond target"))?;
-        self.evidence.observe_skill(
-            SkillKey {
-                lane,
-                skill: Skill::Unit(unit),
-            },
-            !matched,
-            None,
-        )?;
-        if let Some(previous_unit) = position.checked_sub(1).and_then(|p| target.get(p)) {
-            // The kernel decides both (L-02, L-03): the transition is
-            // correct only if both keys were, and its interval is a sample
-            // only when adjacent, matched, unpaused, positive and in range.
-            let anchor = self.mark.map_or(
-                evidence::Mark {
-                    present: false,
-                    position: 0,
-                    active_us: 0,
-                    segment: 0,
-                },
-                |mark| evidence::Mark {
-                    present: true,
-                    position: mark.position,
-                    active_us: mark.active.as_us(),
-                    segment: mark.segment,
-                },
-            );
-            let interval = match evidence::clean_interval(
-                anchor,
-                position,
-                matched,
-                active.as_us(),
-                segment,
-                self.adaptation.hesitation_ceiling.as_us(),
-            ) {
-                evidence::Interval::Timed(gap) => Some(Micros::from_us(gap)),
-                evidence::Interval::NoAnchor
-                | evidence::Interval::NotAdjacent
-                | evidence::Interval::Error
-                | evidence::Interval::CrossesPause
-                | evidence::Interval::Unresolved
-                | evidence::Interval::Backward
-                | evidence::Interval::AboveCeiling => None,
-            };
-            self.evidence.observe_skill(
-                SkillKey {
-                    lane,
-                    skill: Skill::Bigram(*previous_unit, unit),
-                },
-                !evidence::pair_first_correct(previous, matched),
-                interval,
-            )?;
-        }
-        self.mark = matched.then_some(KeyMark {
-            position,
-            active,
-            segment,
-        });
-        Ok(())
+    pub(super) fn break_timing(&mut self) {
+        self.mark = Anchor::Break;
+    }
+
+    pub(super) fn edit_timing(&mut self) {
+        self.mark = Anchor::Edited;
     }
 
     /// Prepares the target for `exercise`, substituting queued missed words
@@ -269,22 +201,47 @@ impl Learning {
     pub(super) fn open(
         &mut self,
         exercise: &PlannedExercise,
+        phase: cadence_trainer::Phase,
     ) -> Result<Vec<TrainingChar>, CoreError> {
-        let units = self.open_slots(exercise)?;
+        for slot in &exercise.words {
+            if slot.designation.is_some()
+                && (phase != cadence_trainer::Phase::AdaptiveWords
+                    || slot.lane != Lane::Target
+                    || slot.due_review)
+            {
+                return Err(invalid("lesson designation outside adaptive target"));
+            }
+        }
+        let mut slots = Cow::Borrowed(exercise.words.as_slice());
+        let units = self.open_slots(exercise, &mut slots)?;
+        self.words = OpenWord::resolve(&slots, &units)?;
+        self.pairs = if phase == cadence_trainer::Phase::AdaptiveWords
+            && let Some(last) = self.words.last()
+        {
+            Some(WordPairs::for_exercise(
+                self.adaptation.hesitation_ceiling,
+                last.served.last,
+            )?)
+        } else {
+            None
+        };
         // Count servings after substitution: what the learner sees (#7).
         self.served_before.clear();
         for slot in &self.words {
-            let seen = self.seen_words.entry(slot.id).or_insert(0);
+            let seen = self.seen_words.entry(slot.served.id).or_insert(0);
             self.served_before.push(*seen);
             *seen = seen.saturating_add(1);
         }
         Ok(units)
     }
 
-    fn open_slots(&mut self, exercise: &PlannedExercise) -> Result<Vec<TrainingChar>, CoreError> {
-        self.mark = None;
+    fn open_slots(
+        &mut self,
+        exercise: &PlannedExercise,
+        slots: &mut Cow<'_, [PlannedWord]>,
+    ) -> Result<Vec<TrainingChar>, CoreError> {
+        self.break_timing();
         self.substituted = false;
-        self.words.clone_from(&exercise.words);
         if numeric(exercise.kind) {
             return Ok(self.open_numeric(exercise));
         }
@@ -297,7 +254,7 @@ impl Learning {
             .split(|unit| unit.get() == ' ')
             .map(<[TrainingChar]>::to_vec)
             .collect();
-        if pieces.len() != self.words.len() {
+        if pieces.len() != slots.len() {
             return Err(invalid("word slots do not match the target"));
         }
         // Place each queued word with the proved
@@ -305,12 +262,12 @@ impl Learning {
         // due review first, then a broad slot; never a target slot or a due
         // review, and never a word already in the exercise (it stays queued
         // for the next exercise). Each slot is replaced at most once.
-        let mut replaced = vec![false; self.words.len()];
+        let mut replaced = vec![false; slots.len()];
         let mut waiting = VecDeque::with_capacity(self.queue.len());
         while let Some(next) = self.queue.pop_front() {
-            let present = self.words.iter().any(|slot| slot.id == next.word);
+            let present = slots.iter().any(|slot| slot.id == next.word);
             let fits = |wanted: Lane| {
-                self.words.iter().zip(&replaced).position(|(slot, done)| {
+                slots.iter().zip(&replaced).position(|(slot, done)| {
                     !done
                         && slot.lane == wanted
                         && slots::substitute(slot_lane(slot.lane), slot.due_review, present)
@@ -325,7 +282,7 @@ impl Learning {
                 continue;
             };
             let (Some(slot), Some(piece), Some(done)) = (
-                self.words.get_mut(index),
+                slots.to_mut().get_mut(index),
                 pieces.get_mut(index),
                 replaced.get_mut(index),
             ) else {
@@ -336,6 +293,8 @@ impl Learning {
                 lane: Lane::Review,
                 focus: None,
                 due_review: false,
+                target_band: None,
+                designation: None,
             };
             *piece = next.units;
             *done = true;
@@ -466,7 +425,7 @@ impl Learning {
         exercise: &PlannedExercise,
         ledger: &cadence_core::ledger::AttemptLedger,
     ) -> Result<(), CoreError> {
-        self.mark = None;
+        self.break_timing();
         if numeric(exercise.kind) {
             self.close_numeric(ledger)?;
         }
@@ -485,41 +444,27 @@ impl Learning {
         }
         let outcomes = ledger.first_outcomes();
         let flags = ledger.word_flags();
-        let mut end = 0_usize;
         for (index, word) in std::mem::take(&mut self.words).into_iter().enumerate() {
-            let length = ledger
-                .target()
-                .get(end..)
-                .and_then(|rest| rest.iter().position(|unit| unit.get() == ' '))
-                .unwrap_or_else(|| ledger.target().len().saturating_sub(end));
-            let last = end.checked_add(length).and_then(|e| e.checked_sub(1));
-            end = end
-                .checked_add(length)
-                .and_then(|e| e.checked_add(1))
-                .ok_or_else(|| invalid("word boundary overflow"))?;
-            let completed = last
-                .and_then(|position| outcomes.get(position))
-                .is_some_and(|slot| *slot != Slot::Open);
+            let last = usize::try_from(word.served.last.get())
+                .map_err(|_wide| invalid("word offset too large"))?;
+            let completed = *outcomes
+                .get(last)
+                .ok_or_else(|| invalid("word outside ledger"))?
+                != Slot::Open;
             let Some(flag) = flags.get(index) else {
                 return Err(invalid("word flags do not match slots"));
             };
             if !completed || flag.interrupted || flag.pasted {
                 continue;
             }
-            self.evidence.observe_word(word.id, flag.any_error)?;
+            self.evidence.observe_word(word.served.id, flag.any_error)?;
             // Warm-up misses return in the words phase too (#47).
             if flag.any_error && matches!(exercise.kind, ExerciseKind::Words | ExerciseKind::WarmUp)
             {
-                let start = end
-                    .checked_sub(1)
-                    .and_then(|e| e.checked_sub(length))
-                    .ok_or_else(|| invalid("word span underflow"))?;
-                let units = start
-                    .checked_add(length)
-                    .and_then(|stop| ledger.target().get(start..stop))
-                    .ok_or_else(|| invalid("word span outside target"))?
-                    .to_vec();
-                self.enqueue(word.id, units);
+                let units = word
+                    .units(ledger.target())
+                    .ok_or_else(|| invalid("word span outside target"))?;
+                self.enqueue(word.served.id, units.to_vec());
             }
         }
         Ok(())

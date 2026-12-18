@@ -14,7 +14,8 @@
 //! (existing rows read `unspecified` and `standard`), a nullable pack digest
 //! and `settings_audit`. Schema 7 (#11) adds append-only
 //! `observation_chunks` and `derived_state`, marking every earlier session
-//! with learning `legacy`. Every 0..=6 -> 7 path is one transaction; no
+//! with learning `legacy`. Schema 8 (#112) admits encoding 2 in the same
+//! immutable rows. Every migration path is one transaction; no
 //! destructive reset path exists. `word_outcomes` also holds warm-up and prose words from
 //! alpha.7 (columns unchanged).
 
@@ -23,7 +24,10 @@ use rusqlite::{Connection, OptionalExtension};
 use crate::StoreError;
 
 /// Highest supported persistence schema version.
-pub const SUPPORTED_SCHEMA: i64 = 7;
+pub const SUPPORTED_SCHEMA: i64 = 8;
+
+/// Versions with the full session and receipt tables used by preflight.
+pub(crate) const CHUNK_SCHEMA: i64 = 7;
 
 pub(crate) fn inspect(connection: &Connection) -> Result<i64, StoreError> {
     let has_schema: bool = connection.query_row(
@@ -101,7 +105,9 @@ pub(crate) fn migrate(connection: &mut Connection, current: i64) -> Result<(), S
         (4, MIGRATION_V4),
         (5, MIGRATION_V5),
         (6, MIGRATION_V6),
-        (7, MIGRATION_V7),
+        (CHUNK_SCHEMA, MIGRATION_V7),
+        // Reader boundary only: no re-encoding of old chunks or chains.
+        (8, "UPDATE schema_info SET version=8 WHERE id=1;"),
     ] {
         if current < target {
             crate::faults::point("migration");

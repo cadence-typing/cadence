@@ -376,7 +376,7 @@ pub struct ChunkedEvidence {
 }
 
 impl ChunkedEvidence {
-    fn validate(&self) -> Result<(), CoreError> {
+    fn validate(&self, progress: &SessionProgress) -> Result<(), CoreError> {
         self.header.validate()?;
         let header_only = self.header.skills.is_empty()
             && self.header.words.is_empty()
@@ -386,11 +386,9 @@ impl ChunkedEvidence {
             .through
             .checked_sub(u64::try_from(self.chunks.len()).map_err(|_too_many| invalid())?)
             .ok_or_else(invalid)?;
-        let contiguous = self
-            .chunks
-            .iter()
-            .zip(1_u64..)
-            .all(|(chunk, offset)| first.checked_add(offset) == Some(chunk.seq));
+        let contiguous = self.chunks.iter().zip(1_u64..).all(|(chunk, offset)| {
+            first.checked_add(offset) == Some(chunk.seq) && chunk.valid_for(progress)
+        });
         if header_only && contiguous {
             Ok(())
         } else {
@@ -451,7 +449,7 @@ impl Checkpoint {
         match &evidence {
             Evidence::None => {}
             Evidence::Legacy(learning) => learning.validate()?,
-            Evidence::Chunked(chunked) => chunked.validate()?,
+            Evidence::Chunked(chunked) => chunked.validate(&progress)?,
         }
         progress.tracks.sort_by_key(|t| t.track);
         let mut h = Sha256::new();

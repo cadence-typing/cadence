@@ -34,6 +34,11 @@ pub struct StoreBootstrap {
     pub history: HistorySummary,
     /// The most recent sessions' learning evidence, oldest first.
     pub learner: LearnerHistory,
+    /// Same daily sessions, including quiet ones, in the learner's age order.
+    /// Keep the complete receipt so a later read cannot mix checkpoints.
+    pub(crate) word_sources: crate::word_history::WordSources,
+    /// Only daily practice requests the separately scoped word projection.
+    pub words: Option<cadence_core::word_window::WordHistory>,
     /// Shown probes, the last comparable strata and sessions since a probe.
     pub probes: ProbeHistory,
     /// Recent compatible daily blocks, excluding packs before windowing.
@@ -92,6 +97,9 @@ impl ProgressStore {
             Connection::open_with_flags(&database, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         // Recheck under the lifetime lock; the preflight cannot authorize a raced replacement.
         let current = preflight(&connection)?;
+        if current == schema::CHUNK_SCHEMA {
+            crate::chunk_rows::validate_payloads(&connection, current)?;
+        }
         connection.busy_timeout(BUSY_TIMEOUT)?;
         connection.pragma_update(None, "foreign_keys", "ON")?;
         connection.pragma_update(None, "synchronous", "FULL")?;
@@ -306,7 +314,8 @@ impl ProgressStore {
         let mut maximum = 0_u64;
         let (pace_targets, probes) =
             crate::daily::targets_and_probes(&sessions, adopter, basis, &mut history)?;
-        let learner = crate::daily::learner(&sessions, adopter, basis, learner_window);
+        let (learner, word_sources) =
+            crate::daily::learner(&sessions, adopter, basis, learner_window);
         let pace_recent = crate::daily::pace_recent(&sessions, adopter, basis);
         // Sessions arrive in day/session order; keep the newest ones that
         // recorded any typing, finished or not (the status is carried).
@@ -361,6 +370,11 @@ impl ProgressStore {
             next_session,
             history,
             learner,
+            words: None,
+            word_sources: crate::word_history::WordSources {
+                keys: word_sources,
+                capacity: learner_window,
+            },
             pace_recent,
             probes,
             pace_targets,
@@ -569,7 +583,7 @@ impl ProgressStore {
 
 fn preflight(connection: &Connection) -> Result<i64, StoreError> {
     let version = schema::inspect(connection)?;
-    if version == SUPPORTED_SCHEMA {
+    if version >= schema::CHUNK_SCHEMA {
         records::validate_database(connection)?;
     }
     Ok(version)

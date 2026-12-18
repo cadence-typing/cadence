@@ -16,6 +16,7 @@ mod learning_rows;
 mod records;
 mod schema;
 mod transfer;
+mod word_history;
 
 pub mod config;
 pub mod config_write;

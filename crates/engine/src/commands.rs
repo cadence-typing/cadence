@@ -16,6 +16,10 @@ pub enum Action {
     /// Start the planned session (Today), or the chosen practice (Train,
     /// Numpad).
     Begin,
+    /// Show the pair comparison, or close it without changing the plan.
+    PairReport,
+    /// Explicitly begin the daily routine with the prepared pair practice.
+    BeginCoached,
     /// Leave before starting; nothing is recorded.
     Quit,
     /// Pause measurement and open the practice controls.
@@ -191,6 +195,44 @@ const LONGER: Binding = bind(
 );
 const SHORTER: Binding = bind("-", &[KeyMatch::Char('-')], "shorter", Action::Shorter);
 
+const PAIR_REPORT: Binding = bind(
+    "c",
+    &[KeyMatch::Char('c')],
+    "pair coach",
+    Action::PairReport,
+);
+const CLOSE_PAIR: Binding = bind("Esc", &[KeyMatch::Escape], "back", Action::PairReport);
+const READ_PAIR: &[Binding] = &[CLOSE_PAIR, QUIT, TEXT_SIZE];
+const OFFER_PAIR: &[Binding] = &[
+    bind(
+        "Enter",
+        &[KeyMatch::Enter],
+        "practise this pair",
+        Action::BeginCoached,
+    ),
+    CLOSE_PAIR,
+    QUIT,
+    TEXT_SIZE,
+];
+const TODAY_WITH_PAIR: &[Binding] = &[
+    bind("Enter", &[KeyMatch::Enter], "begin", Action::Begin),
+    PAIR_REPORT,
+    QUIT,
+    HELP,
+    NEXT_DESTINATION,
+    PREVIOUS_DESTINATION,
+    SETTINGS,
+    TEXT_SIZE,
+];
+const PROGRESS_WITH_PAIR: &[Binding] = &[
+    PAIR_REPORT,
+    QUIT,
+    HELP,
+    NEXT_DESTINATION,
+    PREVIOUS_DESTINATION,
+    SETTINGS,
+    TEXT_SIZE,
+];
 const READY_TODAY: &[Binding] = &[
     bind("Enter", &[KeyMatch::Enter], "begin", Action::Begin),
     QUIT,
@@ -359,6 +401,8 @@ pub struct CommandState {
     pub pause_reason: Option<crate::view::PauseReason>,
     /// The selected destination (start screen).
     pub destination: Destination,
+    /// A daily report is attached to this plan.
+    pub pair_report: bool,
     /// The help overlay is open.
     pub help: bool,
     /// An overlay that owns its keys is open: first-run setup or settings.
@@ -375,6 +419,10 @@ pub enum Overlay {
     Setup,
     /// The settings overlay.
     Settings,
+    /// Pair report with no coaching action.
+    PairRead,
+    /// Pair report with a prepared alternative.
+    PairOffer,
 }
 
 /// Bindings honoured in `state`, most important first.
@@ -383,6 +431,8 @@ pub const fn bindings_for(state: CommandState) -> &'static [Binding] {
     match state.overlay {
         Overlay::Setup => return SETUP_OPEN,
         Overlay::Settings => return &[],
+        Overlay::PairRead => return READ_PAIR,
+        Overlay::PairOffer => return OFFER_PAIR,
         Overlay::None => {}
     }
     if state.help {
@@ -390,6 +440,8 @@ pub const fn bindings_for(state: CommandState) -> &'static [Binding] {
     }
     match state.mode {
         ViewMode::Ready => match state.destination {
+            Destination::Today if state.pair_report => TODAY_WITH_PAIR,
+            Destination::Progress if state.pair_report => PROGRESS_WITH_PAIR,
             Destination::Today => READY_TODAY,
             Destination::Train => READY_TRAIN,
             Destination::Numpad => READY_NUMPAD,

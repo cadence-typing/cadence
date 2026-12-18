@@ -80,6 +80,40 @@ pub(crate) fn chain_of(
     Ok(value)
 }
 
+fn decode_row(row: &rusqlite::Row<'_>) -> Result<ObservationChunk, StoreError> {
+    let payload: Vec<u8> = row.get(0)?;
+    let chunk = ObservationChunk::decode(&payload)
+        .map_err(|error| StoreError::Corrupt(error.to_string()))?;
+    if chunk
+        .digest()
+        .map_err(|e| StoreError::Corrupt(e.to_string()))?
+        .to_hex()
+        != row.get::<_, String>(1)?
+        || chunk.seq != read_integer(row.get(2)?, "chunk_seq")?
+        || chunk.track.key() != row.get::<_, String>(3)?
+    {
+        return Err(StoreError::Corrupt(
+            "chunk payload, digest and identity disagree".into(),
+        ));
+    }
+    Ok(chunk)
+}
+
+/// Stream one payload at a time when admitting a migration or backup.
+/// Checking just the chain of stored digests cannot detect damaged bytes.
+pub(crate) fn validate_payloads(connection: &Connection, schema: i64) -> Result<(), StoreError> {
+    let mut statement =
+        connection.prepare("SELECT payload,digest,chunk_seq,track FROM observation_chunks")?;
+    let mut rows = statement.query([])?;
+    while let Some(row) = rows.next()? {
+        let chunk = decode_row(row)?;
+        if schema == crate::schema::CHUNK_SCHEMA && chunk.word_pairs().is_some() {
+            return Err(StoreError::Corrupt("word transitions in schema 7".into()));
+        }
+    }
+    Ok(())
+}
+
 /// A session's stored chunks, in order (export, rebuild).
 ///
 /// # Errors
@@ -88,23 +122,29 @@ pub(crate) fn load(
     connection: &Connection,
     session: i64,
 ) -> Result<Vec<ObservationChunk>, StoreError> {
+    let mut chunks = Vec::new();
+    visit(connection, session, |chunk| {
+        chunks.push(chunk);
+        Ok(())
+    })?;
+    Ok(chunks)
+}
+
+/// Decode a single exercise at a time, in durable order. The primary key
+/// makes a checkpoint retry invisible to this projection.
+pub(crate) fn visit(
+    connection: &Connection,
+    session: i64,
+    mut consume: impl FnMut(ObservationChunk) -> Result<(), StoreError>,
+) -> Result<(), StoreError> {
     let mut statement = connection.prepare_cached(
-        "SELECT payload, digest FROM observation_chunks WHERE session_id=?1 ORDER BY chunk_seq",
+        "SELECT payload,digest,chunk_seq,track FROM observation_chunks WHERE session_id=?1 ORDER BY chunk_seq",
     )?;
     let mut rows = statement.query([session])?;
-    let mut chunks = Vec::new();
     while let Some(row) = rows.next()? {
-        let payload: Vec<u8> = row.get(0)?;
-        let chunk = ObservationChunk::decode(&payload)
-            .map_err(|error| StoreError::Corrupt(error.to_string()))?;
-        if chunk.digest().to_hex() != row.get::<_, String>(1)? {
-            return Err(StoreError::Corrupt(
-                "a chunk differs from its digest".into(),
-            ));
-        }
-        chunks.push(chunk);
+        consume(decode_row(row)?)?;
     }
-    Ok(chunks)
+    Ok(())
 }
 
 /// Appends a checkpoint's chunks and folds the new ones into the derived
@@ -122,7 +162,10 @@ pub(crate) fn append(
 ) -> Result<(), StoreError> {
     let mut last = stored_last(tx, session)?;
     for chunk in &evidence.chunks {
-        let digest = chunk.digest().to_hex();
+        let digest = chunk
+            .digest()
+            .map_err(|e| StoreError::InvalidCheckpoint(e.to_string()))?
+            .to_hex();
         let same = stored_digest(tx, session, chunk.seq)?.is_some_and(|stored| stored == digest);
         match admit(last.unwrap_or(0), last.is_some(), chunk.seq, same) {
             Admit::Append => {
@@ -134,7 +177,9 @@ pub(crate) fn append(
                     session,
                     sql_integer(chunk.seq, "chunk_seq")?,
                     chunk.track.key(),
-                    chunk.encode(),
+                    chunk
+                        .encode()
+                        .map_err(|e| StoreError::InvalidCheckpoint(e.to_string()))?,
                     digest
                 ])?;
                 crate::learning_rows::fold_chunk(tx, session, chunk)?;

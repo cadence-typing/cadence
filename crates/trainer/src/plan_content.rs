@@ -50,6 +50,7 @@ pub(super) fn exercises(
             let mut exercises = words(policy, &mut selector, rng, seconds, ExerciseKind::Words)?;
             for slot in exercises.iter_mut().flat_map(|e| e.words.iter_mut()) {
                 slot.lane = crate::policy::Lane::Review;
+                slot.target_band = None;
                 slot.due_review = false;
             }
             Ok(exercises)

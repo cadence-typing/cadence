@@ -10,6 +10,9 @@ use cadence_trainer::{
     Adaptation, ExerciseKind, Lane, Phase, PlannedExercise, PlannedPhase, PlannedWord, SessionPlan,
 };
 
+#[path = "learning_evidence/word_pairs.rs"]
+mod word_pairs;
+
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type Error = Box<dyn std::error::Error>;
 
@@ -32,6 +35,8 @@ fn words_exercise(slots: &[(&str, u64, Lane)]) -> Result<PlannedExercise, Error>
                     lane: *lane,
                     focus: None,
                     due_review: false,
+                    target_band: None,
+                    designation: None,
                 })
             })
             .collect::<Result<_, cadence_core::CoreError>>()?,

@@ -323,9 +323,18 @@ fn pace_rejects_invented_counts_and_handles_full_width_evidence() -> TestResult 
 /// trainer calls them and keeps no second copy.
 #[test]
 fn pace_has_no_second_copy_in_the_trainer() -> TestResult {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+    let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/src"));
+    check_pace_boundary(dir, dir)
+}
+
+fn check_pace_boundary(root: &std::path::Path, dir: &std::path::Path) -> TestResult {
     for entry in std::fs::read_dir(dir)? {
-        let path = entry?.path();
+        let entry = entry?;
+        let path = entry.path();
+        if entry.file_type()?.is_dir() {
+            check_pace_boundary(root, &path)?;
+            continue;
+        }
         let text = std::fs::read_to_string(&path)?;
         let name = path.display().to_string();
         assert!(!name.ends_with("/pace.rs"), "trainer::pace is gone: {name}");
@@ -339,13 +348,13 @@ fn pace_has_no_second_copy_in_the_trainer() -> TestResult {
             assert!(!text.contains(copy), "{name} keeps {copy}");
         }
         let policy_file = [
-            "/plan.rs",
-            "/policy.rs",
-            "/policy_parse.rs",
-            "/policy_validation.rs",
+            "plan.rs",
+            "policy.rs",
+            "policy_parse.rs",
+            "policy_validation.rs",
         ]
         .iter()
-        .any(|allowed| name.ends_with(allowed));
+        .any(|allowed| path == root.join(allowed));
         if !policy_file {
             assert!(
                 !text.contains("slow_down_below"),

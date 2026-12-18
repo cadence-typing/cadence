@@ -6,6 +6,8 @@
 //! prose) carries the transfer probe. With `CADENCE_EVIDENCE_OUT` set, the
 //! per-session summary is written there.
 
+mod coaching;
+
 use cadence_core::learning::PaceMove;
 use cadence_core::progress::{SaveResult, Track};
 use cadence_core::{Layout, MonoTick, TrainingChar};
@@ -58,6 +60,15 @@ fn play(
     run: &mut Run,
     slip: impl Fn(u64, char, &str) -> bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    play_visible(run, |key, expected, phase, _| slip(key, expected, phase))
+}
+
+/// Simulate errors from visible target text, without inspecting the plan or
+/// which positions the coach marked for measurement.
+fn play_visible(
+    run: &mut Run,
+    slip: impl Fn(u64, char, &str, &[UnitSpan]) -> bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     let mut keys = 0_u64;
     for _ in 0..200_000 {
         let view = run.engine.prepare(MonoTick::from_us(run.now));
@@ -77,7 +88,7 @@ fn play(
                     None => run.send(EventKind::Key(Key::Enter)),
                     Some(expected) => {
                         keys += 1;
-                        if slip(keys, expected, &status.phase_label) {
+                        if slip(keys, expected, &status.phase_label, spans) {
                             let wrong = if expected == 'x' { 'q' } else { 'x' };
                             run.send(EventKind::Key(Key::Content(unit(wrong)?)));
                             run.now += 200_000;
@@ -131,7 +142,8 @@ fn sessions(profile: &std::path::Path) -> Result<(), Box<dyn std::error::Error>>
         let bootstrap = store.bootstrap_for(policy.learning.history_window(), basis)?;
         let day = 20_400;
         options.seed = Some(session);
-        let engine = crate::build_engine(&options, &policy, &bootstrap, day)?
+        let engine = crate::Material::load()?
+            .build_engine(&options, &policy, &bootstrap, day)?
             .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             engine,
@@ -173,10 +185,44 @@ fn sessions(profile: &std::path::Path) -> Result<(), Box<dyn std::error::Error>>
         60,
         crate::session::practice_basis(&options, Some(options.layout)),
     )?;
+    check_reopened_pairs(&store)?;
     assert_eq!(after.probes.shown.len(), 1);
     assert_eq!(after.probes.completed_with_prose_since, 0);
     assert_eq!(probes, 1, "{summary:#?}");
     assert!(raised && lowered, "{summary:#?}");
+    Ok(())
+}
+
+/// Walk actual durable chunks, not a recomputation from the aggregate counts.
+fn check_reopened_pairs(store: &ProgressStore) -> Result<(), Box<dyn std::error::Error>> {
+    use cadence_core::chunks::word_pairs::{Exclusion, Outcome, Role};
+    let mut daily = 0;
+    let mut with_misses = 0;
+    for session in store.session_history()? {
+        let mut timed = false;
+        let mut missed = false;
+        let mut observed = false;
+        store.visit_word_samples(session.checkpoint.key, |sample| {
+            let pair = sample.pair();
+            assert_eq!(pair.role, Role::Ordinary);
+            assert_eq!(sample.session(), session.checkpoint.key.session);
+            assert!(pair.position > pair.word.start && pair.position <= pair.word.last);
+            observed = true;
+            timed |= matches!(pair.outcome, Outcome::Timed(_));
+            missed |= pair.outcome == Outcome::Excluded(Exclusion::Miss);
+            Ok(())
+        })?;
+        if session.checkpoint.progress.pack_digest.is_some() {
+            assert!(!observed, "a pack left word coaching samples");
+        } else {
+            assert!(timed, "daily word gaps missing after restart");
+            daily += 1;
+            if missed {
+                with_misses += 1;
+            }
+        }
+    }
+    assert_eq!((daily, with_misses), (8, 1));
     Ok(())
 }
 
@@ -195,7 +241,8 @@ fn standalone_before_probe(
         assert_eq!(before.probes.completed_with_prose_since, 7);
         assert!(before.probes.shown.is_empty());
         let day = 20_400;
-        let engine = crate::build_engine(&options, policy, &before, day)?
+        let engine = crate::Material::load()?
+            .build_engine(&options, policy, &before, day)?
             .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             store,
@@ -240,7 +287,8 @@ fn missed_letters_and_operators_return_after_reopening() -> Result<(), Box<dyn s
         assert_eq!(before.learner.sessions.len(), usize::try_from(id - 1)?);
         let day = 20_400 + i64::try_from(id)?;
         options.seed = Some(id);
-        let engine = crate::build_engine(&options, &policy, &before, day)?
+        let engine = crate::Material::load()?
+            .build_engine(&options, &policy, &before, day)?
             .with_layout(options.layout, crate::session::content_class(&options));
         let mut run = Run {
             store,
@@ -293,13 +341,14 @@ fn packs_ignore_a_due_transfer_probe() -> Result<(), Box<dyn std::error::Error>>
     options.minutes = Some(5);
     options.track = Some(cadence_trainer::Phase::Prose);
     let day = 20_400;
-    let daily = crate::build_engine(&options, &policy, &due, day)?;
+    let material = crate::Material::load()?;
+    let daily = material.build_engine(&options, &policy, &due, day)?;
     assert!(daily.prepare(MonoTick::ORIGIN).learning.probe_today);
     for name in ["code-rust", "code-shell", "notes"] {
         options.pack = Some(name.into());
         let mut first = Vec::new();
         for history in [&empty, &due] {
-            let mut engine = crate::build_engine(&options, &policy, history, day)?;
+            let mut engine = material.build_engine(&options, &policy, history, day)?;
             let view = engine.prepare(MonoTick::ORIGIN);
             assert!(!view.learning.probe_today && view.learning.goals.is_empty());
             assert!(!view.learning.adaptive && view.learning.focus.is_empty());
@@ -322,10 +371,14 @@ fn packs_ignore_a_due_transfer_probe() -> Result<(), Box<dyn std::error::Error>>
     let mut full = policy;
     full.session.phase_seconds = vec![60, 120, 120, 180, 360, 60];
     full.benchmark.probe_seconds = 300;
-    let pack = crate::build_engine(&options, &full, &due, day)?.prepare(MonoTick::ORIGIN);
+    let pack = material
+        .build_engine(&options, &full, &due, day)?
+        .prepare(MonoTick::ORIGIN);
     assert_eq!(pack.phases[0].label, "prose");
     options.pack = None;
-    let ordinary = crate::build_engine(&options, &full, &due, day)?.prepare(MonoTick::ORIGIN);
+    let ordinary = material
+        .build_engine(&options, &full, &due, day)?
+        .prepare(MonoTick::ORIGIN);
     assert!(ordinary.learning.probe_today);
     assert!(ordinary.phases.iter().all(|p| p.label != "prose"));
     Ok(())

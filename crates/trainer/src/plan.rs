@@ -77,6 +77,11 @@ pub struct PlannedWord {
     pub focus: Option<SkillKey>,
     /// Whether it is a due spaced review.
     pub due_review: bool,
+    /// Band ceiling assigned by the selector, independent of the winning word.
+    /// No allocation on a non-target or externally constructed exercise.
+    pub target_band: Option<crate::WordBand>,
+    /// One marked opportunity, only for a coached adaptive target slot.
+    pub designation: Option<crate::coaching::Designation>,
 }
 
 /// One planned exercise: an immutable target plus its track kind.
@@ -290,6 +295,14 @@ impl std::fmt::Display for PlanError {
 
 impl std::error::Error for PlanError {}
 
+/// The same content identity binds startup evidence and each recorded plan.
+#[must_use]
+pub fn corpus_digest(pack: &WordPack, prose: &ProseBank) -> ContentDigest {
+    let mut corpus = pack.digest().as_bytes().to_vec();
+    corpus.extend_from_slice(prose.digest().as_bytes());
+    digest_of(&corpus)
+}
+
 /// Builds the deterministic session plan.
 ///
 /// # Errors
@@ -374,12 +387,10 @@ pub fn build_session_plan(
     }
 
     let probe = split_for_probe(policy, inputs, &mut phases);
-    let mut corpus = inputs.pack.digest().as_bytes().to_vec();
-    corpus.extend_from_slice(inputs.prose.digest().as_bytes());
     Ok(SessionPlan {
         budget_seconds,
         policy_digest: policy.source_digest,
-        corpus_digest: digest_of(&corpus),
+        corpus_digest: corpus_digest(inputs.pack, inputs.prose),
         record: PlanRecord {
             seed,
             mode: inputs.learner.mode(),

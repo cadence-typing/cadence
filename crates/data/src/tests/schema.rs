@@ -198,16 +198,17 @@ fn the_next_schema_is_refused() -> TestResult {
     let directory = tempfile::tempdir()?;
     {
         let store = ProgressStore::open_in(directory.path())?;
-        store
-            .connection
-            .execute_batch("UPDATE schema_info SET version=8 WHERE id=1;")?;
+        store.connection.execute(
+            "UPDATE schema_info SET version=?1 WHERE id=1",
+            [SUPPORTED_SCHEMA + 1],
+        )?;
     }
     assert!(matches!(
         ProgressStore::open_in(directory.path()),
         Err(StoreError::SchemaTooNew {
-            found: 8,
-            supported: 7
-        })
+            found,
+            supported: SUPPORTED_SCHEMA
+        }) if found == SUPPORTED_SCHEMA + 1
     ));
     Ok(())
 }

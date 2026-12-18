@@ -21,6 +21,8 @@ Cadence is an offline typing trainer. Run `cadence`, press Enter, and it walks y
 
 ## Install
 
+> **Before trying a schema 8 build on an existing profile**, use your previous version to run `cadence backup --output ~/cadence-before-pairs.sqlite3`. Keep that file. Opening the profile migrates it; RC.3 and older refuse the upgraded database. To go back, close Cadence, reinstall the old version and run `cadence restore --from ~/cadence-before-pairs.sqlite3` with that version. The backup predates any new practice.
+
 ```sh
 curl -fsSL https://cadence-typing.github.io/install.sh | sh
 ```
@@ -59,11 +61,20 @@ The first run asks three things (keyboard layout, whether you have a numpad, ses
 | Enter | start, continue, submit a numpad entry (and type a newline in code) |
 | Esc | pause; while paused, `e` ends the session and shows your review |
 | Ctrl-C | end practice and show the review (saved as unfinished) |
+| `c` | pair coach on Today or Progress in a daily plan (RC.4) |
 | `s` | settings (start screen or paused): display changes apply at once, the rest next session |
 | `?` | every key for the screen you are on |
 | F2 | cycle text size: auto → large → normal |
 
 During practice every printable key is practice input. Switching windows or pasting pauses practice; a paste never inserts text. Progress lives in `$XDG_DATA_HOME/cadence` (usually `~/.local/share/cadence`). Use `--profile-dir` to keep a separate profile. Imported text and code packs are never compared with, and never feed, your standard scores.
+
+### Pair coach (RC.4)
+
+Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.
+
+A pair is directional: `in` inside *winter* is different from `ni` inside *finish*. Cadence compares your first-pass misses and clean gaps with your other pairs in a similar part of similar-length words. It can measure time between keys, not finger movements. The middle half is the range between the lower and upper quartiles. Both sides need at least 20 attempts across two completed sessions. Timing separately needs 20 clean gaps across two sessions. Older totals don’t contain this detail; new practice builds the comparison.
+
+You’ll first see a baseline check, then practice, then a check on a later local day using different words. A check can take several sessions. Corrections don’t erase misses, and the drill doesn’t count as improvement. A faster median with worse accuracy doesn’t earn a speed gain. A different pair may become the strongest signal; checks stay separate by direction and context. If no fresh match fits, keep practising normally. These checks describe the words you typed, not a forecast or a new pace goal.
 
 ## What makes it honest
 

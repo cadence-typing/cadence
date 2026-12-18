@@ -8,6 +8,9 @@
 // the workspace denies them in production code only.
 #![cfg(test)]
 
+#[path = "render_path/coaching.rs"]
+mod coaching;
+
 use cadence_core::{EventSeq, Layout, MonoTick, TrainingChar};
 use cadence_engine::view::LineRendition;
 use cadence_engine::{
@@ -430,6 +433,8 @@ fn slotted(
                     lane: *lane,
                     focus: None,
                     due_review: false,
+                    target_band: None,
+                    designation: None,
                 })
             })
             .collect::<Result<_, cadence_core::CoreError>>()?,

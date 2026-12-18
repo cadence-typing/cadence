@@ -8,17 +8,22 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::learning::{KeyLane, SessionLearning, Skill, SkillKey, SkillTally, WordTally};
-use crate::progress::Track;
+use crate::progress::{ContentClass, SessionProgress, Track};
 use crate::{ContentDigest, CoreError, PassageId, WordId};
 
 pub use cadence_kernel::chunks::{Admit, admit, watermark_ok};
 
-/// The chunk encoding's version.
-const ENCODING: u64 = 1;
+mod wire;
+pub mod word_pairs;
+use word_pairs::WordPairs;
+
+/// The original totals and the additive word-transition wire versions.
+const TOTALS: u64 = 1;
+const WORD_PAIRS: u64 = 2;
 
 /// One closed exercise's evidence: what it added to the session's totals.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,6 +40,9 @@ pub struct ObservationChunk {
     pub passages: BTreeSet<PassageId>,
     /// Reinforcement substitutions the exercise added.
     pub reinforced: u64,
+    // Frozen after close. Checkpoint retries and the writer share these
+    // immutable rows instead of cloning up to a full target on another key.
+    word_pairs: Option<std::sync::Arc<WordPairs>>,
 }
 
 fn invalid(reason: &'static str) -> CoreError {
@@ -98,7 +106,43 @@ impl ObservationChunk {
             words,
             passages: now.passages.difference(&before.passages).copied().collect(),
             reinforced: sub(now.reinforced, before.reinforced)?,
+            word_pairs: None,
         })
+    }
+
+    /// Attach a nonempty set of actual word observations exactly once.
+    ///
+    /// # Errors
+    /// A different track, empty set, or repeated attachment.
+    pub fn with_word_pairs(mut self, pairs: WordPairs) -> Result<Self, CoreError> {
+        if self.track != Track::Words
+            || self.word_pairs.is_some()
+            || pairs.observations().is_empty()
+        {
+            return Err(invalid("expected one nonempty words-track delta"));
+        }
+        self.word_pairs = Some(std::sync::Arc::new(pairs));
+        Ok(self)
+    }
+
+    /// A word delta belongs only to an ordinary session's words track.
+    pub(crate) fn valid_for(&self, progress: &SessionProgress) -> bool {
+        self.word_pairs.is_none()
+            || (self.track == Track::Words
+                && matches!(
+                    progress.content_class,
+                    ContentClass::Standard | ContentClass::Operators
+                )
+                && progress
+                    .tracks
+                    .iter()
+                    .any(|track| track.track == Track::Words))
+    }
+
+    /// Older chunks have no distribution. Never infer one from totals.
+    #[must_use]
+    pub fn word_pairs(&self) -> Option<&WordPairs> {
+        self.word_pairs.as_deref()
     }
 
     /// Adds this chunk's evidence to `totals`.
@@ -125,49 +169,6 @@ impl ObservationChunk {
         Ok(())
     }
 
-    /// The canonical encoding: JSON with sorted keys and entries in key
-    /// order, so equal evidence always encodes to equal bytes.
-    #[must_use]
-    pub fn encode(&self) -> Vec<u8> {
-        let skills: Vec<Value> = self
-            .skills
-            .iter()
-            .map(|(key, t)| {
-                json!([
-                    key.lane.key(),
-                    key.skill.kind_key(),
-                    key.skill.text(),
-                    t.attempts,
-                    t.errors,
-                    t.timed,
-                    t.timed_micros
-                ])
-            })
-            .collect();
-        let words: Vec<Value> = self
-            .words
-            .iter()
-            .map(|(word, t)| json!([word.get(), t.attempts, t.errors]))
-            .collect();
-        let passages: Vec<u64> = self.passages.iter().map(|p| p.get()).collect();
-        let value = json!({
-            "encoding": ENCODING,
-            "seq": self.seq,
-            "track": self.track.key(),
-            "skills": skills,
-            "words": words,
-            "passages": passages,
-            "reinforced": self.reinforced,
-        });
-        serde_json::to_vec(&value).unwrap_or_default()
-    }
-
-    /// The digest of the canonical encoding.
-    #[must_use]
-    pub fn digest(&self) -> ContentDigest {
-        ContentDigest::from_bytes(Sha256::digest(self.encode()).into())
-    }
-
     /// Decodes a stored encoding, checking that it re-encodes to the same
     /// bytes (so a stored payload has exactly one meaning).
     ///
@@ -177,9 +178,11 @@ impl ObservationChunk {
         let bad = || invalid("malformed observation chunk");
         let value: Value = serde_json::from_slice(bytes).map_err(|_json| bad())?;
         let number = |v: &Value| v.as_u64().ok_or_else(bad);
-        if value.get("encoding").map(number).transpose()? != Some(ENCODING) {
-            return Err(invalid("unknown observation chunk encoding"));
-        }
+        let pairs = match value.get("encoding").map(number).transpose()? {
+            Some(TOTALS) => None,
+            Some(WORD_PAIRS) => Some(WordPairs::decode(value.get("word_pairs").ok_or_else(bad)?)?),
+            None | Some(_) => return Err(invalid("unknown observation chunk encoding")),
+        };
         let track = value
             .get("track")
             .and_then(Value::as_str)
@@ -239,8 +242,13 @@ impl ObservationChunk {
             words,
             passages,
             reinforced: value.get("reinforced").ok_or_else(bad).and_then(number)?,
+            word_pairs: None,
         };
-        if chunk.encode() != bytes {
+        let chunk = match pairs {
+            Some(pairs) => chunk.with_word_pairs(pairs)?,
+            None => chunk,
+        };
+        if chunk.encode()? != bytes {
             return Err(invalid("non-canonical observation chunk"));
         }
         Ok(chunk)
@@ -300,15 +308,19 @@ mod tests {
         assert_eq!(folded, now);
         // The encoding round-trips exactly; a changed byte does not decode
         // to the same chunk.
-        let bytes = chunk.encode();
+        let bytes = chunk.encode()?;
+        assert_eq!(
+            chunk.digest()?.as_bytes(),
+            &<[u8; 32]>::from(Sha256::digest(&bytes))
+        );
         assert_eq!(ObservationChunk::decode(&bytes)?, chunk);
         let mut other = chunk.clone();
         other.reinforced = 2;
-        assert_ne!(other.digest(), chunk.digest());
+        assert_ne!(other.digest()?, chunk.digest()?);
         assert!(ObservationChunk::decode(b"{\"encoding\":1}").is_err());
         // The chain depends on every digest and their order.
-        let a = chain(chain(GENESIS, chunk.digest()), other.digest());
-        let b = chain(chain(GENESIS, other.digest()), chunk.digest());
+        let a = chain(chain(GENESIS, chunk.digest()?), other.digest()?);
+        let b = chain(chain(GENESIS, other.digest()?), chunk.digest()?);
         assert_ne!(a, b);
         Ok(())
     }

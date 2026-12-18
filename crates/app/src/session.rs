@@ -102,13 +102,16 @@ fn prepare(
     } else {
         (Some(options.layout), crate::score_affecting(&loaded.config))
     };
+    let material = crate::Material::load()?;
     let (worker, bootstrap) = SaveWorker::open(
         options.profile.clone(),
         policy.learning.history_window(),
         practice_basis(&options, layout),
+        material.word_query(&options, policy, layout)?,
         audit,
     )?;
-    let engine = crate::build_engine(&options, policy, &bootstrap, day)?
+    let engine = material
+        .build_engine(&options, policy, &bootstrap, day)?
         .with_layout(options.layout, content_class(&options))
         .with_utc_offset(Some(offset.0.checked_div(60).ok_or("offset")?), offset.1)
         .with_settings(&settings, loaded.digest)
@@ -181,7 +184,8 @@ mod tests {
             let mut options = crate::cli::Options::defaults();
             options.numpad = numpad;
             options.seed = Some(7);
-            let engine = crate::build_engine(&options, &policy, &bootstrap, 20_000)?
+            let engine = crate::Material::load()?
+                .build_engine(&options, &policy, &bootstrap, 20_000)?
                 .with_settings(&[("keyboard.numpad", Setting::Boolean(numpad))], None);
             let view = engine.prepare(cadence_core::MonoTick::ORIGIN);
             let total: u64 = view.phases.iter().map(|phase| phase.seconds).sum();

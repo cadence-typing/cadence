@@ -10,15 +10,25 @@ established. Read the badge column literally.
 
 ## Shared transition decisions — #111
 
-`Proofs/Transition.lean` imports the extracted kernel through the existing evidence, focus and pace proofs. The full pinned gate passed on `1b98890`; this does not verify the future callers. Each `transition` entry below has an `_exact` and `_total` theorem. The host must supply the actual ledger slots and anchors, compatible IDs, session and role counts, peer exclusion, lower medians, served material and local days; kernel claims cannot check those facts or learning effectiveness.
+`Proofs/Transition.lean` imports the extracted kernel through the existing evidence, focus and pace proofs. The full pinned gate passed on `1b98890`; this does not verify its callers. Each `transition` entry below has an `_exact` and `_total` theorem. The host must supply the actual ledger slots and anchors, compatible IDs, session and role counts, peer exclusion, lower medians, served material and local days; kernel claims cannot check those facts or learning effectiveness.
 
 | Function | Intended caller and property | Mutants (`transition-` prefix) | Badge |
 |---|---|---|---|
-| `observe` | engine first attempt: at most one opportunity per slot, only uninterrupted first matches can time | `edited-anchor`, `count-repair` | proved |
-| `eligible` | trainer window: complete live observations in the requested scope only | `allow-synthetic`, `mix-roles` | proved |
-| `signal` | trainer shortlist: independent attempt and timing floors, widened products and exact excess (`product_exact`) | `pool-attempts`, `round-rate`, `one-session` | proved |
-| `prefer` | trainer fold: error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | proved |
-| `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
+| `observe` | `engine::learning::Learning::first_attempt` via `core::evidence` (#112): at most one opportunity per slot, only uninterrupted first matches can time | `edited-anchor`, `count-repair` | proved |
+| `eligible` | `core::word_window::WordMeasurement::accepts_live` (#113): complete live observations in the requested scope only | `allow-synthetic`, `mix-roles` | proved |
+| `signal` | `trainer::coaching::recommend` (#113): independent attempt and timing floors, widened products and exact excess (`product_exact`) | `pool-attempts`, `round-rate`, `one-session` | proved |
+| `prefer` | `trainer::coaching::recommend` fold (#113): error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | proved |
+| `verdict` | `core::word_window::Lesson::compare` → pair report: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
+
+The #112 adapters are **tested**, not proved. `engine/tests/learning_evidence/word_pairs.rs` exercises the real first-attempt path, edits, breaks, timing and substituted spans. `core/tests/word_pairs.rs` checks canonical encodings and streamed digests. `data::tests::word_pairs` exercises migration, replay and ordered rebuild; `app::scripted_sessions` checks the live history partition. Neither the proof nor the codec establishes that an observed distribution predicts future performance.
+
+The #113 window and ranking adapters are **tested**, not proved: `data::tests::word_history` checks complete source receipts, provenance, learner age versus durable order and individual scope dimensions. `core/tests/word_peers.rs` checks peer exclusion against direct sorting; `trainer/tests/word_coach.rs` checks the actual policy fields, timing support, error precedence over sparse timing and deterministic context ties. `core/tests/word_peers/checks.rs` tests chronological and material separation, role isolation, eviction and the lower-accuracy negative. `engine/tests/learning_evidence/word_pairs.rs` and `tui/tests/render_path/coaching.rs` test designation, opt-in, wrap and report display. These adapters are not proofs of the measurement facts.
+
+### Word context, stages and protected slots — #113 (proved)
+
+`Proofs/WordCoach.lean` adds exact and totality theorems on the extracted `word_coach` decisions before they enter the planner. `context` assigns position and length band (two-letter precedence and short-band boundary mutants). `stage` waits for the applicable baseline and a later follow-up (same-day, sparse baseline and attempts-as-clean mutants). `slot` restricts coaching to spaced fresh admissible targets within the focus cap (review, due, drill reuse, adjacency and cap mutants). Actual offsets, counts, calendar, prior use and corpus matching remain host facts. Pinned full gate on `0a018652d1fdccfd8ae9e5490d3e29ab06c064e5`: extraction, drift, build, axiom audit and 181 source mutants passed; 88/88 claims proved, naming 222 distinct theorems. This receipt covers the kernel, not the planner or the educational value of the exercise.
+
+**Tested production mapping.** `StoreBootstrap::with_words` feeds `WordHistory::append_live`; `WordSample::context` and `trainer::coaching::draw::position` both use `WordContext::from_offsets` → `context`. `Material::build_engine` calls `trainer::coaching::prepare` → `stage`, then `Draw::candidate` → `slot`. `WordSelector::block` passes along the original allocation's band ceiling, including protected core turns. `coaching::draw::tests` compares the prepared list against the seeded ordinary plan. `app::scripted_sessions::coaching` reopens temporary SQLite profiles through the startup writer and captures the rendered recommendations, interruption and later comparison. These tests exercise adapters; neither their inputs nor human learning are proved.
 
 ## Pins
 
@@ -131,7 +141,7 @@ function below is called by production code; there is no second copy.
 | `cycle::advance` | `engine::practice::finish_exercise`: the next prepared exercise and the phase's `wrapped` flag |
 | `focus::decay_weight`, `posterior_bp`, `uncertainty_bp`, `hesitation_bp` | `trainer::learner::LearnerModel::{from_history, score}`: the recency weight of every session's evidence and each skill's error, uncertainty and hesitation (L-03) |
 | `focus::qualifies`, `focus::signal`, `focus::pick` | `trainer::learner::LearnerModel::choose_focus`: the focus skills, in skill-key order (L-05) |
-| `evidence::pair_first_correct`, `evidence::clean_interval` | `engine::learning::Learning::first_attempt`: whether a transition's first attempt was correct and whether the gap before a key is a timing sample (L-02, L-03) |
+| `evidence::pair_first_correct`, `evidence::clean_interval` | `engine::learning::Learning::first_attempt` via `transition::observe`: whether a transition's first attempt was correct and whether the gap before a key is a timing sample (L-02, L-03) |
 | `slots::substitute` | `engine::learning::Learning::open`: where a queued missed word is re-served |
 | `queue::admit` | `engine::learning::Learning::enqueue`: whether a missed word joins the same-session reinforcement queue (L-05, VK-06) |
 | `lanes::gap_admissible` | `trainer::plan_words::WordSelector::eligible` for target slots: the repeat gap of policy v3 (#58) |

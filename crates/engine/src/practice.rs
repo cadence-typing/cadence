@@ -100,7 +100,7 @@ impl Engine {
             .exercises
             .get(self.exercise_index)
             .ok_or_else(|| invalid("missing exercise"))?;
-        let units = self.learning.open(exercise)?;
+        let units = self.learning.open(exercise, phase.phase)?;
         self.opened = self
             .opened
             .checked_add(1)
@@ -164,8 +164,7 @@ impl Engine {
                 .get(self.phase_index)
                 .map(|phase| track_phase(phase.phase))
                 .ok_or_else(|| invalid("missing phase"))??;
-            let learning = &mut self.learning;
-            learning.chunks.cut(track, &learning.evidence)?;
+            self.learning.cut(track)?;
         }
         Ok(())
     }
@@ -286,14 +285,20 @@ impl Engine {
                             })
                             .unwrap_or(Slot::Open);
                         let segment = self.timing.segment_ordinal();
-                        self.learning.first_attempt(
-                            target, position, matched, previous, active, segment, lane,
-                        )?;
+                        let key = cadence_core::evidence::Insertion {
+                            previous,
+                            prior: Slot::Open,
+                            matched,
+                            position,
+                            active_us: active.as_us(),
+                            segment,
+                        };
+                        self.learning.first_attempt(target, key, lane)?;
                     }
-                    Applied::Content { .. }
-                    | Applied::Deleted
-                    | Applied::DeletedNothing
-                    | Applied::RejectedOverBound => self.learning.break_timing(),
+                    Applied::Content { .. } | Applied::Deleted | Applied::DeletedNothing => {
+                        self.learning.edit_timing()
+                    }
+                    Applied::RejectedOverBound => self.learning.break_timing(),
                 }
                 if complete && !numpad {
                     return self.finish_exercise(at);
@@ -301,7 +306,7 @@ impl Engine {
             }
             Key::Backspace => {
                 ledger.apply(LedgerEvent::Backspace)?;
-                self.learning.break_timing();
+                self.learning.edit_timing();
             }
             Key::Enter if numpad && ledger.is_complete() => return self.finish_exercise(at),
             Key::Enter
@@ -339,6 +344,9 @@ impl Engine {
         // exercise, or the first again when the list is exhausted.
         let advance = cycle_advance(self.exercise_index, count);
         self.exercise_index = advance.next;
+        if advance.wrapped && !self.list_wrapped {
+            self.restore_ordinary_words();
+        }
         self.list_wrapped = self.list_wrapped || advance.wrapped;
         self.open_exercise(at)?;
         self.mark_due();

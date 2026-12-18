@@ -71,6 +71,10 @@ manual delivery a settings write or reload is held the same way
 (the real write) or `failure`; reopening the settings overlay starts a new
 epoch, so a late answer to the earlier overlay changes nothing.
 
+## Daily pair controls (#113)
+
+On plans with a pair report, use the version 1 `key` operation (`c` on Today or Progress, `Escape` to go back, `Enter` to accept a displayed offer). This resolves to the same internal typed commands as terminal input. The pinned v1 `action.name` enum has no pair-specific command. `Begin` and its historical aliases never accept an offer implicitly.
+
 ## Journeys
 
 `fixtures/journeys/*.jsonl` are recorded traces of the H-05 journeys;

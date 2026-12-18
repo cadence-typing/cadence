@@ -9,6 +9,7 @@
 use cadence_core::barrier::{Barrier, causal, durable};
 use cadence_core::progress::{Checkpoint, HistorySummary, SaveResult};
 use cadence_core::{Layout, MonoTick, SessionId, TrainingChar};
+use cadence_engine::commands::Action;
 use cadence_engine::{Direction, Engine, EventEnvelope, EventKind, Key, ScreenView};
 use serde_json::{Map, Value, json};
 
@@ -118,8 +119,7 @@ pub const ACTION_NAMES: &[&str] = &[
 
 /// A headless action's typed command. `StartDailyPlan` and `StartDrill`
 /// (journeys recorded before #80) are `Begin`; `NextPhase` is `Continue`.
-fn action_named(name: &str) -> Option<cadence_engine::commands::Action> {
-    use cadence_engine::commands::Action;
+fn action_named(name: &str) -> Option<Action> {
     Some(match name {
         "Begin" | "StartDailyPlan" | "StartDrill" => Action::Begin,
         "Continue" | "NextPhase" => Action::Continue,
@@ -579,6 +579,9 @@ impl<S: Services> Headless<S> {
             })
             .collect();
         let actions: Vec<&str> = match &view.screen {
+            // Pair controls use `key` on wire v1. Never advertise a semantic
+            // action outside the pinned request schema or start by accident.
+            ScreenView::Today { .. } if view.pair_report.is_some() => vec!["Quit"],
             ScreenView::Today { .. } => vec!["StartDailyPlan"],
             ScreenView::Practice { paused: true, .. } => vec!["Resume"],
             ScreenView::Practice { .. } => vec!["Pause"],

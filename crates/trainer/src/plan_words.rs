@@ -195,7 +195,10 @@ impl<'a> WordSelector<'a> {
                     let (taken, of) = self.familiar_share;
                     let familiar =
                         taken > 0 && self.target_turn.checked_rem(of).unwrap_or(0) < taken;
-                    self.target_turn = self.target_turn.wrapping_add(1);
+                    self.target_turn = self
+                        .target_turn
+                        .checked_add(1)
+                        .ok_or_else(|| PlanError::Content("target turn overflow".into()))?;
                     if familiar {
                         std::mem::swap(&mut self.focus, &mut self.familiar_focus);
                         std::mem::swap(&mut self.targets, &mut self.familiar_targets);
@@ -209,7 +212,14 @@ impl<'a> WordSelector<'a> {
                         std::mem::swap(&mut self.focus, &mut self.familiar_focus);
                         std::mem::swap(&mut self.targets, &mut self.familiar_targets);
                     }
-                    word?
+                    word?.map(|mut slot| {
+                        slot.target_band = Some(if familiar {
+                            WordBand::Core
+                        } else {
+                            self.policy.learning.target_maximum_band
+                        });
+                        slot
+                    })
                 }
                 Lane::Review => match self.due_review(&tracker) {
                     Some(word) => Some(word),
@@ -241,20 +251,7 @@ impl<'a> WordSelector<'a> {
 
     /// The units of a block, space-separated.
     pub(super) fn units(&self, words: &[PlannedWord]) -> Result<Vec<TrainingChar>, PlanError> {
-        let space = TrainingChar::new(' ', cadence_core::Layout::Us)
-            .map_err(|error| PlanError::Content(error.to_string()))?;
-        let mut units = Vec::new();
-        for word in words {
-            let entry = self
-                .pack
-                .word(word.id)
-                .ok_or_else(|| PlanError::Content("selected word missing".into()))?;
-            if !units.is_empty() {
-                units.push(space);
-            }
-            units.extend_from_slice(&entry.units);
-        }
-        Ok(units)
+        block_units(self.pack, words)
     }
 
     fn focus_index(&self, focus: Option<SkillKey>) -> Option<u64> {
@@ -293,7 +290,9 @@ impl<'a> WordSelector<'a> {
                     id,
                     lane: Lane::Target,
                     focus: Some(key),
+                    target_band: None,
                     due_review: false,
+                    designation: None,
                 }));
             }
         }
@@ -308,7 +307,9 @@ impl<'a> WordSelector<'a> {
                     id,
                     lane: Lane::Review,
                     focus: None,
+                    target_band: None,
                     due_review: true,
+                    designation: None,
                 });
             }
         }
@@ -371,7 +372,9 @@ impl<'a> WordSelector<'a> {
             id,
             lane,
             focus: None,
+            target_band: None,
             due_review: false,
+            designation: None,
         }))
     }
 
@@ -454,6 +457,26 @@ impl<'a> WordSelector<'a> {
         )
         .map_err(|error| PlanError::Content(error.to_string()))
     }
+}
+
+/// Resolve both ordinary and coached blocks from the same corpus IDs.
+pub(crate) fn block_units(
+    pack: &WordPack,
+    words: &[PlannedWord],
+) -> Result<Vec<TrainingChar>, PlanError> {
+    let space = TrainingChar::new(' ', cadence_core::Layout::Us)
+        .map_err(|error| PlanError::Content(error.to_string()))?;
+    let mut units = Vec::new();
+    for word in words {
+        let entry = pack
+            .word(word.id)
+            .ok_or_else(|| PlanError::Content("selected word missing".into()))?;
+        if !units.is_empty() {
+            units.push(space);
+        }
+        units.extend_from_slice(&entry.units);
+    }
+    Ok(units)
 }
 
 fn target_bands(policy: &TrainerPolicy) -> &'static [WordBand] {

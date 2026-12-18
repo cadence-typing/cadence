@@ -9,6 +9,7 @@
 //! fixed-point (`BasisPoints`).
 
 pub mod candidate;
+pub mod coaching;
 pub mod corpus;
 pub mod import;
 pub mod keypad_policy;

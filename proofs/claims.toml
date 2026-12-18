@@ -2053,3 +2053,92 @@ name = "transition-overlap"
 file = "crates/kernel/src/transition.rs"
 before = "|| !checks.disjoint"
 after = "|| false"
+
+# Daily word coaching (#113)
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/word_coach.rs"
+function = "word_coach::context"
+lean = "cadence_kernel.word_coach.context"
+theorems = ["Proofs.WordCoach.context_exact", "Proofs.WordCoach.context_total"]
+total = "Proofs.WordCoach.context_total"
+mutants = ["word-two-letter-end", "word-short-off-by-one"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/word_coach.rs"
+function = "word_coach::stage"
+lean = "cadence_kernel.word_coach.stage"
+theorems = ["Proofs.WordCoach.stage_exact", "Proofs.WordCoach.stage_total"]
+total = "Proofs.WordCoach.stage_total"
+mutants = ["word-allow-same-day", "word-skip-sparse-baseline", "word-attempts-as-clean"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/word_coach.rs"
+function = "word_coach::slot"
+lean = "cadence_kernel.word_coach.slot"
+theorems = ["Proofs.WordCoach.slot_exact", "Proofs.WordCoach.slot_total"]
+total = "Proofs.WordCoach.slot_total"
+mutants = ["word-steal-review", "word-allow-due", "word-reuse-drill", "word-adjacent", "word-exceed-cap"]
+
+[[mutant]]
+name = "word-two-letter-end"
+file = "crates/kernel/src/word_coach.rs"
+before = "if second == 1 {"
+after = "if second == 1 && second != last {"
+
+[[mutant]]
+name = "word-short-off-by-one"
+file = "crates/kernel/src/word_coach.rs"
+before = "last <= SHORT_LAST"
+after = "last < SHORT_LAST"
+
+[[mutant]]
+name = "word-allow-same-day"
+file = "crates/kernel/src/word_coach.rs"
+before = "if today <= day {"
+after = "if today < day {"
+
+[[mutant]]
+name = "word-skip-sparse-baseline"
+file = "crates/kernel/src/word_coach.rs"
+before = "return Stage::Baseline;"
+after = "return Stage::Drill;"
+
+[[mutant]]
+name = "word-attempts-as-clean"
+file = "crates/kernel/src/word_coach.rs"
+before = "Focus::Timing => ready(check.clean, minimum),"
+after = "Focus::Timing => ready(check.attempts, minimum),"
+
+[[mutant]]
+name = "word-steal-review"
+file = "crates/kernel/src/word_coach.rs"
+before = "matches!(offer.lane, SlotLane::Target)"
+after = "matches!(offer.lane, SlotLane::Target | SlotLane::Review)"
+
+[[mutant]]
+name = "word-allow-due"
+file = "crates/kernel/src/word_coach.rs"
+before = "&& !offer.due"
+after = "&& true"
+
+[[mutant]]
+name = "word-reuse-drill"
+file = "crates/kernel/src/word_coach.rs"
+before = "matches!(offer.exposure, Exposure::Fresh)"
+after = "matches!(offer.exposure, Exposure::Fresh | Exposure::Drilled)"
+
+[[mutant]]
+name = "word-adjacent"
+file = "crates/kernel/src/word_coach.rs"
+before = "&& !offer.adjacent"
+after = "&& true"
+
+[[mutant]]
+name = "word-exceed-cap"
+file = "crates/kernel/src/word_coach.rs"
+before = "offer.owned < offer.cap"
+after = "offer.owned <= offer.cap"

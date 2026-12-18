@@ -3,6 +3,7 @@
 //! deterministically until phase deadlines. The reducer records first-attempt
 //! evidence and re-serves missed words within bounds (plan 0003); this is not
 //! a formal-proof qualification claim.
+pub mod coaching;
 pub mod commands;
 pub mod events;
 mod flow;
@@ -143,6 +144,7 @@ enum Screen {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Engine {
     plan: SessionPlan,
+    coaching: Option<coaching::Choice>,
     screen: Screen,
     phase_index: usize,
     exercise_index: usize,
@@ -209,6 +211,20 @@ pub struct Engine {
     ended_early: bool,
 }
 impl Engine {
+    fn validate_exercise(
+        exercise: &cadence_trainer::PlannedExercise,
+        phase: Phase,
+    ) -> Result<(), CoreError> {
+        if exercise.units.is_empty()
+            || exercise.units.len()
+                > usize::try_from(cadence_core::TextUnitIndex::MAXIMUM.get()).unwrap_or(usize::MAX)
+            || !practice::kind_fits(exercise.kind, phase)?
+        {
+            return Err(invalid("invalid exercise target or phase kind"));
+        }
+        Ok(())
+    }
+
     /// Validates the frozen plan before accepting any input.
     /// # Errors
     /// Refuses empty practice phases, mismatched kinds and oversized targets.
@@ -229,14 +245,7 @@ impl Engine {
                 return Err(invalid("a typed review needs time"));
             }
             for e in &p.exercises {
-                if e.units.is_empty()
-                    || e.units.len()
-                        > usize::try_from(cadence_core::TextUnitIndex::MAXIMUM.get())
-                            .unwrap_or(usize::MAX)
-                    || !practice::kind_fits(e.kind, p.phase)?
-                {
-                    return Err(invalid("invalid exercise target or phase kind"));
-                }
+                Self::validate_exercise(e, p.phase)?;
             }
         }
         let learning = learning::Learning::new(
@@ -254,6 +263,7 @@ impl Engine {
         });
         Ok(Self {
             plan,
+            coaching: None,
             learning,
             screen: Screen::Today,
             phase_index: 0,

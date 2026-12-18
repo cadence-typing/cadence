@@ -48,9 +48,16 @@ impl PortableChunk {
         Ok(Self {
             seq: chunk.seq,
             track: chunk.track.key(),
-            digest: chunk.digest().to_hex(),
-            payload: serde_json::from_slice(&chunk.encode())
-                .map_err(|error| StoreError::Export(error.to_string()))?,
+            digest: chunk
+                .digest()
+                .map_err(|error| StoreError::Export(error.to_string()))?
+                .to_hex(),
+            payload: serde_json::from_slice(
+                &chunk
+                    .encode()
+                    .map_err(|error| StoreError::Export(error.to_string()))?,
+            )
+            .map_err(|error| StoreError::Export(error.to_string()))?,
         })
     }
 }
@@ -163,6 +170,7 @@ impl ProgressStore {
                     "backup schema differs from source".into(),
                 ));
             }
+            crate::chunk_rows::validate_payloads(&target, SUPPORTED_SCHEMA)?;
             if records::validate_database(&target)? != expected {
                 return Err(StoreError::Corrupt(
                     "backup progress differs from source".into(),
@@ -271,7 +279,8 @@ fn validated(connection: &Connection) -> Result<(i64, usize), StoreError> {
             "the backup holds no progress database".into(),
         ));
     }
-    let sessions = if version == SUPPORTED_SCHEMA {
+    let sessions = if version >= schema::CHUNK_SCHEMA {
+        crate::chunk_rows::validate_payloads(connection, version)?;
         records::validate_database(connection)?.len()
     } else {
         let count: i64 =

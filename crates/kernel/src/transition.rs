@@ -197,7 +197,7 @@ fn valid(s: Sample) -> bool {
         && a.sessions.saturating_sub(c.sessions) <= a.count.saturating_sub(c.count)
 }
 
-fn ready(x: Support, floor: Support) -> bool {
+pub(crate) fn ready(x: Support, floor: Support) -> bool {
     x.count > 0 && x.count >= floor.count && x.sessions >= floor.sessions
 }
 

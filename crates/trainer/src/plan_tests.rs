@@ -888,6 +888,17 @@ fn a_lowered_pace_brings_familiar_target_words() {
         .flat_map(|e| e.words.iter())
         .filter(|w| w.lane == Lane::Target)
         .collect();
+    for (turn, word) in targets.iter().enumerate() {
+        if turn.is_multiple_of(2) {
+            assert_eq!(word.target_band, Some(WordBand::Core));
+            assert_eq!(words.word(word.id).expect("core word").band, WordBand::Core);
+        } else {
+            assert_eq!(
+                word.target_band,
+                Some(policy_v4().learning.target_maximum_band)
+            );
+        }
+    }
     let core = targets
         .iter()
         .filter(|w| words.word(w.id).is_some_and(|e| e.band == WordBand::Core))
