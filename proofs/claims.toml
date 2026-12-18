@@ -1934,3 +1934,122 @@ name = "focus-ignores-operators-off"
 file = "crates/kernel/src/keypad.rs"
 before = "        || (operators && carries("
 after = "        || (true && carries("
+
+# Shared transition coaching (#111). No planner or score change.
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/transition.rs"
+function = "transition::observe"
+lean = "cadence_kernel.transition.observe"
+theorems = ["Proofs.Transition.observe_exact", "Proofs.Transition.observe_total"]
+total = "Proofs.Transition.observe_total"
+mutants = ["transition-edited-anchor", "transition-count-repair"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/transition.rs"
+function = "transition::eligible"
+lean = "cadence_kernel.transition.eligible"
+theorems = ["Proofs.Transition.eligible_exact", "Proofs.Transition.eligible_total"]
+total = "Proofs.Transition.eligible_total"
+mutants = ["transition-allow-synthetic", "transition-mix-roles"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/transition.rs"
+function = "transition::signal"
+lean = "cadence_kernel.transition.signal"
+theorems = ["Proofs.Transition.signal_exact", "Proofs.Transition.signal_total", "Proofs.Transition.product_exact"]
+total = "Proofs.Transition.signal_total"
+mutants = ["transition-pool-attempts", "transition-round-rate", "transition-one-session"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/transition.rs"
+function = "transition::prefer"
+lean = "cadence_kernel.transition.prefer"
+theorems = ["Proofs.Transition.prefer_exact", "Proofs.Transition.prefer_total"]
+total = "Proofs.Transition.prefer_total"
+mutants = ["transition-reverse-tie", "transition-timing-first"]
+
+[[claim]]
+crate = "cadence-kernel"
+file = "crates/kernel/src/transition.rs"
+function = "transition::verdict"
+lean = "cadence_kernel.transition.verdict"
+theorems = ["Proofs.Transition.verdict_exact", "Proofs.Transition.verdict_total"]
+total = "Proofs.Transition.verdict_total"
+mutants = ["transition-same-day", "transition-faster-but-worse", "transition-overlap"]
+
+[[mutant]]
+name = "transition-edited-anchor"
+file = "crates/kernel/src/transition.rs"
+before = "Anchor::Edited => Observation::Edited,"
+after = "Anchor::Edited => Observation::Gap(Interval::Timed(ceiling_us)),"
+
+[[mutant]]
+name = "transition-count-repair"
+file = "crates/kernel/src/transition.rs"
+before = "!matches!(key.prior, Slot::Open)"
+after = "matches!(key.prior, Slot::Correct)"
+
+[[mutant]]
+name = "transition-allow-synthetic"
+file = "crates/kernel/src/transition.rs"
+before = "matches!(origin, Origin::Complete)"
+after = "matches!(origin, Origin::Complete | Origin::Synthetic)"
+
+[[mutant]]
+name = "transition-mix-roles"
+file = "crates/kernel/src/transition.rs"
+before = "&& sample.role == required.role"
+after = "&& sample.role == sample.role"
+
+[[mutant]]
+name = "transition-pool-attempts"
+file = "crates/kernel/src/transition.rs"
+before = "if ready(x.clean, floor)"
+after = "if ready(x.attempts, floor)"
+
+[[mutant]]
+name = "transition-round-rate"
+file = "crates/kernel/src/transition.rs"
+before = "product(x.misses, b).saturating_sub(product(peer.misses, a))"
+after = "product(x.misses, b).saturating_sub(product(peer.misses, a)).checked_div(u64::from(b)).unwrap_or(0).checked_mul(u64::from(b)).unwrap_or(0)"
+
+[[mutant]]
+name = "transition-one-session"
+file = "crates/kernel/src/transition.rs"
+before = "x.sessions >= floor.sessions"
+after = "x.sessions >= 1"
+
+[[mutant]]
+name = "transition-reverse-tie"
+file = "crates/kernel/src/transition.rs"
+before = "return a.second < b.second;"
+after = "return a.second > b.second;"
+
+[[mutant]]
+name = "transition-timing-first"
+file = "crates/kernel/src/transition.rs"
+before = "(Signal::Error(_), Signal::Timing(_)) => return true,"
+after = "(Signal::Error(_), Signal::Timing(_)) => return false,"
+
+[[mutant]]
+name = "transition-same-day"
+file = "crates/kernel/src/transition.rs"
+before = "checks.follow_up_day <= checks.drill_day"
+after = "checks.follow_up_day < checks.drill_day"
+
+[[mutant]]
+name = "transition-faster-but-worse"
+file = "crates/kernel/src/transition.rs"
+before = "Some(new < old && !attempt_worse(a, b, c, d))"
+after = "Some(new < old)"
+
+[[mutant]]
+name = "transition-overlap"
+file = "crates/kernel/src/transition.rs"
+before = "|| !checks.disjoint"
+after = "|| false"

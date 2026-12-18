@@ -8,6 +8,18 @@ Status: adopted 2026-11-24. RFC:
 This page says what is proved, what is only tested, and what is not
 established. Read the badge column literally.
 
+## Shared transition decisions — #111
+
+`Proofs/Transition.lean` imports the extracted kernel through the existing evidence, focus and pace proofs. The full pinned gate passed on `1b98890`; this does not verify the future callers. Each `transition` entry below has an `_exact` and `_total` theorem. The host must supply the actual ledger slots and anchors, compatible IDs, session and role counts, peer exclusion, lower medians, served material and local days; kernel claims cannot check those facts or learning effectiveness.
+
+| Function | Intended caller and property | Mutants (`transition-` prefix) | Badge |
+|---|---|---|---|
+| `observe` | engine first attempt: at most one opportunity per slot, only uninterrupted first matches can time | `edited-anchor`, `count-repair` | proved |
+| `eligible` | trainer window: complete live observations in the requested scope only | `allow-synthetic`, `mix-roles` | proved |
+| `signal` | trainer shortlist: independent attempt and timing floors, widened products and exact excess (`product_exact`) | `pool-attempts`, `round-rate`, `one-session` | proved |
+| `prefer` | trainer fold: error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | proved |
+| `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
+
 ## Pins
 
 | What | Pin | Why |
@@ -307,9 +319,14 @@ tests, not by proof. The table is generated from the registry.
 | `models/RequestCache.tla` | TypeOK, AtMostOnceApply, ConflictNeverMutates, ExpiredNeverMutates, CacheBounded | `RequestCache-replay-reapplies.cfg` → `AtMostOnceApply`<br>`RequestCache-conflict-applies.cfg` → `ConflictNeverMutates`<br>`RequestCache-evicted-reexecutes.cfg` → `ExpiredNeverMutates` | `cadence_kernel::request::admit`<br>`cadence_kernel::request::evict`<br>`cadence_driver::stream::{admit}`<br>`cadence_driver::protocol::{handle}` | model-proved (bounded) |
 | `models/HeadlessBarrier.tla` | TypeOK, NoEarlyReturn, ChildBeforeDrain, DurableCoversWatermark, LaterWorkExcluded | `HeadlessBarrier-early-return.cfg` → `NoEarlyReturn`<br>`HeadlessBarrier-child-after-drain.cfg` → `ChildBeforeDrain`<br>`HeadlessBarrier-ack-below-watermark.cfg` → `DurableCoversWatermark` | `cadence_kernel::barrier::causal`<br>`cadence_kernel::barrier::durable`<br>`cadence_engine::storage::{dispatch_checkpoint, save_result}`<br>`cadence_driver::headless::{barrier, deliver, absorb}` | model-proved (bounded) |
 | `models/WorkerResults.tla` | TypeOK, AcceptedFresh, AtMostOnce, CompletionRetained | `WorkerResults-no-epoch.cfg` → `AcceptedFresh`<br>`WorkerResults-no-pending.cfg` → `AtMostOnce`<br>`WorkerResults-drop-full-slot.cfg` → `CompletionRetained` | `cadence_kernel::ticket::admit`<br>`cadence_engine::jobs::{start, restart, result, consume}` | model-proved (bounded) |
+| `models/CodeRetirement.tla` | TypeOK, DisplayAfterCommit, OneOwner, FreshSuccess, FreshFailure, AtMostOneDisplay, RetirementPersists | `CodeRetirement-early-ack.cfg` → `DisplayAfterCommit`<br>`CodeRetirement-duplicate-grant.cfg` → `OneOwner`<br>`CodeRetirement-stale-success.cfg` → `FreshSuccess`<br>`CodeRetirement-stale-failure.cfg` → `FreshFailure`<br>`CodeRetirement-replay.cfg` → `AtMostOneDisplay`<br>`CodeRetirement-restart.cfg` → `RetirementPersists` | none; blocked on #115: reducer allocation, single-writer retirement and recovery tests are not mapped yet | design-probe (not mapped) |
 <!-- models:end -->
 
 ## Result of the last gate run
+
+2026-12-18 · #111: the pinned full proof gate on `1b9889023798b3181d682a51c1b90a96fee08b1c` verified extraction, drift, build, axiom audit and all 171 source mutants. 85/85 claims proved, naming 216 distinct theorems. Tauten check and `cargo xtask gate verify` passed against the resulting receipt.
+
+### Earlier gate records
 
 Recorded by `cargo +1.98.0 tauten proofs` into `proofs/claims.json`; the
 summary line, the per-claim outcomes and the mutant results are copied below

@@ -15,10 +15,19 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 - #112 `core::word_window` and `ProgressStore::visit_word_samples`: typed, ordered one-bucket window, newest 100 opportunities, separate clean support, lower quartiles. Tests compare incremental and streamed rebuild after reopening, including 125 observations across two sessions, exact retries, a legacy chunk, stale keys and eviction. `engine/tests/word_pair_cost.rs` on x86-64 reserved 196,560 bytes once and allocated nothing during 4,095 appends. Full-width ID/gap fixture encoded to 297,984 bytes; not a universal byte bound or an end-to-end latency result. Tested plumbing, no new proof claim.
 - Before a schema 8 build first opens a real profile, use the **previous** release's `cadence backup --output PATH` and retain that file. Older readers refuse schema 8. Downgrade by restoring the pre-upgrade backup, never by editing `schema_info`. This branch is not ready for owner profiles: live collection, compatible context selection, integrated rebuild and input-path measurement remain open pending the #111 and #113 decisions.
 
+## rc.4 work in progress · not a release
+
+| Tracking | Implementation and evidence |
+|---|---|
+| #107, #111 | `crates/kernel/src/transition.rs`: first-encounter observations, eligibility, exact excess, stable selection and later checks. `crates/kernel/tests/transition.rs`: six boundary tests. `Proofs/Transition.lean`: five exact and totality pairs, twelve new source mutants. Full pinned gate on `1b98890`: 85/85 claims proved, 171 mutants killed, Tauten and verify passed. No engine, history or planner caller yet; #112 and #113 remain open. Public exit: #127. |
+| #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Design only. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
+
 ## Upcoming code banks · not a shipped mode
 
 - #114: `corpus/coach-*-v1.tsv` holds 86 practice and 250 reserved snippets for Rust and shell. [Coverage](corpus/coach-coverage-v1.tsv) counts distinct IDs and decoded opportunities separately; each of twelve declared pairs has at least one context with 20 matched IDs per reserved role. Counts overlap between targets; the available stock shrinks with use. Undeclared pairs are unavailable for checks. Shapes and bands are screening tools, not a claim of equal difficulty.
 - `./ci gate corpus` runs `tools/corpus/check_code.py`; `tools/test_code_corpus.py` exercises mutations of real data and fixtures. The two plain pack files are unchanged. No runtime selection, freshness or learning claim: #115, #116 and #124 still required before #128.
+
+- #115 `models/CodeRetirement.tla`: **unmapped design probe** for one stable snippet and three competing request identities. `./ci gate model` explored 1,806 distinct states and killed the six named faults (early display, duplicate grant, stale success, stale refusal, replay, lost retirement on restart). This does not verify any writer, database or live display. Production mapping and recovery tests are still required.
 
 ## rc.3 · 2026-12-18
 
