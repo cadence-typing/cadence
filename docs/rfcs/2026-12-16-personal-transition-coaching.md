@@ -2,7 +2,7 @@
 rfc: 2026-12-16-personal-transition-coaching
 title: Personal transition coaching in daily practice
 status: accepted
-implementation: in-progress
+implementation: complete
 authors: [astra]
 created: 2026-12-16
 updated: 2026-12-18
@@ -88,6 +88,10 @@ Only replace a target whose **allocation** permits the policy’s named `target_
 Freeze the ordinary plan first, including its RNG draws. Index the current winning direction in the selected familiarity band once at startup, retaining one matching second position per word in corpus order. Shuffle this private list with the plan seed; do not advance the ordinary RNG. Treat every ordinary planned word (including warm-up), the lesson's actual used IDs and queued due words as unavailable to the additional draw. For a fresh candidate the prior target count is zero and the repeat gap has no previous block. Check these facts with the normal quota and gap rules. Count existing ownership including the untouched suffix of the block. Only swap a target after the proved slot rule approves it; keep every other word and the original budget. Bound per-slot scans by `maximum_candidates_per_slot`; a refusal is ordinary practice, not a reason to search unboundedly. Show a reason even when no suitable material remains.
 
 Use the same `Material` identities and writer-side projection in live, replay and headless daily startup. The age horizon is `learning.history_sessions`, **not** `max(history_sessions, prose_no_repeat_sessions)` even though the broader startup read serves both. Do not attach a report to an explicit track, standalone pack or unchosen layout.
+
+## Implementation and verification
+
+The [status ledger](../../STATUS.md) maps the eight proved kernel claims and tested host adapters to #111–113. See [collection and migration](../../evidence/transition-collection/README.md) and [measured daily journeys](../../evidence/daily-pair/README.md), including the no-gain result and cold-history replay control. Implementation status is not public release qualification (#127) or a claim of human learning.
 
 ## Decision log
 
