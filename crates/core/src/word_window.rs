@@ -2,6 +2,9 @@
 //! bucket (#112). The trainer supplies the session horizon, eligibility and
 //! context; this module neither chooses a target nor makes a comparison.
 
+mod peers;
+pub use peers::{Comparison, OrdinaryContext};
+
 use std::collections::{BTreeSet, VecDeque};
 use std::num::NonZeroU64;
 
@@ -177,17 +180,23 @@ pub struct Quartiles {
 }
 
 fn quartiles(gaps: &mut [Micros]) -> Result<Option<Quartiles>, CoreError> {
-    let Some(last) = gaps.len().checked_sub(1) else {
+    gaps.sort_unstable();
+    at_ranks(gaps.len(), |i| gaps.get(i).copied())
+}
+
+fn at_ranks(
+    count: usize,
+    lookup: impl Fn(usize) -> Option<Micros>,
+) -> Result<Option<Quartiles>, CoreError> {
+    let Some(last) = count.checked_sub(1) else {
         return Ok(None);
     };
-    gaps.sort_unstable();
     // Index floor((n − 1) × numerator / 4), never round before multiplying.
     const QUARTERS: usize = 4;
     let at = |numerator| {
         last.checked_mul(numerator)
             .and_then(|product| product.checked_div(QUARTERS))
-            .and_then(|index| gaps.get(index))
-            .copied()
+            .and_then(&lookup)
             .ok_or_else(|| invalid("invalid quartile index"))
     };
     Ok(Some(Quartiles {
