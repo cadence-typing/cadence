@@ -408,5 +408,6 @@ const fn track_label(track: Track) -> &'static str {
         Track::Prose => "prose",
         Track::Review => "review",
         Track::Benchmark => "probe",
+        Track::CodeRust | Track::CodeShell => track.label(),
     }
 }

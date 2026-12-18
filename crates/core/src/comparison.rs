@@ -32,6 +32,9 @@ impl PracticeBasis {
     /// Compare a single live track using the same proved relation as Progress.
     #[must_use]
     pub fn matches(self, layout: Option<Layout>, class: ContentClass, track: Track) -> bool {
+        if !crate::code::contributes(track.partition(), crate::code::Partition::Ordinary) {
+            return false;
+        }
         let requested = match self.keypad {
             Keypad::Plain => ContentClass::Standard,
             Keypad::Full => ContentClass::Operators,
@@ -61,6 +64,8 @@ pub(crate) const fn track_bit(track: Track) -> u64 {
         Track::Prose => 1 << 4,
         Track::Review => 1 << 5,
         Track::Benchmark => 1 << 6,
+        Track::CodeRust => 1 << 7,
+        Track::CodeShell => 1 << 8,
     }
 }
 

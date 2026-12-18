@@ -177,6 +177,11 @@ pub const KEYS: &[Key] = &[
         accepts: Accepts::Boolean,
         default: DefaultValue::Boolean(false),
     },
+    Key {
+        name: "session.programming",
+        accepts: Accepts::OneOf(&["off", "rust", "shell", "alternate"]),
+        default: DefaultValue::Text("off"),
+    },
 ];
 
 /// A validated value.
@@ -259,7 +264,7 @@ pub type ThemeColors = [ThemeColor; 11];
 pub fn kind(name: &str) -> Option<Kind> {
     Some(match name {
         "session.minutes" => Kind::Minutes,
-        "session.tracks" => Kind::Tracks,
+        "session.tracks" | "session.programming" => Kind::Tracks,
         "session.emphasis" => Kind::Emphasis,
         "keyboard.layout" => Kind::Layout,
         "keyboard.numpad" => Kind::Numpad,

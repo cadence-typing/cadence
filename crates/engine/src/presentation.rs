@@ -75,6 +75,15 @@ impl Engine {
                 .phases
                 .iter()
                 .any(|p| p.phase == cadence_trainer::Phase::Numpad),
+            daily_programming: self
+                .plan
+                .phases
+                .iter()
+                .find(|part| {
+                    matches!(part.phase, Phase::CodeRust | Phase::CodeShell)
+                        && self.pack_digest.is_none()
+                })
+                .map(|part| (phase_label(part.phase), part.seconds)),
             display: self.display_view(),
             history: self.history.clone(),
             text_size: self.text_size,
@@ -154,7 +163,12 @@ impl Engine {
             Phase::AdaptiveWords => "letters",
             Phase::NumberRow => "number row",
             Phase::Numpad => "numpad",
-            Phase::WarmUp | Phase::Prose | Phase::Review | Phase::Probe => return None,
+            Phase::WarmUp
+            | Phase::Prose
+            | Phase::Review
+            | Phase::Probe
+            | Phase::CodeRust
+            | Phase::CodeShell => return None,
         };
         self.target_groups()
             .into_iter()
@@ -483,6 +497,8 @@ fn phase_label(phase: Phase) -> &'static str {
         Phase::Prose => "prose",
         Phase::Review => "review",
         Phase::Probe => "probe",
+        Phase::CodeRust => "Rust",
+        Phase::CodeShell => "shell",
     }
 }
 
@@ -520,6 +536,7 @@ fn phase_purpose(
         (Phase::Numpad, None) => "Exact entries. Leading zeros count.".to_string(),
         (Phase::Prose, _) => "Not targeted: this measures how accuracy carries into sentences. Slips here feed your closing review and tomorrow's words.".to_string(),
         (Phase::Review, _) => "Retype this session's misses; not in the headline.".to_string(),
+        (Phase::CodeRust | Phase::CodeShell, _) => "Mixed code sample. Scored separately; nothing runs.".to_string(),
         (Phase::Probe, _) => {
             "Unseen text, measured once: how your skill carries over. Not practice; not in the headline."
                 .to_string()

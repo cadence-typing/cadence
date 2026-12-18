@@ -30,6 +30,10 @@ pub enum Phase {
     /// A transfer probe carved out of the prose phase (#64); never in a
     /// policy's `phase_order`.
     Probe,
+    /// Authored programming phases from the separate daily-code template.
+    CodeRust,
+    /// Shell practice (not the uncoached shell pack).
+    CodeShell,
 }
 
 impl Phase {
@@ -44,6 +48,8 @@ impl Phase {
             Self::Prose => "prose",
             Self::Review => "review",
             Self::Probe => "probe",
+            Self::CodeRust => "code_rust",
+            Self::CodeShell => "code_shell",
         }
     }
 }

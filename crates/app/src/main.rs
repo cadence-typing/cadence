@@ -210,6 +210,13 @@ pub(crate) fn apply_config(
             _ => Some(cadence_engine::view::TextSize::Auto),
         };
     }
+    use cadence_core::code::{Language, Setting};
+    options.programming = match config.text("session.programming") {
+        Some("rust") => Setting::Fixed(Language::Rust),
+        Some("shell") => Setting::Fixed(Language::Shell),
+        Some("alternate") => Setting::Alternate,
+        _ => Setting::Off,
+    };
     options.numpad = config.boolean("keyboard.numpad").unwrap_or(true);
     options.numeric = cadence_trainer::numeric::NumericOptions {
         operators: config
@@ -349,19 +356,6 @@ impl Material {
             None => policy.session.default_budget_seconds,
         };
         let track = standalone.map(|_| Phase::Prose).or(options.track);
-        let disabled: Vec<Phase> = match track {
-            Some(selected) => policy
-                .session
-                .phase_order
-                .iter()
-                .copied()
-                .filter(|phase| *phase != selected && *phase != Phase::Review)
-                .collect(),
-            // No numpad (#78): its phase is disabled and plan::allocate gives its
-            // seconds to the others.
-            None if !options.numpad => vec![Phase::Numpad],
-            None => Vec::new(),
-        };
         let seed = options
             .seed
             .unwrap_or_else(|| session_seed(bootstrap.next_session.get(), day));
@@ -382,7 +376,24 @@ impl Material {
             }),
             numeric: options.numeric,
         };
-        let plan = build_session_plan(policy, inputs, seed, &disabled, budget)?;
+        let plan = if let Some(selected) = track {
+            let disabled: Vec<_> = policy
+                .session
+                .phase_order
+                .iter()
+                .copied()
+                .filter(|phase| *phase != selected && *phase != Phase::Review)
+                .collect();
+            build_session_plan(policy, inputs, seed, &disabled, budget)?
+        } else {
+            cadence_trainer::plan::Routine {
+                setting: options.programming,
+                prior: bootstrap.prior_language,
+                keypad: options.numpad,
+                layout: options.layout,
+            }
+            .plan(policy, inputs, seed, budget)?
+        };
         // A pack session (#85): the same single-track plan, over the pack.
         let Some(name) = standalone else {
             if options.track.is_none()

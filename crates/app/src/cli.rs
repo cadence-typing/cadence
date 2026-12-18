@@ -111,6 +111,8 @@ pub struct Options {
     pub layout: cadence_core::Layout,
     /// A numpad is present (config `keyboard.numpad`, #78).
     pub numpad: bool,
+    /// Integrated daily practice only; defaults to off.
+    pub programming: cadence_core::code::Setting,
     /// Numpad operators and decimal separator (config, #83).
     pub numeric: cadence_trainer::numeric::NumericOptions,
     /// `--pack NAME`: a pack session (#85).
@@ -132,6 +134,7 @@ impl Options {
             theme_set: false,
             layout: cadence_core::Layout::Us,
             numpad: true,
+            programming: cadence_core::code::Setting::Off,
             numeric: cadence_trainer::numeric::NumericOptions::default(),
             pack: None,
         }
@@ -151,6 +154,7 @@ impl Options {
             theme_set: self.theme_set,
             layout: self.layout,
             numpad: self.numpad,
+            programming: self.programming,
             numeric: self.numeric,
             pack: self.pack.clone(),
         }
@@ -159,21 +163,7 @@ impl Options {
 
 pub fn parse() -> Result<Options, String> {
     let mut args = std::env::args().skip(1);
-    let mut options = Options {
-        command: Command::Practice,
-        profile: None,
-        minutes: None,
-        track: None,
-        seed: None,
-        text_size: None,
-        theme: Theme::Dark,
-        utc_offset: None,
-        theme_set: false,
-        layout: cadence_core::Layout::Us,
-        numpad: true,
-        numeric: cadence_trainer::numeric::NumericOptions::default(),
-        pack: None,
-    };
+    let mut options = Options::defaults();
     let mut theme = None;
     let mut action = None;
     let mut output = None;

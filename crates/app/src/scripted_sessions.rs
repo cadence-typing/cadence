@@ -7,6 +7,7 @@
 //! per-session summary is written there.
 
 mod coaching;
+mod programming;
 
 use cadence_core::learning::PaceMove;
 use cadence_core::progress::{SaveResult, Track};

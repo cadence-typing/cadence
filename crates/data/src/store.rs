@@ -43,6 +43,8 @@ pub struct StoreBootstrap {
     pub probes: ProbeHistory,
     /// Recent compatible daily blocks, excluding packs before windowing.
     pub pace_recent: Vec<SessionRecap>,
+    /// Last completed, live daily programming phase in durable order.
+    pub prior_language: Option<cadence_core::code::Language>,
     /// The latest suggested pace per typing track (#62).
     pub pace_targets: PaceTargets,
 }
@@ -319,6 +321,7 @@ impl ProgressStore {
         let (learner, word_sources) =
             crate::daily::learner(&sessions, adopter, basis, learner_window);
         let pace_recent = crate::daily::pace_recent(&sessions, adopter, basis);
+        let prior_language = crate::daily::prior_language(&sessions);
         // Sessions arrive in day/session order; keep the newest ones that
         // recorded any typing, finished or not (the status is carried).
         history.recent = sessions
@@ -378,6 +381,7 @@ impl ProgressStore {
                 capacity: learner_window,
             },
             pace_recent,
+            prior_language,
             probes,
             pace_targets,
         })

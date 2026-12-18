@@ -115,7 +115,18 @@ fn landing(
         ),
         emphasis(palette),
     );
-    take(&mut body, 1);
+    let programming = take(&mut body, 1);
+    if let Some((language, duration)) = view.daily_programming {
+        text(
+            buffer,
+            programming,
+            format!(
+                "{language} · {} · s settings: programming off next session",
+                Time(duration)
+            ),
+            style(palette, Role::Muted),
+        );
+    }
     route(buffer, take(&mut body, 2), &view.phases, palette);
     take(&mut body, gap);
     purpose(
@@ -203,9 +214,12 @@ pub(crate) fn goals_line(
                 Track::Numpad => ("numpad", 1, "DPM"),
                 Track::NumberRow => ("number row", 5, "WPM"),
                 Track::Prose => ("prose", 5, "WPM"),
-                Track::Words | Track::WarmUp | Track::Review | Track::Benchmark => {
-                    ("Words", 5, "WPM")
-                }
+                Track::Words
+                | Track::WarmUp
+                | Track::Review
+                | Track::Benchmark
+                | Track::CodeRust
+                | Track::CodeShell => ("Words", 5, "WPM"),
             };
             match (goal.target_cpm, goal.moved) {
                 (None, _) | (_, PaceMove::NoBaseline) => {

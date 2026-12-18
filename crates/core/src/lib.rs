@@ -21,7 +21,10 @@ pub mod code {
     pub use cadence_kernel::code_coach::{
         Candidate, CheckStage, Draw, Pair, Role, check_slot, choose, contains_pair,
     };
-    pub use cadence_kernel::daily_code::{Language, Mode};
+    pub use cadence_kernel::daily_code::{
+        Language, Mode, Partition, Phase, Setting, advance, contributes, language, schedule,
+    };
+    pub use cadence_kernel::transition::Origin;
 }
 pub mod comparison;
 pub mod error;

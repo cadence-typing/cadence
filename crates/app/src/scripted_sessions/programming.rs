@@ -1,0 +1,238 @@
+//! Mixed daily program with real scored sessions, SQLite and restart.
+use super::{Run, play};
+use crate::{Material, cli::Options, session};
+use cadence_core::MonoTick;
+use cadence_core::code::{Language, Setting};
+use cadence_core::progress::{ProgressStatus, Track};
+use cadence_data::ProgressStore;
+use cadence_engine::{EventKind, Key};
+use cadence_trainer::{Phase, TrainerPolicy};
+use std::path::Path;
+
+type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+const DAY: i64 = 20_500;
+
+fn start(
+    dir: &Path,
+    material: &Material,
+    policy: &TrainerPolicy,
+    options: &Options,
+    day: i64,
+) -> TestResult<Run> {
+    let store = ProgressStore::open_in(dir)?;
+    let basis = session::practice_basis(options, Some(options.layout));
+    let startup = store
+        .bootstrap_for(policy.learning.history_window(), basis)?
+        .with_words(&store, material.word_query(options, policy, basis.layout)?)?;
+    let engine = material
+        .build_engine(options, policy, &startup, day)?
+        .with_layout(options.layout, session::content_class(options));
+    let mut run = Run {
+        engine,
+        store,
+        now: 1,
+    };
+    run.send(EventKind::StorageReady {
+        next_session: startup.next_session,
+        day,
+        history: startup.history,
+    });
+    Ok(run)
+}
+
+#[test]
+fn programming_stays_in_budget_and_out_of_explicit_tracks_and_packs() -> TestResult {
+    let profile = tempfile::tempdir()?;
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    let mut options = Options::defaults();
+    options.seed = Some(123);
+    let plan = |options: &Options| -> TestResult<_> {
+        let run = start(profile.path(), &material, &policy, options, DAY)?;
+        Ok(run.engine.prepare(MonoTick::from_us(run.now)))
+    };
+    assert_eq!(plan(&options)?.daily_programming, None);
+    for minutes in [5, 10, 15, 20, 30] {
+        for pad in [false, true] {
+            options.minutes = Some(minutes);
+            options.numpad = pad;
+            for (language, label) in [(Language::Rust, "Rust"), (Language::Shell, "shell")] {
+                options.programming = Setting::Fixed(language);
+                let view = plan(&options)?;
+                let parts = view.phases;
+                assert_eq!(parts.iter().map(|p| p.seconds).sum::<u64>(), minutes * 60);
+                assert_eq!(parts.iter().any(|p| p.label == "numpad"), pad);
+                let at = parts
+                    .iter()
+                    .position(|p| p.label == label)
+                    .ok_or("language missing")?;
+                assert_eq!(parts[at + 1].label, "prose");
+                assert_eq!(view.daily_programming, Some((label, parts[at].seconds)));
+                if minutes == 15 && pad {
+                    assert_eq!(
+                        parts.iter().map(|p| p.seconds).collect::<Vec<_>>(),
+                        [60, 240, 120, 120, 120, 180, 60]
+                    );
+                }
+            }
+        }
+    }
+    options.track = Some(Phase::AdaptiveWords);
+    assert_eq!(plan(&options)?.daily_programming, None);
+    options.track = None;
+    options.pack = Some("code-rust".to_owned());
+    let pack = plan(&options)?;
+    assert_eq!(pack.daily_programming, None);
+    assert_eq!(
+        pack.phases.iter().map(|p| p.label).collect::<Vec<_>>(),
+        ["prose", "review"]
+    );
+    Ok(())
+}
+
+#[test]
+fn a_due_probe_splits_only_prose_and_all_eight_tracks_survive_restart() -> TestResult {
+    let profile = tempfile::tempdir()?;
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    let mut options = Options::defaults();
+    options.minutes = Some(5);
+    options.programming = Setting::Fixed(Language::Rust);
+    for _ in 0..7 {
+        let mut run = start(profile.path(), &material, &policy, &options, DAY)?;
+        play(&mut run, |_, _, _| false)?;
+    }
+    options.minutes = Some(15);
+    let mut run = start(profile.path(), &material, &policy, &options, DAY + 1)?;
+    let view = run.engine.prepare(MonoTick::from_us(run.now));
+    assert!(view.learning.probe_today);
+    assert_eq!(
+        view.phases.iter().map(|p| p.label).collect::<Vec<_>>(),
+        [
+            "warm-up",
+            "words",
+            "number row",
+            "numpad",
+            "Rust",
+            "probe",
+            "prose",
+            "review"
+        ]
+    );
+    assert_eq!(view.phases[4].seconds, 120);
+    assert_eq!(view.phases[5].seconds + view.phases[6].seconds, 180);
+    play(&mut run, |_, _, _| false)?;
+    drop(run);
+    let store = ProgressStore::open_in(profile.path())?;
+    let sessions = store.session_history()?;
+    let last = &sessions
+        .last()
+        .ok_or("missing integrated probe")?
+        .checkpoint
+        .progress;
+    assert_eq!(last.active_micros, 900_000_000);
+    assert_eq!(last.status, ProgressStatus::Completed);
+    assert_eq!(last.tracks.len(), 8);
+    Ok(())
+}
+
+#[test]
+fn daily_programming_rotates_on_real_completions_only_and_errors_stay_separate() -> TestResult {
+    let profile = tempfile::tempdir()?;
+    let material = Material::load()?;
+    let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())?;
+    let file = profile.path().join("config.toml");
+    std::fs::write(
+        &file,
+        "[session]\nminutes=5\nprogramming='alternate'\n[keyboard]\nnumpad=false\n",
+    )?;
+    let options = crate::apply_config(
+        Options::defaults(),
+        &cadence_data::config::Config::load(&file).map_err(|errors| format!("{errors:?}"))?,
+    );
+    let basis = session::practice_basis(&options, Some(options.layout));
+    for (index, (label, track)) in [
+        ("Rust", Track::CodeRust),
+        ("shell", Track::CodeShell),
+        ("shell", Track::CodeShell),
+        ("Rust", Track::CodeRust),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        // A backward calendar change must not override the last session ID.
+        let mut run = start(
+            profile.path(),
+            &material,
+            &policy,
+            &options,
+            DAY - i64::try_from(index)?,
+        )?;
+        let view = run.engine.prepare(MonoTick::from_us(run.now));
+        let (language, seconds) = view.daily_programming.ok_or("daily phase missing")?;
+        assert_eq!(language, label);
+        let image =
+            cadence_driver::capture::capture(&run.engine, MonoTick::from_us(run.now), 60, 18);
+        image.validate()?;
+        let text = image.text();
+        assert!(
+            text.contains("programming off") && text.contains(label),
+            "{text}"
+        );
+        if index == 0 {
+            println!("{text}");
+        }
+        if index == 3 {
+            run.send(EventKind::Key(Key::Enter));
+            run.send(EventKind::Key(Key::Interrupt));
+            run.send(EventKind::Key(Key::Enter));
+            drop(run);
+            assert_eq!(
+                ProgressStore::open_in(profile.path())?
+                    .bootstrap(1)?
+                    .prior_language,
+                Some(Language::Shell)
+            );
+            continue;
+        }
+        play(&mut run, |n, unit, phase| {
+            phase == label && n % 7 == 0 && unit != '\n'
+        })?;
+        drop(run);
+        let mut store = ProgressStore::open_in(profile.path())?;
+        let history = store.session_history()?;
+        let latest = history
+            .iter()
+            .max_by_key(|s| s.checkpoint.key.session.get())
+            .ok_or("missing checkpoint")?;
+        let progress = &latest.checkpoint.progress;
+        assert_eq!(progress.status, ProgressStatus::Completed);
+        assert_eq!(progress.active_micros, 300_000_000);
+        let code = progress
+            .tracks
+            .iter()
+            .find(|row| row.track == track)
+            .ok_or("no code track")?;
+        assert_eq!(code.active_micros, seconds * 1_000_000);
+        assert!(
+            code.first_attempted > 0
+                && code.first_correct < code.first_attempted
+                && code.deletions > 0
+        );
+        let learning = latest.learning.as_ref().ok_or("no learning")?;
+        assert!(learning.skills.values().all(|skill| skill.errors == 0));
+        assert!(learning.pace.iter().all(|pace| pace.track != track));
+        assert!(
+            store
+                .bootstrap_for(60, basis)?
+                .pace_recent
+                .iter()
+                .flat_map(|s| &s.tracks)
+                .all(|t| t.track != track)
+        );
+        if index == 1 {
+            store.mark_synthetic(latest.checkpoint.key.session)?;
+        }
+    }
+    Ok(())
+}

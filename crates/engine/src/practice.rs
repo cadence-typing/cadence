@@ -11,8 +11,8 @@ use cadence_trainer::{ExerciseKind, Phase};
 
 /// Mirrors runtime policy `maximum_extra_input_units` (trainer-v2.toml).
 const EXTRA_INPUT_UNITS: u32 = 128;
-/// One accumulator per distinct `Track` variant.
-pub(super) const TRACK_CAPACITY: usize = 7;
+/// One accumulator per possible track in this session.
+pub(super) const TRACK_CAPACITY: usize = Track::SESSION_CAPACITY;
 
 impl Engine {
     pub(super) fn advance_clock(
@@ -223,7 +223,8 @@ impl Engine {
             self.pause_for(at, super::PauseReason::Requested)?;
             return Ok(DomainOutcome::None);
         }
-        let numpad = self.current_track()? == Track::Numpad;
+        let track = self.current_track()?;
+        let numpad = track == Track::Numpad;
         let Some(ledger) = self.ledger.as_mut() else {
             return Err(invalid("missing practice ledger"));
         };
@@ -293,7 +294,12 @@ impl Engine {
                             active_us: active.as_us(),
                             segment,
                         };
-                        self.learning.first_attempt(target, key, lane)?;
+                        if cadence_core::code::contributes(
+                            track.partition(),
+                            cadence_core::code::Partition::Ordinary,
+                        ) {
+                            self.learning.first_attempt(target, key, lane)?;
+                        }
                     }
                     Applied::Content { .. } | Applied::Deleted | Applied::DeletedNothing => {
                         self.learning.edit_timing()
@@ -435,6 +441,8 @@ pub(super) const fn track_kind(kind: ExerciseKind) -> Track {
         ExerciseKind::Numpad => Track::Numpad,
         ExerciseKind::Prose => Track::Prose,
         ExerciseKind::Probe => Track::Benchmark,
+        ExerciseKind::Programming(cadence_core::code::Language::Rust, _) => Track::CodeRust,
+        ExerciseKind::Programming(cadence_core::code::Language::Shell, _) => Track::CodeShell,
     }
 }
 pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {
@@ -446,6 +454,8 @@ pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {
         Phase::Prose => Ok(Track::Prose),
         Phase::Review => Ok(Track::Review),
         Phase::Probe => Ok(Track::Benchmark),
+        Phase::CodeRust => Ok(Track::CodeRust),
+        Phase::CodeShell => Ok(Track::CodeShell),
     }
 }
 

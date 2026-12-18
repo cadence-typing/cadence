@@ -75,6 +75,24 @@ pub struct Proposal<'a> {
 }
 
 impl Bank {
+    /// Decode only a repeatable ID for a practice list. Reserved IDs always
+    /// require a pending check and a permit, including on list wrap.
+    pub(crate) fn practice_exercise(
+        &self,
+        id: SnippetId,
+        layout: Layout,
+    ) -> Result<crate::PlannedExercise, BankError> {
+        let item = self.items.get(&id).ok_or(BankError::Binding)?;
+        if item.metadata.role != cadence_core::code::Role::Practice {
+            return Err(BankError::Role);
+        }
+        let target = units(&item.decoded, layout).map_err(|_alphabet| BankError::Payload)?;
+        Ok(crate::PlannedExercise::plain(
+            target,
+            crate::ExerciseKind::Programming(self.revision.language, id),
+        ))
+    }
+
     /// Intersect full retired IDs with the current index. A removed item may
     /// be absent from this revision; a reintroduced ID is still retired.
     pub fn exclusions(&self, retired: &BTreeSet<Item>) -> BTreeSet<SnippetId> {

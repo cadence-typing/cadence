@@ -436,6 +436,8 @@ pub struct PreparedView {
     pub setup: Option<SettingsView>,
     /// The numpad is switched off and the plan has no numpad phase (#78).
     pub numpad_off: bool,
+    /// Daily programming phase, if selected. Never a standalone pack.
+    pub daily_programming: Option<(&'static str, u64)>,
     /// The bindings honoured now, from the command table (#80).
     pub commands: &'static [crate::commands::Binding],
     /// The help overlay, when open: the bindings of the state beneath (#80).
