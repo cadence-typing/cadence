@@ -78,7 +78,7 @@ fn conclusion(result: Verdict) -> &'static str {
         Verdict::Compared {
             fewer_errors: true,
             faster: Some(true),
-        } => "Fewer misses and faster on this check.",
+        } => "Lower miss rate and faster on this check.",
         Verdict::Compared {
             fewer_errors: true,
             faster: None | Some(false),

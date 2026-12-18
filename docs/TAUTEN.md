@@ -18,11 +18,11 @@ established. Read the badge column literally.
 | `eligible` | `core::word_window::WordMeasurement::accepts_live` (#113): complete live observations in the requested scope only | `allow-synthetic`, `mix-roles` | proved |
 | `signal` | `trainer::coaching::recommend` (#113): independent attempt and timing floors, widened products and exact excess (`product_exact`) | `pool-attempts`, `round-rate`, `one-session` | proved |
 | `prefer` | `trainer::coaching::recommend` fold (#113): error before timing, exact ratio then ordered target/context | `reverse-tie`, `timing-first` | proved |
-| `verdict` | Progress snapshot: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
+| `verdict` | `core::word_window::Lesson::compare` → pair report: later disjoint matched checks only, no speed credit when accuracy drops | `same-day`, `faster-but-worse`, `overlap` | proved |
 
 The #112 adapters are **tested**, not proved. `engine/tests/learning_evidence/word_pairs.rs` exercises the real first-attempt path, edits, breaks, timing and substituted spans. `core/tests/word_pairs.rs` checks canonical encodings and streamed digests. `data::tests::word_pairs` exercises migration, replay and ordered rebuild; `app::scripted_sessions` checks the live history partition. Neither the proof nor the codec establishes that an observed distribution predicts future performance.
 
-The #113 window and ranking adapters are **tested**, not proved: `data::tests::word_history` checks complete source receipts, provenance, learner age versus durable order and individual scope dimensions. `core/tests/word_peers.rs` checks peer exclusion against direct sorting; `trainer/tests/word_coach.rs` checks the actual policy fields, timing support, error precedence over sparse timing and deterministic context ties. This slice has no startup or presentation caller yet.
+The #113 window and ranking adapters are **tested**, not proved: `data::tests::word_history` checks complete source receipts, provenance, learner age versus durable order and individual scope dimensions. `core/tests/word_peers.rs` checks peer exclusion against direct sorting; `trainer/tests/word_coach.rs` checks the actual policy fields, timing support, error precedence over sparse timing and deterministic context ties. `core/tests/word_peers/checks.rs` tests chronological and material separation, role isolation, eviction and the lower-accuracy negative. `engine/tests/learning_evidence/word_pairs.rs` and `tui/tests/render_path/coaching.rs` test designation, opt-in, wrap and report display. These adapters are not proofs of the measurement facts; live plan assembly is separate.
 
 ## Pins
 
