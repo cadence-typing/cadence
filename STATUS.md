@@ -1,6 +1,6 @@
 # Cadence implementation and feedback-build status
 
-`0.1.0-rc.2` is an **unsigned, unpromoted development bundle**, not a
+`0.1.0-rc.3` is an **unsigned, unpromoted development bundle**, not a
 P8-qualified release: promotion to `0.1.0` needs authorized signing (#13),
 the shared Buildbot recovery gate (#14) and the owner's real-terminal
 journey (#98). Earlier commit messages overstated P0–P2 completion: passing tests,
@@ -9,9 +9,9 @@ handover's proof, vocabulary-vetting, adaptation, or qualification obligations.
 This ledger supersedes those completion claims; the original handover stays
 unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
-## Unreleased work · 2026-12-17
+## rc.3 · 2026-12-18
 
-These results do not describe the rc.2 download or qualify a new release.
+[Release tracker #123](https://github.com/cadence-typing/cadence/issues/123) records the candidate and publication checks. The following evidence is for the changes since rc.2, not stable-release qualification. No change to schema 7 or trainer policy v5.
 
 | Tracking | Implementation and evidence |
 |---|---|

@@ -2,7 +2,9 @@
 
 User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md); requirement-level evidence lives in [STATUS.md](STATUS.md). Every release so far is an **unsigned development preview** for Linux x86_64 (including WSL2).
 
-## [Unreleased]
+## [0.1.0-rc.3] — Daily practice remembers your work (2026-12-18)
+
+Try `cadence --minutes 5` for a short daily session, `cadence --theme light` for paper, or `cadence --pack code-rust --minutes 5` for a standalone drill. Linux x86_64 and WSL2, 60×18 cells or larger. No change to the scoring rules or schema 7 used by rc.2.
 
 - Daily practice once again learns from full-keypad sessions. Switching operator practice on or off preserves word reviews, number-row and prose history while keeping keypad pace and samples separate (#109).
 - A due prose probe no longer splits or replaces a standalone Rust, shell or imported pack. The probe stays due for standard practice (#110).

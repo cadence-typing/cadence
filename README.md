@@ -17,7 +17,7 @@
 
 Cadence is an offline typing trainer. Run `cadence`, press Enter, and it walks you through a guided session: a warm-up, adaptive words, the number row, the whole numeric keypad (digits, decimals and `+ - * /`) and real prose. It remembers what you got wrong and brings it back. It works without an account, a network connection or telemetry. Your history is a SQLite file in your home directory.
 
-> **Status: unsigned development preview** (`0.1.0-alpha.5`). Linux x86_64 and WSL2 only, in a terminal of at least 60×18. What is finished, tested and proved is tracked precisely in [STATUS.md](STATUS.md).
+> **Status: unsigned development preview.** See [Releases](https://github.com/cadence-typing/cadence/releases) for the latest published build. Linux x86_64 and WSL2 only, in a terminal of at least 60×18. What is finished, tested and proved is tracked precisely in [STATUS.md](STATUS.md).
 
 ## Install
 
@@ -30,7 +30,7 @@ The script downloads the newest release from GitHub and checks it against the re
 ```sh
 curl -fsSLO https://cadence-typing.github.io/install.sh
 less install.sh
-sh install.sh                        # or: sh install.sh --version v0.1.0-alpha.5
+sh install.sh                        # or pass --version with a published tag
 sh install.sh --uninstall            # removes what it installed; keeps your history
 ```
 
