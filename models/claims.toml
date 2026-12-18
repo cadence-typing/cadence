@@ -368,6 +368,38 @@ config = "WorkerResults-drop-full-slot.cfg"
 violates = "CompletionRetained"
 
 
+[[model]]
+module = "CodeRetirement"
+dir = "models"
+config = "CodeRetirement.cfg"
+invariants = ["TypeOK", "DisplayAfterCommit", "OneOwner", "FreshSuccess", "FreshFailure", "AtMostOneDisplay", "RetirementPersists"]
+status = "design-probe"
+blocked_on = "#115: reducer allocation, single-writer retirement and recovery tests are not mapped yet"
+
+[[model.mutant]]
+config = "CodeRetirement-early-ack.cfg"
+violates = "DisplayAfterCommit"
+
+[[model.mutant]]
+config = "CodeRetirement-duplicate-grant.cfg"
+violates = "OneOwner"
+
+[[model.mutant]]
+config = "CodeRetirement-stale-success.cfg"
+violates = "FreshSuccess"
+
+[[model.mutant]]
+config = "CodeRetirement-stale-failure.cfg"
+violates = "FreshFailure"
+
+[[model.mutant]]
+config = "CodeRetirement-replay.cfg"
+violates = "AtMostOneDisplay"
+
+[[model.mutant]]
+config = "CodeRetirement-restart.cfg"
+violates = "RetirementPersists"
+
 [[amend]]
 module = "FeedbackLoop"
 reason = "#11: cadence_data::learning_rows::save (delete and reinsert per checkpoint) no longer exists; its successors learning_rows::{save_header, fold_chunk} (with chunk_rows::append, mapped under CheckpointSave) write the same evidence append-only"
