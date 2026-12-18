@@ -17,7 +17,7 @@ blocked_on: []
 
 ## Proof obligations first
 
-No score, active clock, or pace change. These are **required, not proved** claims over proposed `cadence_kernel` entry points. For each require `<name>_total` and the named exact theorem on extracted Rust, axiom audit and a killed source mutant before any product call.
+No score, active clock, or pace change. The five `transition` claims are proved on `1b98890` (12 new mutants killed). The three `word_coach` claims are proved on `0a01865` (ten new mutants killed). Integration remains a separate tested obligation. For each require `<name>_total` and the named exact theorem on extracted Rust, axiom audit and a killed source mutant before any product call.
 
 | Entry → intended caller | Exact Lean theorem | Negative control |
 |---|---|---|

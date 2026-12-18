@@ -27,7 +27,7 @@ No score or clock change. Require totality and these exact Lean theorems over ex
 | `check_slot` → trainer | `check_slot_exact`: matched reserved family, fresh ID, correct stage and day, no repeats | ignore retirement or permit same-day follow-up |
 | `allocation_step` → engine | `allocation_step_exact`: reveal only after matching durable retirement | reveal on request or stale receipt |
 
-Model request → commit → acknowledgement → display in TLC, map each action to the production machine and writer in `formal/claims.json`. Check no premature reveal and no duplicate allocation across abort, crash, stale acknowledgement, retry and replay. Require named counterexamples for early display and duplicate grant. Lean covers local decisions, not SQLite durability. Test decoding, indexed candidates against a scan, digest construction, seed stream, migration and crash recovery. Authored difficulty and learning are not proved.
+Model request → commit → acknowledgement → display in TLC, map each action to the production machine and writer through `models/claims.toml` and its generated `models/claims.json` (the original `formal/claims.json` is frozen). Check no premature reveal and no duplicate allocation across abort, crash, stale acknowledgement, retry and replay. Require named counterexamples for early display and duplicate grant. Lean covers local decisions, not SQLite durability. Test decoding, indexed candidates against a scan, digest construction, seed stream, migration and crash recovery. Authored difficulty and learning are not proved.
 
 ## Daily phase amendment — [#124](https://github.com/cadence-typing/cadence/issues/124)
 
@@ -83,6 +83,8 @@ Allocate one single-use wait state per reserved display. Only a fresh request st
 2026-12-18 — Split #124 language rotation into a completion filter and a setting resolver so interrupted, synthetic and standalone facts can be tested independently. The integrated template supplies ordered minimum and residual seconds to the existing allocator. `contributes` is an additional partition guard, not a replacement for existing per-track eligibility.
 
 2026-12-18 — Accepted the #115 bounded fold, at-offset semantics and single-use wait contract before implementation. Boundaries, role leaks, stale receipts, early and duplicate reveals require negative controls.
+
+2026-12-18 — Accepted #115 retirement design probe. Model one stable snippet contended by distinct request identities across sessions and bank versions. A restart never reconstructs a display permit or reuses a request identity. Delayed success and refusal, duplicate delivery, retry and crash are independent of the writer transaction. Require counterexamples for bypassing commit, granting another owner, accepting stale success or failure, reusing a consumed permit and forgetting retirement at restart. Register as an unmapped design probe until production actions and runtime tests exist; use the living model registry, not the manifest-pinned handover.
 
 2026-12-18 — Accepted #114 bank format. Keep IDs stable across reordering and reserve distinct families, not just different names. The offline validator is tested; the #115 decisions still need extracted proofs before use.
 
