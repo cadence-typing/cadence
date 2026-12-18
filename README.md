@@ -86,6 +86,14 @@ A supported focus can lead to a baseline check, a drill and a check on a later d
 
 Review counts the examples actually opened, not successful checks. Before and later counts use only reached opportunities from completed sessions. Brackets around timing show the middle half of clean gaps. Excluded gaps don't erase errors, and faster typing with worse accuracy doesn't count as a speed gain. The comparison describes those examples, not the effect of practice.
 
+### Programming Progress (RC.6 development)
+
+On **Progress**, press `p`. Use **←** and **→** to switch between languages and daily or standalone sessions. **↑** and **↓** change the pair and context. **Esc** returns. Programming need not be enabled for today. Browsing does not start a session or use a check.
+
+The first line of counts is the number of live sessions read for that language and mode, up to 60. Unfinished sessions or a different layout or bank can occupy places in this window without supplying any attempts. Each row keeps up to 100 opportunities. **Right** is first-pass correct over attempts. **Clean** counts usable gaps and the sessions that supplied them. **Out** counts excluded gaps, not forgiven mistakes. **Mid** is the median gap in milliseconds with the middle half in brackets.
+
+Only **Before** and **Later** can support the comparison. **Mixed** and **Drill** are separate. A retired ID is unavailable to both modes, even if an interruption left it unscored. The retirement count is not a measure of improvement.
+
 ### Pair coach (after RC.3)
 
 Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.

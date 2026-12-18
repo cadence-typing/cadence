@@ -29,6 +29,8 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
 ## RC.6 · isolated development
 
+- #126 · `History::report` → startup `code_progress` → read-only `Pages` → Progress `p`. [Evidence](evidence/programming-progress/README.md): 60×18 replay, UK/US and daily/standalone separation, first-pass and timing exclusions, restore, no new ledger entries, quicker-but-less-accurate control. Tested over the RC.5 languages, not yet the #125 runtime extension. No new score or comparison rule.
+
 - #125 `d965eb6` ([decision](docs/rfcs/2026-12-18-programming-languages.md)): 150 plain examples per new language, Python 39 practice / 60 baseline / 60 later, TypeScript 32 / 40 / 40. Each of ten new directions has at least 20 matched IDs on each side in one context. [Coverage](corpus/coach-coverage-v1.tsv) also marks unsupported contexts. Existing Rust and shell banks are byte-identical. Six offline code-corpus tests and Docker corpus passed. The first concurrent Docker quality attempt reported four writer `StartupTimeout` failures; unchanged rerun passed including TLC and 29 Python tests. No timeout was raised. No new language selection is wired by this corpus slice; the expanded kernel requires its own gate.
 
 ## Programming practice · not a shipped mode

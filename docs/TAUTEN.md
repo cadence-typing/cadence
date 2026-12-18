@@ -44,6 +44,10 @@ The **tested** `trainer::packs::bank::Bank` adapters call `contains_pair` at eac
 
 `Bank::query` obtains actual offsets through `occurrences` / `contains_pair`. `ProgressStore::code_history` scopes the horizon and orders live chunks. `core::code_history::History::append_live` calls `compatible` on full-value identity comparisons, then joins each role and authored context against the actual item. `trainer::coaching::code::recommend` uses `signal`, `prefer` and `stage`; `Lesson::compare` calls `verdict`. File bytes, offset and role joins, provenance, bands, dates, support and quartiles remain host facts, not theorems. Controls: `trainer/tests/code_history.rs`, `scripted_sessions::programming`.
 
+### Programming Progress — #126 (tested)
+
+`StoreBootstrap::with_queries` reads the effective catalogs at startup. `History::report` uses the exact `Lesson::compare` → `transition::verdict` path for check conclusions. It neither calculates a second score nor ranks languages. `retirement::exclusions` validates the same SQLite records without opening a new generation. `engine::progress::programming::Pages` projects a single row at navigation time. The SQL horizon, numerator display, ledger count and which rows the renderer actually shows are host facts tested in `code_history` and `scripted_sessions::programming::delivery::progress`. No new proof or human-learning claim.
+
 ### Programming observation adapter — #116 (tested)
 
 `engine::learning::pairs` sends the shared `transition::observe` result to `CodePairs::push` at the actual decoded second position. `core::chunks` and `data::chunk_rows` validate encoding 3 and schema membership. The proof covers the observation decision, not correct material, position, revision or timing inputs, serialization, privacy or durability. See `core/tests/code_pairs.rs` and `app::scripted_sessions::programming` for the codec and reopened-session tests.
