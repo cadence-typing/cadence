@@ -159,7 +159,7 @@ const COMMENTED_CONFIG: &str = "# Cadence settings, edited by hand\n[display]\n#
 
 /// The profile store and settings behind a headless session. The settings
 /// file is the profile's own `config.toml`, never the owner's.
-struct StoreServices {
+pub(crate) struct StoreServices {
     store: ProgressStore,
     day: i64,
     /// `<profile>/config.toml`.
@@ -429,6 +429,19 @@ pub fn run(
     result
 }
 
+/// Open the same profile-backed host for recording and replay. Production
+/// replay always supplies a fresh directory; tests can seed both histories.
+pub(crate) fn open_host(directory: &Path) -> Result<Headless<StoreServices>, Box<dyn Error>> {
+    Ok(Headless::new(StoreServices {
+        store: ProgressStore::open_in(directory)?,
+        day: utc_day()?,
+        config: directory.join("config.toml"),
+        failing: false,
+        edit_before_write: false,
+        invalid_before_reload: false,
+    }))
+}
+
 fn serve(
     directory: &Path,
     script: Option<&Path>,
@@ -441,15 +454,7 @@ fn serve(
             record_content: content,
         })
     });
-    let store = ProgressStore::open_in(directory)?;
-    let mut host = Headless::new(StoreServices {
-        store,
-        day: utc_day()?,
-        config: directory.join("config.toml"),
-        failing: false,
-        edit_before_write: false,
-        invalid_before_reload: false,
-    });
+    let mut host = open_host(directory)?;
     let mut protocol = Protocol::new();
     let input: Box<dyn BufRead> = match script {
         Some(path) => Box::new(std::io::BufReader::new(std::fs::File::open(path)?)),
@@ -504,15 +509,7 @@ pub fn replay(trace: &Path, capture_dir: Option<&Path>) -> Result<(), Box<dyn Er
     let text = std::fs::read_to_string(trace)?;
     let dir = ephemeral_dir()?;
     let outcome = (|| -> Result<Replayed, Box<dyn Error>> {
-        let store = ProgressStore::open_in(&dir)?;
-        let mut host = Headless::new(StoreServices {
-            store,
-            day: utc_day()?,
-            config: dir.join("config.toml"),
-            failing: false,
-            edit_before_write: false,
-            invalid_before_reload: false,
-        });
+        let mut host = open_host(&dir)?;
         Ok(cadence_driver::trace::replay(&text, &mut host).map_err(|d| d.report()))
     })();
     std::fs::remove_dir_all(&dir)?;
