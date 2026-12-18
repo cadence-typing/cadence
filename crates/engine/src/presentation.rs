@@ -74,8 +74,7 @@ impl Engine {
                 cadence_core::progress::ContentClass::Standard
                 | cadence_core::progress::ContentClass::Operators => None,
             },
-            progress: (self.navigation_destination() == crate::commands::Destination::Progress)
-                .then(|| self.progress.view()),
+            progress: self.progress_view(),
             numpad_off: matches!(
                 self.settings.value("keyboard.numpad"),
                 Some(cadence_core::settings::Setting::Boolean(false))

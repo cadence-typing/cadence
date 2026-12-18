@@ -1,5 +1,6 @@
 //! Live writer and reducer, with deterministic receipt delivery at boundaries.
 mod daily;
+mod progress;
 mod replay;
 mod retirement;
 use super::{DAY, Material, Options, Path, TestResult, TrainerPolicy, session};

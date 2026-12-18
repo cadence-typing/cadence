@@ -204,6 +204,80 @@ fn eviction_removes_support_but_never_fills_a_check_with_repeated_tokens() -> Te
 }
 
 #[test]
+fn a_quicker_but_less_accurate_later_check_cannot_gain_in_progress() -> TestResult {
+    let q = query()?;
+    let before = ids(&q, Role::Baseline);
+    let mut later = ids(&q, Role::FollowUp);
+    let mut history = History::new(q.clone());
+    let mut add = |session, id: &str, role, outcome| -> TestResult {
+        history.append_live(
+            SessionId::new(session)?,
+            &progress(&q, i64::try_from(session)?),
+            &chunk(&q, id, role, outcome, 1)?,
+        )?;
+        Ok(())
+    };
+    let matched = |id: &str, after: &mut Vec<&'static str>| -> TestResult<_> {
+        let index = after
+            .iter()
+            .position(|other| q.entries[other].bands == q.entries[id].bands)
+            .ok_or("matching check")?;
+        Ok(after.remove(index))
+    };
+    add(1, before[0], Purpose::Baseline(ARROW.pair()), CLEAN)?;
+    add(2, before[1], Purpose::Baseline(ARROW.pair()), CLEAN)?;
+    add(
+        3,
+        ids(&q, Role::Practice)[0],
+        Purpose::Drill(ARROW.pair()),
+        CLEAN,
+    )?;
+    add(
+        4,
+        matched(before[0], &mut later)?,
+        Purpose::FollowUp(ARROW.pair()),
+        Outcome::Timed(Micros::from_us(90_000)),
+    )?;
+    add(
+        5,
+        matched(before[1], &mut later)?,
+        Purpose::FollowUp(ARROW.pair()),
+        MISS,
+    )?;
+    let floor = Support {
+        count: 1,
+        sessions: 1,
+    };
+    let scope = history.report(5, floor, &Default::default(), false)?;
+    let row = scope
+        .rows
+        .iter()
+        .find(|r| r.direction == ARROW)
+        .ok_or("arrow")?;
+    assert_eq!(
+        row.verdict,
+        Verdict::Compared {
+            fewer_errors: false,
+            faster: Some(false)
+        }
+    );
+    assert_eq!(
+        (
+            row.later.sessions,
+            row.later.timed_sessions,
+            row.later.misses
+        ),
+        (2, 1, 1)
+    );
+    assert!(
+        history
+            .report(61, floor, &Default::default(), false)
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
 fn only_matched_later_checks_enter_guarded_comparison() -> TestResult {
     let q = query()?;
     let baseline = ids(&q, Role::Baseline)[0];
@@ -243,6 +317,18 @@ fn only_matched_later_checks_enter_guarded_comparison() -> TestResult {
         assert_eq!(
             history.lesson(ARROW).ok_or("checks")?.compare(floor)?,
             expected
+        );
+        let scope = history.report(3, floor, &[Item::parse(baseline)?].into(), false)?;
+        let row = scope
+            .rows
+            .iter()
+            .find(|r| r.direction == ARROW)
+            .ok_or("report")?;
+        assert_eq!(row.verdict, expected);
+        assert_eq!((row.mixed.attempts, row.retired, row.reserved), (0, 1, 40));
+        assert_eq!(
+            (row.before.misses, row.drill.timed, row.later.timed),
+            (1, 1, 1)
         );
     }
     Ok(())

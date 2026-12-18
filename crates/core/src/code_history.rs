@@ -17,7 +17,9 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::num::{NonZeroU64, NonZeroUsize};
 
 mod lesson;
+mod report;
 pub use lesson::{Lesson, Side};
+pub use report::{PairReport, Scope as ProgressScope};
 
 fn invalid(reason: &'static str) -> CoreError {
     CoreError::InvalidIdentity {

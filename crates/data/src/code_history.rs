@@ -17,46 +17,54 @@ pub struct Queries {
 }
 
 /// No files or trainer dependency in the store. Catalogs are startup inputs.
-pub enum Programming {
-    /// A fixed language in daily or pack mode.
-    Fixed(Query),
-    /// Daily rotation needs both possible catalog identities before opening.
-    Alternate {
-        /// Rust catalog.
-        rust: Query,
-        /// Shell catalog.
-        shell: Query,
-    },
+pub struct Programming {
+    /// Effective setting for the requested plan; Off still permits Progress.
+    pub setting: cadence_core::code::Setting,
+    /// Entry point, separate from the scopes that may be inspected.
+    pub mode: Mode,
+    /// One catalog per shipped language and reporting mode.
+    pub catalogs: Vec<Query>,
+    /// Same policy floor as the active trainer.
+    pub minimum: cadence_core::word_window::Support,
 }
 impl crate::StoreBootstrap {
     /// Resolve the language on the writer before returning startup evidence.
     /// # Errors
     /// Refuses a catalog mismatch or any partial history read.
     pub fn with_queries(self, store: &ProgressStore, queries: Queries) -> Result<Self, StoreError> {
-        use cadence_core::code::{Language, Setting, language};
         let mut startup = self.with_words(store, queries.words)?;
-        startup.code = match queries.programming {
-            None => None,
-            Some(Programming::Fixed(query)) => Some(store.code_history(query)?),
-            Some(Programming::Alternate { rust, shell }) => {
-                let selected = language(Setting::Alternate, startup.prior_language);
-                let query = match selected {
-                    Some(Language::Rust) => rust,
-                    Some(Language::Shell) => shell,
-                    None => {
-                        return Err(StoreError::InvalidCheckpoint(
-                            "missing rotating language".into(),
-                        ));
-                    }
-                };
-                if query.mode != Mode::Daily || Some(query.revision.language) != selected {
-                    return Err(StoreError::InvalidCheckpoint(
-                        "wrong rotating catalog".into(),
-                    ));
-                }
-                Some(store.code_history(query)?)
-            }
+        startup.code = None;
+        startup.code_progress.clear();
+        let Some(input) = queries.programming else {
+            return Ok(startup);
         };
+        let selected = cadence_core::code::language(input.setting, startup.prior_language);
+        let (retired, restored) = crate::retirement::exclusions(&store.connection)?;
+        for query in input.catalogs {
+            let active = Some(query.revision.language) == selected && query.mode == input.mode;
+            let (history, visited) = store.read_code(query)?;
+            let scope = history
+                .report(visited, input.minimum, &retired, restored)
+                .map_err(|error| StoreError::Corrupt(error.to_string()))?;
+            if startup
+                .code_progress
+                .iter()
+                .any(|s| s.track == scope.track && s.mode == scope.mode)
+            {
+                return Err(StoreError::InvalidCheckpoint(
+                    "duplicate programming scope".into(),
+                ));
+            }
+            startup.code_progress.push(scope);
+            if active {
+                startup.code = Some(history);
+            }
+        }
+        if selected.is_some() && startup.code.is_none() {
+            return Err(StoreError::InvalidCheckpoint(
+                "missing programming catalog".into(),
+            ));
+        }
         Ok(startup)
     }
 }
@@ -68,6 +76,11 @@ impl ProgressStore {
     /// # Errors
     /// Invalid query, missing receipt, damaged chain or invalid projection.
     pub fn code_history(&self, query: Query) -> Result<History, StoreError> {
+        self.read_code(query).map(|(history, _)| history)
+    }
+
+    fn read_code(&self, query: Query) -> Result<(History, usize), StoreError> {
+        let mut visited = 0_usize;
         let track = query.track();
         let standalone = match query.mode {
             Mode::Daily => false,
@@ -93,6 +106,9 @@ impl ProgressStore {
         let mut rows = statement.query(rusqlite::params![track.key(), standalone, limit])?;
         let corrupt = |e: CoreError| StoreError::Corrupt(e.to_string());
         while let Some(row) = rows.next()? {
+            visited = visited
+                .checked_add(1)
+                .ok_or_else(|| StoreError::Corrupt("code session count overflow".into()))?;
             let raw: i64 = row.get(0)?;
             let id = SessionId::new(read_integer(raw, "session_id")?).map_err(corrupt)?;
             let stored =
@@ -110,6 +126,6 @@ impl ProgressStore {
                     .map_err(corrupt)
             })?;
         }
-        Ok(history)
+        Ok((history, visited))
     }
 }

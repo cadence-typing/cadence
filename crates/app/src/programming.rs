@@ -29,6 +29,7 @@ pub(crate) fn attach(
     day: i64,
     host: Host<'_>,
 ) -> Result<Engine, Box<dyn Error>> {
+    let engine = engine.with_code_progress(startup.code_progress.clone())?;
     let Some(history) = &startup.code else {
         return Ok(engine);
     };
@@ -88,21 +89,24 @@ impl Material {
         let Some(layout) = layout else {
             return Ok(Queries::default());
         };
-        let query = |language, mode| Bank::shipped(language)?.query(policy, layout, mode);
-        let programming = match (&options.pack, options.track) {
-            (Some(PackChoice::Coach(language)), None) => {
-                Some(Programming::Fixed(query(*language, Mode::Pack)?))
-            }
-            (None, None) => match options.programming {
-                Setting::Off => None,
-                Setting::Fixed(language) => Some(Programming::Fixed(query(language, Mode::Daily)?)),
-                Setting::Alternate => Some(Programming::Alternate {
-                    rust: query(Language::Rust, Mode::Daily)?,
-                    shell: query(Language::Shell, Mode::Daily)?,
-                }),
-            },
-            (Some(PackChoice::Plain(_)), None) | (_, Some(_)) => None,
+        let (setting, mode) = match (&options.pack, options.track) {
+            (Some(PackChoice::Coach(language)), None) => (Setting::Fixed(*language), Mode::Pack),
+            (None, None) => (options.programming, Mode::Daily),
+            (Some(PackChoice::Plain(_)), None) | (_, Some(_)) => (Setting::Off, Mode::Track),
         };
+        let mut catalogs = Vec::new();
+        for language in [Language::Rust, Language::Shell] {
+            let bank = Bank::shipped(language)?;
+            for source in [Mode::Daily, Mode::Pack] {
+                catalogs.push(bank.query(policy, layout, source)?);
+            }
+        }
+        let programming = Some(Programming {
+            setting,
+            mode,
+            catalogs,
+            minimum: cadence_trainer::coaching::measurement(policy).minimum,
+        });
         Ok(Queries {
             words: self.word_query(options, policy, Some(layout))?,
             programming,

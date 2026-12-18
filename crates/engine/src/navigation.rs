@@ -50,6 +50,7 @@ enum Panel {
     None,
     Help,
     Pair,
+    CodeProgress,
 }
 
 /// Where the learner is outside practice, and the overlay.
@@ -63,7 +64,7 @@ pub(crate) struct Navigation {
     panel: Panel,
 }
 
-const fn cycle(index: usize, len: usize, forward: bool) -> usize {
+pub(crate) const fn cycle(index: usize, len: usize, forward: bool) -> usize {
     if len == 0 {
         return 0;
     }
@@ -97,6 +98,8 @@ impl crate::Engine {
                 crate::commands::Overlay::Setup
             } else if self.settings.is_open() {
                 crate::commands::Overlay::Settings
+            } else if self.navigation.panel == Panel::CodeProgress {
+                crate::commands::Overlay::CodeProgress
             } else if self.navigation.panel == Panel::Pair {
                 if self.can_practise_pair() {
                     crate::commands::Overlay::PairOffer
@@ -143,6 +146,16 @@ impl crate::Engine {
             .as_ref()
             .filter(|_| self.navigation.panel == Panel::Pair)
             .map(|choice| choice.report.clone())
+    }
+
+    pub(crate) fn progress_view(&self) -> Option<crate::progress::ProgressView> {
+        (self.navigation_destination() == Destination::Progress).then(|| {
+            if self.navigation.panel == Panel::CodeProgress {
+                self.progress.programming.view()
+            } else {
+                self.progress.view()
+            }
+        })
     }
 
     pub(crate) fn destination_view(&self) -> DestinationView {
@@ -246,6 +259,14 @@ impl crate::Engine {
                     Panel::Help
                 }
             }
+            Action::CodeProgress => {
+                self.navigation.panel = if self.navigation.panel == Panel::CodeProgress {
+                    Panel::None
+                } else {
+                    Panel::CodeProgress
+                };
+            }
+            Action::BrowseCode(direction) => self.progress.programming.browse(direction),
             Action::PairReport => {
                 self.navigation.panel = if self.navigation.panel == Panel::Pair {
                     Panel::None

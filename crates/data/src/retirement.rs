@@ -123,6 +123,15 @@ fn visit(db: &Connection, mut consume: impl FnMut(Request)) -> Result<Header, St
     Ok(ledger)
 }
 
+/// Inspect exclusions without starting a generation or issuing a permit.
+pub(crate) fn exclusions(db: &Connection) -> Result<(BTreeSet<Item>, bool), StoreError> {
+    let mut retired = BTreeSet::new();
+    let ledger = visit(db, |request| {
+        retired.insert(request.item);
+    })?;
+    Ok((retired, ledger.restored))
+}
+
 pub(crate) fn validate(db: &Connection) -> Result<(), StoreError> {
     let tx = db.unchecked_transaction()?;
     visit(&tx, |_row| ())?;
