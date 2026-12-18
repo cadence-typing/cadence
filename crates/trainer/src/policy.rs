@@ -34,9 +34,44 @@ pub enum Phase {
     CodeRust,
     /// Shell practice (not the uncoached shell pack).
     CodeShell,
+    /// Python coaching.
+    CodePython,
+    /// TypeScript coaching.
+    CodeTypeScript,
 }
 
 impl Phase {
+    /// Map a scheduled language to its programming phase.
+    #[must_use]
+    pub const fn programming(language: cadence_core::code::Language) -> Self {
+        use cadence_core::code::Language;
+        match language {
+            Language::Rust => Self::CodeRust,
+            Language::Shell => Self::CodeShell,
+            Language::Python => Self::CodePython,
+            Language::TypeScript => Self::CodeTypeScript,
+        }
+    }
+
+    /// The language of a programming phase, if any.
+    #[must_use]
+    pub const fn language(self) -> Option<cadence_core::code::Language> {
+        use cadence_core::code::Language;
+        match self {
+            Self::CodeRust => Some(Language::Rust),
+            Self::CodeShell => Some(Language::Shell),
+            Self::CodePython => Some(Language::Python),
+            Self::CodeTypeScript => Some(Language::TypeScript),
+            Self::WarmUp
+            | Self::AdaptiveWords
+            | Self::NumberRow
+            | Self::Numpad
+            | Self::Prose
+            | Self::Review
+            | Self::Probe => None,
+        }
+    }
+
     /// Stable identifier matching the policy file's `phase_order`.
     #[must_use]
     pub const fn key(self) -> &'static str {
@@ -50,6 +85,8 @@ impl Phase {
             Self::Probe => "probe",
             Self::CodeRust => "code_rust",
             Self::CodeShell => "code_shell",
+            Self::CodePython => "code_python",
+            Self::CodeTypeScript => "code_typescript",
         }
     }
 }

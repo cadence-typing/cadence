@@ -13,6 +13,9 @@ use std::num::NonZeroUsize;
 const RUST: &[&[u8; 2]] = &[b"::", b"->", b"=>", b"||", b"!=", b">=", b"<="];
 const SHELL: &[&[u8; 2]] = &[b"&&", b"||", b">>", b"$(", b"${"];
 
+const PYTHON: &[&[u8; 2]] = &[b"==", b"!=", b">=", b"<=", b"**"];
+const TYPESCRIPT: &[&[u8; 2]] = &[b"=>", b"?.", b"??", b"&&", b"||"];
+
 impl Bank {
     /// Materialize one compact history query, before admission.
     ///
@@ -52,6 +55,8 @@ impl Bank {
         let targets = match self.revision.language {
             Language::Rust => RUST,
             Language::Shell => SHELL,
+            Language::Python => PYTHON,
+            Language::TypeScript => TYPESCRIPT,
         };
         for &&[first, second] in targets {
             for posting in self.occurrences(Pair { first, second }) {

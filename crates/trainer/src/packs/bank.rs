@@ -134,11 +134,12 @@ fn parse(language: Language, file: File, line: &'static str) -> Result<Snippet, 
     {
         return Err(BankError::Payload);
     }
-    let prefix = match language {
-        Language::Rust => "rust-",
-        Language::Shell => "shell-",
-    };
-    if id.strip_prefix(prefix) != Some(fingerprint(&decoded).to_hex().as_str()) {
+    if id.split_once('-')
+        != Some((
+            cadence_core::code::key(language),
+            fingerprint(&decoded).to_hex().as_str(),
+        ))
+    {
         return Err(BankError::Identity);
     }
     Ok(Snippet {
@@ -176,6 +177,14 @@ impl Bank {
             Language::Shell => (
                 include_str!("../../../../corpus/coach-shell-practice-v1.tsv"),
                 include_str!("../../../../corpus/coach-shell-reserved-v1.tsv"),
+            ),
+            Language::Python => (
+                include_str!("../../../../corpus/coach-python-practice-v1.tsv"),
+                include_str!("../../../../corpus/coach-python-reserved-v1.tsv"),
+            ),
+            Language::TypeScript => (
+                include_str!("../../../../corpus/coach-typescript-practice-v1.tsv"),
+                include_str!("../../../../corpus/coach-typescript-reserved-v1.tsv"),
             ),
         };
         Self::load(language, practice, reserved)
@@ -219,6 +228,8 @@ impl Bank {
             pack: fingerprint(match language {
                 Language::Rust => include_str!("../../../../corpus/code-rust-v1.tsv"),
                 Language::Shell => include_str!("../../../../corpus/code-shell-v1.tsv"),
+                Language::Python => include_str!("../../../../corpus/code-python-v1.tsv"),
+                Language::TypeScript => include_str!("../../../../corpus/code-typescript-v1.tsv"),
             }),
             practice: fingerprint(practice),
             reserved: fingerprint(reserved),

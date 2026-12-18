@@ -95,11 +95,7 @@ impl CodePairs {
         units: usize,
         ceiling: Micros,
     ) -> Result<Self, CoreError> {
-        let prefix = match revision.language {
-            Language::Rust => "rust-",
-            Language::Shell => "shell-",
-        };
-        if !item.key().starts_with(prefix)
+        if item.language()? != revision.language
             || !SNIPPET_UNITS.contains(&units)
             || ceiling == Micros::ZERO
         {
@@ -180,11 +176,7 @@ impl CodePairs {
         let digest = |key: &str| ContentDigest::parse_hex(text(key)?);
         let item = Item::parse(text("item")?)?;
         let revision = Revision {
-            language: if item.key().starts_with("rust-") {
-                Language::Rust
-            } else {
-                Language::Shell
-            },
+            language: item.language()?,
             pack: digest("pack")?,
             practice: digest("practice")?,
             reserved: digest("reserved")?,

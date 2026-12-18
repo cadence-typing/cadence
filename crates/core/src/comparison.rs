@@ -66,6 +66,8 @@ pub(crate) const fn track_bit(track: Track) -> u64 {
         Track::Benchmark => 1 << 6,
         Track::CodeRust => 1 << 7,
         Track::CodeShell => 1 << 8,
+        Track::CodePython => 1 << 9,
+        Track::CodeTypeScript => 1 << 10,
     }
 }
 

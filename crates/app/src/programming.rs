@@ -5,7 +5,7 @@ use crate::{
     cli::{Options, PackChoice},
 };
 use cadence_core::Layout;
-use cadence_core::code::{Language, Mode, Setting};
+use cadence_core::code::{LANGUAGES, Mode, Setting};
 use cadence_data::retirement::{Checks, Outcome};
 use cadence_data::{Programming, Queries};
 use cadence_engine::{Engine, programming::Receipt};
@@ -95,7 +95,7 @@ impl Material {
             (Some(PackChoice::Plain(_)), None) | (_, Some(_)) => (Setting::Off, Mode::Track),
         };
         let mut catalogs = Vec::new();
-        for language in [Language::Rust, Language::Shell] {
+        for language in LANGUAGES {
             let bank = Bank::shipped(language)?;
             for source in [Mode::Daily, Mode::Pack] {
                 catalogs.push(bank.query(policy, layout, source)?);

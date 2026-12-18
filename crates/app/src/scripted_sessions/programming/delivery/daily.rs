@@ -26,6 +26,22 @@ fn daily_focus_comes_from_daily_history_and_check_prompts_are_durable() -> TestR
             *b"${",
             Track::CodeShell,
         ),
+        (
+            Language::Python,
+            Layout::Uk,
+            false,
+            "Python",
+            *b"==",
+            Track::CodePython,
+        ),
+        (
+            Language::TypeScript,
+            Layout::Us,
+            true,
+            "TypeScript",
+            *b"=>",
+            Track::CodeTypeScript,
+        ),
     ] {
         let dir = tempfile::tempdir()?;
         let mut options = Options::defaults();
@@ -46,6 +62,13 @@ fn daily_focus_comes_from_daily_history_and_check_prompts_are_durable() -> TestR
                     report.activity,
                     Activity::Unavailable,
                     "synthetic owner obtained authority"
+                );
+                println!(
+                    "{language:?} after {} sessions: {} misses in {} attempts vs {} peers",
+                    n - 1,
+                    found.observed.misses,
+                    found.observed.attempts,
+                    found.peers.attempts
                 );
                 ready = true;
                 break;

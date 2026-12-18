@@ -21,7 +21,7 @@ Cadence is an offline typing trainer. Run `cadence`, press Enter, and it walks y
 
 ## Install
 
-> **Before upgrading to RC.5 on an existing profile**, use your current version to run `cadence backup --output ~/cadence-before-code.sqlite3`. Keep that file. RC.5 opens schema 9; RC.4 and older refuse the upgraded database. To go back, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-code.sqlite3` with that version. The backup predates any new practice. If a previous restore left a `.previous` file, archive it safely first; Cadence won't overwrite it.
+> **Before opening an existing profile with the RC.6 development build**, use your current version to run `cadence backup --output ~/cadence-before-languages.sqlite3`. Keep that file. This build opens schema 10; RC.5 and older refuse the upgraded database. To go back, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-languages.sqlite3` with that version. The backup predates any new practice. If a previous restore left a `.previous` file, archive it safely first; Cadence won't overwrite it.
 
 ```sh
 curl -fsSL https://cadence-typing.github.io/install.sh | sh
@@ -38,7 +38,7 @@ sh install.sh --uninstall            # removes what it installed; keeps your his
 
 You can also download the tarball and `SHA256SUMS` from [Releases](https://github.com/cadence-typing/cadence/releases) and run `sha256sum --check`. Checksums detect corrupted or altered downloads; **they are not signatures**.
 
-The one-use programming check ledger is independent of saved scores. A restored backup might omit more recent exposures, so restoring with a schema 9 build disables fresh programming checks in the restored profile. Ordinary practice remains available. Do not edit schema versions or copy live database files by hand.
+The one-use programming check ledger is independent of saved scores. A restored backup might omit more recent exposures, so restoring with a schema 9 or newer build disables fresh programming checks in the restored profile. Ordinary practice remains available. Do not edit schema versions or copy live database files by hand.
 
 ## Use
 
@@ -70,13 +70,15 @@ The first run asks three things (keyboard layout, whether you have a numpad, ses
 
 During practice every printable key is practice input. Switching windows or pasting pauses practice; a paste never inserts text. Progress lives in `$XDG_DATA_HOME/cadence` (usually `~/.local/share/cadence`). Use `--profile-dir` to keep a separate profile. Imported text and code packs are never compared with, and never feed, your standard scores.
 
-### Daily programming (RC.5)
+### Daily programming (four languages in RC.6)
 
-From Today press `s`, move to `programming`, choose `rust`, `shell` or `alternate` with the arrow keys and press Enter to save. Restart for the new plan. Choose `off` to return to the ordinary routine. The same choice is available as `programming = "alternate"` in the `[session]` section of `config.toml`. With no setting it stays off.
+From Today press `s`, move to `programming`, choose `rust`, `shell`, `python`, `typescript`, `alternate` or `cycle` with the arrow keys and press Enter to save. Restart for the new plan. Choose `off` to return to the ordinary routine. The same choice is available as `programming = "alternate"` in the `[session]` section of `config.toml`. With no setting it stays off.
 
 With a keypad, two minutes of a fifteen-minute routine go to programming instead of adding time. Other durations and a disabled keypad redistribute the budget; Today shows the actual language and time. Alternate starts with Rust. A completed daily session with actual programming attempts advances it. Explicit tracks and packs stay separate. Mixed samples use shipped practice snippets only; nothing is executed. Code has its own accuracy and pace, not part of the ordinary headline.
 
-For a separate programming session, use `cadence --pack code-rust --coach --minutes 5` or `cadence --pack code-shell --coach --minutes 5`. These development builds start with a mixed sample from the authored practice bank. The entire five minutes goes to that language. Plain `--pack` still uses the original passages. Standalone practice does not advance Alternate or your daily probe schedule. `--coach` does not accept imported packs or `--track`.
+`alternate` still means Rust and shell only. Choose `cycle` for Rust → shell → Python → TypeScript → Rust. A skipped day or interruption does not spend a turn. Switching from Python or TypeScript to `alternate` starts with Rust.
+
+For a separate programming session, use `cadence --pack code-python --coach --minutes 5`. Substitute `code-typescript`, `code-rust` or `code-shell` for another language. These development builds start with a mixed sample from the authored practice bank. The entire five minutes goes to that language. Plain `--pack` still uses the original passages. Standalone practice does not advance either rotation or your daily probe schedule. `--coach` does not accept imported packs or `--track`.
 
 ### What the programming coach checks
 

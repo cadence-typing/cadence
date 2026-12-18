@@ -114,6 +114,8 @@ fn daily_programming_matches_live_headless_and_replay_at_minimum_size() -> TestR
     for (minutes, pad, language, layout, theme) in [
         (5, false, "rust", "us", "light"),
         (15, true, "shell", "uk", "terminal"),
+        (5, true, "python", "us", "dark"),
+        (15, false, "typescript", "uk", "light"),
     ] {
         let profile = || -> TestResult<_> {
             let dir = tempfile::tempdir()?;
@@ -135,6 +137,11 @@ fn daily_programming_matches_live_headless_and_replay_at_minimum_size() -> TestR
             loaded.digest,
         );
         let today = live.frame()?;
+        assert!(
+            today.to_ascii_lowercase().contains(language)
+                && today.contains("programming off next session"),
+            "{today}"
+        );
         let enter = (
             "key",
             json!({"key":"Enter","kind":"press","source":"unverified","modifiers":[]}),

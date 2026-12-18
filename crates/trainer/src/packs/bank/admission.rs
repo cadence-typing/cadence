@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use cadence_core::code::{CheckStage, Language, Mode};
+use cadence_core::code::{CheckStage, Mode};
 use cadence_core::retirement::{Item, Permit, Request, Selection};
 use cadence_core::{ContentDigest, Layout, TrainingChar, UtcDay};
 
@@ -37,10 +37,7 @@ impl CheckScope {
             Mode::Track => "track",
             Mode::Pack => "pack",
         };
-        let language = match revision.language {
-            Language::Rust => "rust",
-            Language::Shell => "shell",
-        };
+        let language = cadence_core::code::key(revision.language);
         let stage = match self.stage {
             CheckStage::Baseline => "baseline".to_owned(),
             CheckStage::FollowUp(day) => format!("follow-up:{day}"),

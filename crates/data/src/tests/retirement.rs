@@ -28,6 +28,46 @@ fn request(run: Run) -> Result<Request, Box<dyn std::error::Error>> {
 }
 
 #[test]
+fn language_upgrade_preserves_unscored_receipts_and_rejects_future_items() -> TestResult {
+    let home = tempfile::tempdir()?;
+    let mut store = ProgressStore::open_in(home.path())?;
+    let (run, _) = start(&mut store)?;
+    let rust = request(run)?;
+    assert_eq!(store.retire(&rust)?, Outcome::Recorded);
+    let original = crate::retirement::export(&store.connection)?;
+    // Schema 9 and 10 have identical tables; only allowed identities differ.
+    store
+        .connection
+        .execute("UPDATE schema_info SET version=9", [])?;
+    drop(store);
+    let mut migrated = ProgressStore::open_in(home.path())?;
+    assert_eq!(
+        crate::schema::inspect(&migrated.connection)?,
+        crate::SUPPORTED_SCHEMA
+    );
+    assert_eq!(crate::retirement::export(&migrated.connection)?, original);
+    let (next, retired) = start(&mut migrated)?;
+    assert_eq!(retired, BTreeSet::from([rust.item]));
+    assert_eq!(next.profile, run.profile);
+    assert!(next.generation > run.generation);
+    for (ordinal, name) in [(1, "python"), (2, "typescript")] {
+        let mut newer = request(next)?;
+        newer.item = Item::parse(&format!("{name}-{}", "a".repeat(64)))?;
+        newer.ordinal = Ordinal(NonZeroU64::new(ordinal).ok_or("ordinal")?);
+        assert_eq!(migrated.retire(&newer)?, Outcome::Recorded);
+    }
+    migrated
+        .connection
+        .execute("UPDATE schema_info SET version=9", [])?;
+    drop(migrated);
+    assert!(matches!(
+        ProgressStore::open_in(home.path()),
+        Err(StoreError::Corrupt(_))
+    ));
+    Ok(())
+}
+
+#[test]
 fn only_an_exact_retry_in_the_issuing_run_recovers_a_receipt() -> TestResult {
     let home = tempfile::tempdir()?;
     let other = tempfile::tempdir()?;

@@ -35,7 +35,9 @@ const fn label(track: Track) -> &'static str {
         Track::Prose => "prose",
         Track::Review => "review",
         Track::Benchmark => "transfer probe",
-        Track::CodeRust | Track::CodeShell => track.label(),
+        Track::CodeRust | Track::CodeShell | Track::CodePython | Track::CodeTypeScript => {
+            track.label()
+        }
     }
 }
 

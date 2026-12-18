@@ -49,9 +49,12 @@ fn decoded_offsets_include_every_start_without_joining_snippets() -> TestResult 
 
 #[test]
 fn all_shipped_offsets_match_an_independent_decoded_scan() -> TestResult {
-    for (language, practice, baseline, follow_up) in
-        [(Language::Rust, 45, 80, 80), (Language::Shell, 41, 45, 45)]
-    {
+    for (language, practice, baseline, follow_up) in [
+        (Language::Rust, 45, 80, 80),
+        (Language::Shell, 41, 45, 45),
+        (Language::Python, 39, 60, 60),
+        (Language::TypeScript, 32, 40, 40),
+    ] {
         let bank = Bank::shipped(language)?;
         let count = |role| bank.entries().filter(|m| m.role == role).count();
         assert_eq!(count(Role::Practice), practice);

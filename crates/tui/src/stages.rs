@@ -122,7 +122,7 @@ fn landing(
             buffer,
             programming,
             format!(
-                "{language} · {} · s settings: programming off next session",
+                "{language} · {} · s: programming off next session",
                 Time(duration)
             ),
             style(palette, Role::Muted),
@@ -224,7 +224,9 @@ pub(crate) fn goals_line(
                 | Track::Review
                 | Track::Benchmark
                 | Track::CodeRust
-                | Track::CodeShell => ("Words", 5, "WPM"),
+                | Track::CodeShell
+                | Track::CodePython
+                | Track::CodeTypeScript => ("Words", 5, "WPM"),
             };
             match (goal.target_cpm, goal.moved) {
                 (None, _) | (_, PaceMove::NoBaseline) => {

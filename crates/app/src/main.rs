@@ -216,6 +216,9 @@ pub(crate) fn apply_config(
         Some("rust") => Setting::Fixed(Language::Rust),
         Some("shell") => Setting::Fixed(Language::Shell),
         Some("alternate") => Setting::Alternate,
+        Some("python") => Setting::Fixed(Language::Python),
+        Some("typescript") => Setting::Fixed(Language::TypeScript),
+        Some("cycle") => Setting::Cycle,
         _ => Setting::Off,
     };
     options.numpad = config.boolean("keyboard.numpad").unwrap_or(true);
@@ -444,7 +447,7 @@ impl Material {
 }
 
 /// The shipped code packs (#85).
-const CODE_PACKS: [(&str, &str); 2] = [
+const CODE_PACKS: [(&str, &str); 4] = [
     (
         "code-rust",
         include_str!("../../../corpus/code-rust-v1.tsv"),
@@ -452,6 +455,14 @@ const CODE_PACKS: [(&str, &str); 2] = [
     (
         "code-shell",
         include_str!("../../../corpus/code-shell-v1.tsv"),
+    ),
+    (
+        "code-python",
+        include_str!("../../../corpus/code-python-v1.tsv"),
+    ),
+    (
+        "code-typescript",
+        include_str!("../../../corpus/code-typescript-v1.tsv"),
     ),
 ];
 

@@ -27,8 +27,8 @@ impl Item {
     /// Unknown language, wrong length, non-ASCII or noncanonical digest.
     pub fn parse(key: &str) -> Result<Self, CoreError> {
         let digest = key
-            .strip_prefix("rust-")
-            .or_else(|| key.strip_prefix("shell-"));
+            .split_once('-')
+            .and_then(|(prefix, hex)| crate::code::parse(prefix).map(|_| hex));
         if digest.is_some_and(|hex| {
             hex.len() == 64 && hex.bytes().all(|c| matches!(c,b'0'..=b'9'|b'a'..=b'f'))
         }) {
@@ -39,6 +39,20 @@ impl Item {
                 reason: "invalid stable item identity",
             })
         }
+    }
+
+    /// Language encoded by this canonical stable ID.
+    ///
+    /// # Errors
+    /// Reject an inconsistent in-memory identity rather than guessing a language.
+    pub fn language(&self) -> Result<crate::code::Language, CoreError> {
+        self.key()
+            .split_once('-')
+            .and_then(|(prefix, _)| crate::code::parse(prefix))
+            .ok_or(CoreError::InvalidIdentity {
+                kind: "code check",
+                reason: "invalid language",
+            })
     }
 
     /// Exact cross-revision key.

@@ -179,7 +179,15 @@ pub const KEYS: &[Key] = &[
     },
     Key {
         name: "session.programming",
-        accepts: Accepts::OneOf(&["off", "rust", "shell", "alternate"]),
+        accepts: Accepts::OneOf(&[
+            "off",
+            "rust",
+            "shell",
+            "alternate",
+            "python",
+            "typescript",
+            "cycle",
+        ]),
         default: DefaultValue::Text("off"),
     },
 ];

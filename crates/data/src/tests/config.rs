@@ -14,10 +14,26 @@ fn ok(table: &str, key: &str, value: &str) -> bool {
 #[test]
 fn every_key_accepts_its_edges_and_refuses_one_past() {
     assert_eq!(Config::default().text("session.programming"), Some("off"));
-    for value in ["off", "rust", "shell", "alternate"] {
+    for value in [
+        "off",
+        "rust",
+        "shell",
+        "alternate",
+        "python",
+        "typescript",
+        "cycle",
+    ] {
         assert!(ok("session", "programming", &format!("\"{value}\"")));
     }
-    for value in ["true", "3", "'Rust'", "'auto'", "'python'"] {
+    for value in [
+        "true",
+        "3",
+        "'Rust'",
+        "'auto'",
+        "'Python'",
+        "'type_script'",
+        "'cycles'",
+    ] {
         assert!(!ok("session", "programming", value));
     }
     for minutes in ["5", "10", "15", "20", "30"] {

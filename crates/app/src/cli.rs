@@ -107,6 +107,8 @@ impl PackChoice {
             Self::Plain(name) => name,
             Self::Coach(cadence_core::code::Language::Rust) => "code-rust",
             Self::Coach(cadence_core::code::Language::Shell) => "code-shell",
+            Self::Coach(cadence_core::code::Language::Python) => "code-python",
+            Self::Coach(cadence_core::code::Language::TypeScript) => "code-typescript",
         }
     }
 }
@@ -445,11 +447,17 @@ pub fn parse() -> Result<Options, String> {
         return Err("--output is only valid for backup/export".into());
     }
     options.pack = if coach {
-        let language = match selected_pack.as_deref() {
-            Some("code-rust") => cadence_core::code::Language::Rust,
-            Some("code-shell") => cadence_core::code::Language::Shell,
-            _ => return Err("--coach requires --pack code-rust or --pack code-shell".into()),
-        };
+        let language =
+            match selected_pack.as_deref() {
+                Some("code-rust") => cadence_core::code::Language::Rust,
+                Some("code-shell") => cadence_core::code::Language::Shell,
+                Some("code-python") => cadence_core::code::Language::Python,
+                Some("code-typescript") => cadence_core::code::Language::TypeScript,
+                _ => return Err(
+                    "--coach requires --pack code-rust, code-shell, code-python or code-typescript"
+                        .into(),
+                ),
+            };
         Some(PackChoice::Coach(language))
     } else {
         selected_pack.map(PackChoice::Plain)
@@ -501,7 +509,7 @@ pub fn help() {
         "Cadence — offline typing practice (development preview)\n\n\
         cadence [--minutes 5|10|15|20|30] [--track words|number-row|numpad|prose]\n\
         cadence [--profile-dir /absolute/private/profile] [--seed INTEGER] [--text-size auto|large|normal]\n\
-        cadence --pack code-rust|code-shell [--coach] [--minutes 5|10|15|20|30]\n\
+        cadence --pack code-rust|code-shell|code-python|code-typescript [--coach] [--minutes 5|10|15|20|30]\n\
         cadence [--theme dark|light|terminal] [--utc-offset +HH:MM]\n\
         cadence backup --output /absolute/new.sqlite3 [--profile-dir PATH]\n\
         cadence restore --from /absolute/backup.sqlite3 [--profile-dir PATH]\n\
