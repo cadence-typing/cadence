@@ -10,6 +10,9 @@ use cadence_trainer::{
     Adaptation, ExerciseKind, Lane, Phase, PlannedExercise, PlannedPhase, PlannedWord, SessionPlan,
 };
 
+#[path = "learning_evidence/word_pairs.rs"]
+mod word_pairs;
+
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 type Error = Box<dyn std::error::Error>;
 
