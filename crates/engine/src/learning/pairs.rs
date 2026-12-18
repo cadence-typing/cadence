@@ -41,33 +41,39 @@ impl Learning {
         let unit = *target
             .get(key.position)
             .ok_or_else(|| invalid("first attempt beyond target"))?;
-        self.evidence.observe_skill(
-            SkillKey {
-                lane,
-                skill: Skill::Unit(unit),
-            },
-            !key.matched,
-            None,
-        )?;
+        if self.code.is_none() {
+            self.evidence.observe_skill(
+                SkillKey {
+                    lane,
+                    skill: Skill::Unit(unit),
+                },
+                !key.matched,
+                None,
+            )?;
+        }
         if let Some(&prior) = key.position.checked_sub(1).and_then(|p| target.get(p)) {
             let result = outcome(observe(
                 key,
                 self.mark,
                 self.adaptation.hesitation_ceiling.as_us(),
             ))?;
-            let gap = match result {
-                Outcome::Timed(gap) => Some(gap),
-                Outcome::Excluded(_) => None,
-            };
-            self.evidence.observe_skill(
-                SkillKey {
-                    lane,
-                    skill: Skill::Bigram(prior, unit),
-                },
-                result == Outcome::Excluded(Exclusion::Miss),
-                gap,
-            )?;
-            self.record_pair(key.position, [prior, unit], result)?;
+            if let Some(code) = &mut self.code {
+                code.push(key.position, result)?;
+            } else {
+                let gap = match result {
+                    Outcome::Timed(gap) => Some(gap),
+                    Outcome::Excluded(_) => None,
+                };
+                self.evidence.observe_skill(
+                    SkillKey {
+                        lane,
+                        skill: Skill::Bigram(prior, unit),
+                    },
+                    result == Outcome::Excluded(Exclusion::Miss),
+                    gap,
+                )?;
+                self.record_pair(key.position, [prior, unit], result)?;
+            }
         }
         self.mark = if key.matched {
             Anchor::First(Mark {

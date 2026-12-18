@@ -54,7 +54,11 @@ pub enum ExerciseKind {
     /// A transfer probe on unseen text (#64).
     Probe,
     /// A single decoded, indexed snippet with its full stable identity.
-    Programming(cadence_core::code::Language, crate::packs::bank::SnippetId),
+    Programming(
+        crate::packs::bank::Revision,
+        crate::packs::bank::SnippetId,
+        cadence_core::chunks::code_pairs::Purpose,
+    ),
 }
 
 impl ExerciseKind {
@@ -68,8 +72,10 @@ impl ExerciseKind {
             Self::Numpad => "numpad",
             Self::Prose => "prose",
             Self::Probe => "transfer probe",
-            Self::Programming(cadence_core::code::Language::Rust, _) => "Rust",
-            Self::Programming(cadence_core::code::Language::Shell, _) => "shell",
+            Self::Programming(revision, ..) => match revision.language {
+                cadence_core::code::Language::Rust => "Rust",
+                cadence_core::code::Language::Shell => "shell",
+            },
         }
     }
 }

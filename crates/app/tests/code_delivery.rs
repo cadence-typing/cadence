@@ -53,7 +53,7 @@ fn scope(bank: &Bank) -> TestResult<CheckScope> {
     Ok(CheckScope {
         mode: Mode::Daily,
         layout: Layout::Us,
-        pack: ContentDigest::from_bytes([3; 32]),
+        pack: bank.revision().pack,
         policy: ContentDigest::from_bytes([4; 32]),
         target: Match {
             pair,

@@ -4,8 +4,10 @@
 
 use std::collections::BTreeMap;
 
+use cadence_core::TextUnitIndex;
+pub use cadence_core::chunks::code_pairs::Revision;
+use cadence_core::chunks::code_pairs::SNIPPET_UNITS;
 use cadence_core::code::{Language, Role};
-use cadence_core::{ContentDigest, TextUnitIndex};
 
 use super::{decode, fingerprint};
 
@@ -27,17 +29,6 @@ impl SnippetId {
     pub const fn key(self) -> &'static str {
         self.0
     }
-}
-
-/// The files are independently revisioned. Neither digest is the plain pack.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Revision {
-    /// Language of both banks.
-    pub language: Language,
-    /// SHA-256 of the exact practice file, including order and metadata.
-    pub practice: ContentDigest,
-    /// SHA-256 of the exact reserved file.
-    pub reserved: ContentDigest,
 }
 
 /// Numeric matching bands from the v1 corpus contract, not a difficulty score.
@@ -153,7 +144,6 @@ fn parse(language: Language, file: File, line: &'static str) -> Result<Snippet, 
     };
     let decoded = decode(raw).map_err(|_reason| BankError::Payload)?;
     // First bank encoding: one ASCII byte per training unit, including LF.
-    const SNIPPET_UNITS: std::ops::RangeInclusive<usize> = 20..=300;
     if !SNIPPET_UNITS.contains(&decoded.len())
         || !decoded
             .bytes()
@@ -243,6 +233,10 @@ impl Bank {
         }
         let revision = Revision {
             language,
+            pack: fingerprint(match language {
+                Language::Rust => include_str!("../../../../corpus/code-rust-v1.tsv"),
+                Language::Shell => include_str!("../../../../corpus/code-shell-v1.tsv"),
+            }),
             practice: fingerprint(practice),
             reserved: fingerprint(reserved),
         };

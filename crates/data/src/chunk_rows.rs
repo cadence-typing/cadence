@@ -13,16 +13,8 @@ use crate::StoreError;
 use crate::error::{read_integer, sql_integer};
 
 fn parse_digest(hex: &str) -> Result<ContentDigest, StoreError> {
-    let bad = || StoreError::Corrupt("malformed chunk digest".into());
-    if hex.len() != 64 {
-        return Err(bad());
-    }
-    let mut bytes = [0_u8; 32];
-    for (slot, index) in bytes.iter_mut().zip((0_usize..64).step_by(2)) {
-        let pair = hex.get(index..index.saturating_add(2)).ok_or_else(bad)?;
-        *slot = u8::from_str_radix(pair, 16).map_err(|_digit| bad())?;
-    }
-    Ok(ContentDigest::from_bytes(bytes))
+    ContentDigest::parse_hex(hex)
+        .map_err(|_digest| StoreError::Corrupt("malformed chunk digest".into()))
 }
 
 /// The stored last chunk of a session, if any.
@@ -107,6 +99,9 @@ pub(crate) fn validate_payloads(connection: &Connection, schema: i64) -> Result<
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let chunk = decode_row(row)?;
+        if schema < crate::schema::RETIREMENT_SCHEMA && chunk.code_pairs().is_some() {
+            return Err(StoreError::Corrupt("code evidence before schema 9".into()));
+        }
         if schema == crate::schema::CHUNK_SCHEMA && chunk.word_pairs().is_some() {
             return Err(StoreError::Corrupt("word transitions in schema 7".into()));
         }

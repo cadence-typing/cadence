@@ -89,7 +89,11 @@ impl Bank {
         let target = units(&item.decoded, layout).map_err(|_alphabet| BankError::Payload)?;
         Ok(crate::PlannedExercise::plain(
             target,
-            crate::ExerciseKind::Programming(self.revision.language, id),
+            crate::ExerciseKind::Programming(
+                self.revision,
+                id,
+                cadence_core::chunks::code_pairs::Purpose::Mixed,
+            ),
         ))
     }
 
@@ -112,7 +116,7 @@ impl Bank {
         id: SnippetId,
         retired: &BTreeSet<SnippetId>,
     ) -> Result<Proposal<'_>, BankError> {
-        if scope.mode == Mode::Track {
+        if scope.mode == Mode::Track || scope.pack != self.revision.pack {
             return Err(BankError::Binding);
         }
         let selected = self

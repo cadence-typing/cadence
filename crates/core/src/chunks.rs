@@ -17,6 +17,8 @@ use crate::{ContentDigest, CoreError, PassageId, WordId};
 
 pub use cadence_kernel::chunks::{Admit, admit, watermark_ok};
 
+pub mod code_pairs;
+use code_pairs::CodePairs;
 mod wire;
 pub mod word_pairs;
 use word_pairs::WordPairs;
@@ -24,6 +26,8 @@ use word_pairs::WordPairs;
 /// The original totals and the additive word-transition wire versions.
 const TOTALS: u64 = 1;
 const WORD_PAIRS: u64 = 2;
+/// Schema 9, ordered outcomes without the units themselves.
+const CODE_PAIRS: u64 = 3;
 
 /// One closed exercise's evidence: what it added to the session's totals.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +47,7 @@ pub struct ObservationChunk {
     // Frozen after close. Checkpoint retries and the writer share these
     // immutable rows instead of cloning up to a full target on another key.
     word_pairs: Option<std::sync::Arc<WordPairs>>,
+    code_pairs: Option<std::sync::Arc<CodePairs>>,
 }
 
 fn invalid(reason: &'static str) -> CoreError {
@@ -107,6 +112,7 @@ impl ObservationChunk {
             passages: now.passages.difference(&before.passages).copied().collect(),
             reinforced: sub(now.reinforced, before.reinforced)?,
             word_pairs: None,
+            code_pairs: None,
         })
     }
 
@@ -125,8 +131,39 @@ impl ObservationChunk {
         Ok(self)
     }
 
+    /// Attach a text-free programming delta to its language-specific track.
+    ///
+    /// # Errors
+    /// Reject ordinary evidence, an empty delta, mismatched track or a retry
+    /// which tries to attach another set of observations.
+    pub fn with_code_pairs(mut self, pairs: CodePairs) -> Result<Self, CoreError> {
+        if self.code_pairs.is_some()
+            || pairs.observations().is_empty()
+            || self.track.partition() != crate::code::Partition::Code(pairs.revision().language)
+            || !self.skills.is_empty()
+            || !self.words.is_empty()
+            || !self.passages.is_empty()
+            || self.reinforced != 0
+        {
+            return Err(invalid("expected only a programming delta"));
+        }
+        self.code_pairs = Some(std::sync::Arc::new(pairs));
+        Ok(self)
+    }
+
+    /// Older chunks never supply programming support.
+    #[must_use]
+    pub fn code_pairs(&self) -> Option<&CodePairs> {
+        self.code_pairs.as_deref()
+    }
+
     /// A word delta belongs only to an ordinary session's words track.
     pub(crate) fn valid_for(&self, progress: &SessionProgress) -> bool {
+        if let crate::code::Partition::Code(_) = self.track.partition() {
+            return self.code_pairs.is_some()
+                && progress.content_class != ContentClass::Imported
+                && progress.tracks.iter().any(|row| row.track == self.track);
+        }
         self.word_pairs.is_none()
             || (self.track == Track::Words
                 && matches!(
@@ -178,9 +215,16 @@ impl ObservationChunk {
         let bad = || invalid("malformed observation chunk");
         let value: Value = serde_json::from_slice(bytes).map_err(|_json| bad())?;
         let number = |v: &Value| v.as_u64().ok_or_else(bad);
-        let pairs = match value.get("encoding").map(number).transpose()? {
-            Some(TOTALS) => None,
-            Some(WORD_PAIRS) => Some(WordPairs::decode(value.get("word_pairs").ok_or_else(bad)?)?),
+        let (words_delta, code_delta) = match value.get("encoding").map(number).transpose()? {
+            Some(TOTALS) => (None, None),
+            Some(WORD_PAIRS) => (
+                Some(WordPairs::decode(value.get("word_pairs").ok_or_else(bad)?)?),
+                None,
+            ),
+            Some(CODE_PAIRS) => (
+                None,
+                Some(CodePairs::decode(value.get("code_pairs").ok_or_else(bad)?)?),
+            ),
             None | Some(_) => return Err(invalid("unknown observation chunk encoding")),
         };
         let track = value
@@ -243,10 +287,16 @@ impl ObservationChunk {
             passages,
             reinforced: value.get("reinforced").ok_or_else(bad).and_then(number)?,
             word_pairs: None,
+            code_pairs: None,
         };
-        let chunk = match pairs {
-            Some(pairs) => chunk.with_word_pairs(pairs)?,
-            None => chunk,
+        let chunk = if let Some(pairs) = words_delta {
+            chunk.with_word_pairs(pairs)?
+        } else if let Some(pairs) = code_delta {
+            chunk.with_code_pairs(pairs)?
+        } else if matches!(track.partition(), crate::code::Partition::Code(_)) {
+            return Err(invalid("totals-only programming chunk"));
+        } else {
+            chunk
         };
         if chunk.encode()? != bytes {
             return Err(invalid("non-canonical observation chunk"));

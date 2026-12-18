@@ -294,12 +294,7 @@ impl Engine {
                             active_us: active.as_us(),
                             segment,
                         };
-                        if cadence_core::code::contributes(
-                            track.partition(),
-                            cadence_core::code::Partition::Ordinary,
-                        ) {
-                            self.learning.first_attempt(target, key, lane)?;
-                        }
+                        self.learning.first_attempt(target, key, lane)?;
                     }
                     Applied::Content { .. } | Applied::Deleted | Applied::DeletedNothing => {
                         self.learning.edit_timing()
@@ -441,8 +436,10 @@ pub(super) const fn track_kind(kind: ExerciseKind) -> Track {
         ExerciseKind::Numpad => Track::Numpad,
         ExerciseKind::Prose => Track::Prose,
         ExerciseKind::Probe => Track::Benchmark,
-        ExerciseKind::Programming(cadence_core::code::Language::Rust, _) => Track::CodeRust,
-        ExerciseKind::Programming(cadence_core::code::Language::Shell, _) => Track::CodeShell,
+        ExerciseKind::Programming(revision, ..) => match revision.language {
+            cadence_core::code::Language::Rust => Track::CodeRust,
+            cadence_core::code::Language::Shell => Track::CodeShell,
+        },
     }
 }
 pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {

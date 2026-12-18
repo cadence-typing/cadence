@@ -219,6 +219,40 @@ fn daily_programming_rotates_on_real_completions_only_and_errors_stay_separate()
                 && code.first_correct < code.first_attempted
                 && code.deletions > 0
         );
+        let chunks = store.session_chunks(latest.checkpoint.key.session)?;
+        let mut timed = 0;
+        let mut misses = 0;
+        let mut attempts = 0;
+        for chunk in chunks.iter().filter(|chunk| chunk.track == track) {
+            use cadence_core::chunks::word_pairs::{Exclusion, Outcome};
+            let pairs = chunk.code_pairs().ok_or("missing programming evidence")?;
+            assert!(chunk.skills.is_empty() && chunk.words.is_empty());
+            assert_eq!(
+                pairs.purpose(),
+                cadence_core::chunks::code_pairs::Purpose::Mixed
+            );
+            let bank = cadence_trainer::packs::bank::Bank::shipped(pairs.revision().language)?;
+            assert_eq!(bank.revision(), pairs.revision());
+            assert!(bank.entries().any(|e| e.id.key() == pairs.item().key()
+                && e.role == cadence_core::code::Role::Practice));
+            attempts += pairs.observations().len() + 1;
+            for sample in pairs.observations() {
+                match sample {
+                    Outcome::Timed(gap) => {
+                        assert_eq!(gap.as_us(), 200_000);
+                        timed += 1;
+                    }
+                    Outcome::Excluded(Exclusion::Miss) => misses += 1,
+                    Outcome::Excluded(_) => {}
+                }
+            }
+        }
+        assert!(timed > 0 && misses > 0);
+        // A partially reached final snippet can end after just one unit.
+        assert!(
+            code.first_attempted >= u64::try_from(attempts)?
+                && code.first_attempted <= u64::try_from(attempts + 1)?
+        );
         let learning = latest.learning.as_ref().ok_or("no learning")?;
         assert!(learning.skills.values().all(|skill| skill.errors == 0));
         assert!(learning.pace.iter().all(|pace| pace.track != track));
