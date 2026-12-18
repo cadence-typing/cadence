@@ -350,6 +350,41 @@
         "WorkerResults-no-pending.cfg": "c4278336d4c15448e79303981be07b09bac30aeadc853483ea62900e7651f3cc",
         "WorkerResults-drop-full-slot.cfg": "5a8934df1e93a5599152e08d28f2161fdd506fb002a257aabfbef17a0b1f4e69"
       }
+    },
+    {
+      "module": "CodeRetirement",
+      "status": "design-probe",
+      "invariants": [
+        "AtMostOneDisplay",
+        "DisplayAfterCommit",
+        "FreshFailure",
+        "FreshSuccess",
+        "OneOwner",
+        "RetirementPersists",
+        "TypeOK"
+      ],
+      "properties": [],
+      "mutants": [
+        "CodeRetirement-duplicate-grant.cfg violates OneOwner",
+        "CodeRetirement-early-ack.cfg violates DisplayAfterCommit",
+        "CodeRetirement-replay.cfg violates AtMostOneDisplay",
+        "CodeRetirement-restart.cfg violates RetirementPersists",
+        "CodeRetirement-stale-failure.cfg violates FreshFailure",
+        "CodeRetirement-stale-success.cfg violates FreshSuccess"
+      ],
+      "production_symbols": [],
+      "runtime_tests": [],
+      "constants": "Owners = {1, 2, 3} AfterCommit = TRUE UniqueOwner = TRUE MatchSuccess = TRUE MatchFailure = TRUE ConsumePermit = TRUE RecoverRetirement = TRUE",
+      "sha256": {
+        "CodeRetirement.tla": "8810351460584f63f8e89669c399eb835391df581e0f7b67224854b7f9b3dc67",
+        "CodeRetirement.cfg": "801c48bea60ee34ec4d0f0493004a3759536a1e0ac2ecc0df752e37fe1ff801b",
+        "CodeRetirement-early-ack.cfg": "e5b5e43bf56c928d58eb509fac55d4947520e4c69ae495e4927ef500f8bd8a71",
+        "CodeRetirement-duplicate-grant.cfg": "2add95158b8bb2419ab35386c4d90dbbc06d232a3fc93e2f2edd8b993c21c69e",
+        "CodeRetirement-stale-success.cfg": "c207a577d2e68d30a87c79f08d6fcf8f843122b0e92390b11728d0d30c62b472",
+        "CodeRetirement-stale-failure.cfg": "057dbb2cfbd39cf38b9a221a2730dce887cbf8531f92029706934d9ef8367a4e",
+        "CodeRetirement-replay.cfg": "9303bc8f033c7d2cb74fbc291d9e472eb254e54c079a37b6d3fbfee422687494",
+        "CodeRetirement-restart.cfg": "e576e0fd29ff1e130643ed2720e9a2d71fe92241e45a800cf446c1ec0399c66e"
+      }
     }
   ]
 }

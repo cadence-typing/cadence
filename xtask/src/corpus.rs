@@ -253,6 +253,9 @@ pub fn check() -> Result<(), String> {
     }
 
     // Licence notice present.
+    // Inspect decoded coaching banks and the cross-role coverage report.
+    // Never pass a snippet to the interpreter as code.
+    crate::run("python3", &["tools/corpus/check_code.py"])?;
     if !root.join("corpus/NOTICE").is_file() {
         return Err("corpus/NOTICE missing (licence attribution is mandatory)".to_string());
     }

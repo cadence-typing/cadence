@@ -1,5 +1,6 @@
 /target
 /corpus-work
+__pycache__/
 /docker/target
 *.log
 .DS_Store
