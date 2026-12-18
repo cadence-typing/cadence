@@ -71,7 +71,13 @@ Partition completed live sessions by the same measurement, direction and word co
 
 Only replace a target word in the policy’s named `target_maximum_band` with another word in that same band. This preserves a lowered-pace core allocation and gives both checks the same fixed familiarity band; the shipped v5 band is common. When there is no suitable slot or no fresh word, do not loosen the match. An extended lesson history is rebuilt from the actual marked opportunities, never from a proposed plan.
 
+### Opt-in interaction (#113)
+
+`c` on Today or Progress opens the same read-only pair report. Escape goes back without altering the plan. Only a report with prepared teaching or check material offers Enter to practise in the daily routine; otherwise explain what is missing. Enter on Today itself always starts ordinary practice. The reducer owns this choice. Build the alternative words list once before input, keeping the ordinary one. Exchange the lists on explicit acceptance only. When the proved cycle reports the first wrap, restore the ordinary list; the wrap must not reissue a labelled check. No lesson slot, matching or timing calculation in a widget. Both key and action delivery use the same command table.
+
 ## Decision log
+
+2026-12-18 — Accepted the #113 report interaction and one-pass presentation. Reuse the existing practice start and cycle; this is command routing and presentation, not a new lesson selection rule. Show the clean denominator independently of attempts, including zero.
 
 2026-12-18 — Accepted the #113 matched-lesson adapter. Use distinct reserved-role membership for exposure, not a raw event archive. Session order and compatible word identities are tested host facts for `stage`, `slot` and `verdict`; `verdict` alone decides comparative credit.
 
