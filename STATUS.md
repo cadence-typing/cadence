@@ -13,7 +13,7 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 
 | Tracking | Implementation and evidence |
 |---|---|
-| #107, #111 | `crates/kernel/src/transition.rs`: first-encounter observations, eligibility, exact excess, stable selection and later checks. `crates/kernel/tests/transition.rs`: six boundary tests. `Proofs/Transition.lean`: five exact and totality pairs, twelve new source mutants. **Pending** full proof receipt. No engine, history or planner caller yet; #112 and #113 remain open. Public exit: #127. |
+| #107, #111 | `crates/kernel/src/transition.rs`: first-encounter observations, eligibility, exact excess, stable selection and later checks. `crates/kernel/tests/transition.rs`: six boundary tests. `Proofs/Transition.lean`: five exact and totality pairs, twelve new source mutants. Full pinned gate on `1b98890`: 85/85 claims proved, 171 mutants killed, Tauten and verify passed. No engine, history or planner caller yet; #112 and #113 remain open. Public exit: #127. |
 | #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Design only. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
 
 ## rc.3 · 2026-12-18
