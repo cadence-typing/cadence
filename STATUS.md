@@ -16,6 +16,11 @@ unchanged in `docs/01-*` through `docs/10-*` and `MANIFEST.sha256`.
 | #107, #111 | `crates/kernel/src/transition.rs`: first-encounter observations, eligibility, exact excess, stable selection and later checks. `crates/kernel/tests/transition.rs`: six boundary tests. `Proofs/Transition.lean`: five exact and totality pairs, twelve new source mutants. **Pending** full proof receipt. No engine, history or planner caller yet; #112 and #113 remain open. Public exit: #127. |
 | #108, #124 | [Daily programming amendment](docs/rfcs/2026-12-16-adaptive-code-practice.md): two minutes within fifteen, separate accuracy and history. Design only. Public exits: #128 (Rust and shell), #129 (Python, TypeScript and progress). |
 
+## Upcoming code banks · not a shipped mode
+
+- #114: `corpus/coach-*-v1.tsv` holds 86 practice and 250 reserved snippets for Rust and shell. [Coverage](corpus/coach-coverage-v1.tsv) counts distinct IDs and decoded opportunities separately; each of twelve declared pairs has at least one context with 20 matched IDs per reserved role. Counts overlap between targets; the available stock shrinks with use. Undeclared pairs are unavailable for checks. Shapes and bands are screening tools, not a claim of equal difficulty.
+- `./ci gate corpus` runs `tools/corpus/check_code.py`; `tools/test_code_corpus.py` exercises mutations of real data and fixtures. The two plain pack files are unchanged. No runtime selection, freshness or learning claim: #115, #116 and #124 still required before #128.
+
 ## rc.3 · 2026-12-18
 
 [Release tracker #123](https://github.com/cadence-typing/cadence/issues/123) records the candidate and publication checks. The following evidence is for the changes since rc.2, not stable-release qualification. No change to schema 7 or trainer policy v5.
