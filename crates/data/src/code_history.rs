@@ -7,6 +7,60 @@ use cadence_core::code_history::{History, Query};
 use cadence_core::progress::Evidence;
 use cadence_core::{CoreError, SessionId};
 
+/// Startup dependencies; resolve alternate against the same durable read.
+#[derive(Default)]
+pub struct Queries {
+    /// Ordinary daily word history, when applicable.
+    pub words: Option<cadence_core::word_window::WordQuery>,
+    /// Optional programming projection, already bound to layout and policy.
+    pub programming: Option<Programming>,
+}
+
+/// No files or trainer dependency in the store. Catalogs are startup inputs.
+pub enum Programming {
+    /// A fixed language in daily or pack mode.
+    Fixed(Query),
+    /// Daily rotation needs both possible catalog identities before opening.
+    Alternate {
+        /// Rust catalog.
+        rust: Query,
+        /// Shell catalog.
+        shell: Query,
+    },
+}
+impl crate::StoreBootstrap {
+    /// Resolve the language on the writer before returning startup evidence.
+    /// # Errors
+    /// Refuses a catalog mismatch or any partial history read.
+    pub fn with_queries(self, store: &ProgressStore, queries: Queries) -> Result<Self, StoreError> {
+        use cadence_core::code::{Language, Setting, language};
+        let mut startup = self.with_words(store, queries.words)?;
+        startup.code = match queries.programming {
+            None => None,
+            Some(Programming::Fixed(query)) => Some(store.code_history(query)?),
+            Some(Programming::Alternate { rust, shell }) => {
+                let selected = language(Setting::Alternate, startup.prior_language);
+                let query = match selected {
+                    Some(Language::Rust) => rust,
+                    Some(Language::Shell) => shell,
+                    None => {
+                        return Err(StoreError::InvalidCheckpoint(
+                            "missing rotating language".into(),
+                        ));
+                    }
+                };
+                if query.mode != Mode::Daily || Some(query.revision.language) != selected {
+                    return Err(StoreError::InvalidCheckpoint(
+                        "wrong rotating catalog".into(),
+                    ));
+                }
+                Some(store.code_history(query)?)
+            }
+        };
+        Ok(startup)
+    }
+}
+
 impl ProgressStore {
     /// Stream the most recent matching track receipts in durable order. A
     /// live interruption ages this language without contributing attempts.

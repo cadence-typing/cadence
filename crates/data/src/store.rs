@@ -39,6 +39,8 @@ pub struct StoreBootstrap {
     pub(crate) word_sources: crate::word_history::WordSources,
     /// Only daily practice requests the separately scoped word projection.
     pub words: Option<cadence_core::word_window::WordHistory>,
+    /// Optional programming projection for this exact mode and bank.
+    pub code: Option<cadence_core::code_history::History>,
     /// Shown probes, the last comparable strata and sessions since a probe.
     pub probes: ProbeHistory,
     /// Recent compatible daily blocks, excluding packs before windowing.
@@ -376,6 +378,7 @@ impl ProgressStore {
             history,
             learner,
             words: None,
+            code: None,
             word_sources: crate::word_history::WordSources {
                 keys: word_sources,
                 capacity: learner_window,

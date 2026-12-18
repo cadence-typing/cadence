@@ -170,7 +170,7 @@ fn start(
     let basis = session::practice_basis(options, Some(options.layout));
     let startup = store
         .bootstrap_for(policy.learning.history_window(), basis)?
-        .with_words(&store, material.word_query(options, policy, basis.layout)?)?;
+        .with_queries(&store, material.queries(options, policy, basis.layout)?)?;
     let engine = material
         .build_engine(options, policy, &startup, day)?
         .with_layout(options.layout, session::content_class(options));

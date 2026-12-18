@@ -6,6 +6,7 @@ mod import;
 #[cfg(feature = "perf")]
 mod perf;
 mod practice;
+mod programming;
 #[cfg(test)]
 #[expect(
     clippy::arithmetic_side_effects,

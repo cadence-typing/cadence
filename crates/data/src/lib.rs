@@ -9,6 +9,7 @@
 mod chunk_rows;
 pub use chunk_rows::Watermark;
 mod code_history;
+pub use code_history::{Programming, Queries};
 mod daily;
 mod error;
 mod faults;

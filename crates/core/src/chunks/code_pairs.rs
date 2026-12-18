@@ -32,6 +32,8 @@ pub struct Revision {
 pub enum Purpose {
     /// Unselected mixed sample.
     Mixed,
+    /// Deliberately unrelated example during a lesson, not mixed evidence.
+    Contrast,
     /// Teaching example, never a check.
     Drill(Pair),
     /// Reserved before-practice material.
@@ -45,6 +47,7 @@ impl Purpose {
         let bytes = |pair: Pair| Some([pair.first, pair.second]);
         match self {
             Self::Mixed => ("mixed", None),
+            Self::Contrast => ("contrast", None),
             Self::Drill(pair) => ("drill", bytes(pair)),
             Self::Baseline(pair) => ("baseline", bytes(pair)),
             Self::FollowUp(pair) => ("follow-up", bytes(pair)),
@@ -57,6 +60,7 @@ impl Purpose {
         let direction = units.map(|[first, second]| Pair { first, second });
         match (role, direction) {
             ("mixed", None) => Ok(Self::Mixed),
+            ("contrast", None) => Ok(Self::Contrast),
             ("drill", Some(pair)) => Ok(Self::Drill(pair)),
             ("baseline", Some(pair)) => Ok(Self::Baseline(pair)),
             ("follow-up", Some(pair)) => Ok(Self::FollowUp(pair)),

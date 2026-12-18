@@ -96,7 +96,7 @@ impl SaveWorker {
         profile: Option<PathBuf>,
         learner_window: usize,
         basis: cadence_core::comparison::PracticeBasis,
-        words: Option<cadence_core::word_window::WordQuery>,
+        queries: cadence_data::Queries,
         audit: Vec<(&'static str, String)>,
     ) -> Result<(Self, StoreBootstrap), WriterError> {
         let (requests, incoming) =
@@ -110,7 +110,7 @@ impl SaveWorker {
                 writer_loop(
                     profile,
                     learner_window,
-                    (basis, words, audit),
+                    (basis, queries, audit),
                     incoming,
                     (outgoing, answers),
                     startup,
@@ -301,9 +301,9 @@ fn slow_save_fault() -> Option<(u64, std::time::Duration)> {
 fn writer_loop(
     profile: Option<PathBuf>,
     learner_window: usize,
-    (basis, words, audit): (
+    (basis, queries, audit): (
         cadence_core::comparison::PracticeBasis,
-        Option<cadence_core::word_window::WordQuery>,
+        cadence_data::Queries,
         Vec<(&'static str, String)>,
     ),
     requests: Receiver<Request>,
@@ -322,7 +322,7 @@ fn writer_loop(
         store.audit_settings(next, &audit)?;
         let bootstrap = store
             .bootstrap_for(learner_window, basis)?
-            .with_words(&store, words)?;
+            .with_queries(&store, queries)?;
         Ok((store, bootstrap))
     });
     let mut store = match opened {

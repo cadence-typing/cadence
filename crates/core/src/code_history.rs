@@ -236,13 +236,16 @@ impl History {
             .ok_or_else(|| invalid("unknown current-bank ID"))?;
         let purpose = rows.purpose();
         let (role, target) = match purpose {
-            Purpose::Mixed => (Role::Practice, None),
+            Purpose::Mixed | Purpose::Contrast => (Role::Practice, None),
             Purpose::Drill(pair) => (Role::Practice, Some(pair)),
             Purpose::Baseline(pair) => (Role::Baseline, Some(pair)),
             Purpose::FollowUp(pair) => (Role::FollowUp, Some(pair)),
         };
         if role != entry.role || rows.last() != entry.last {
             return Err(invalid("wrong snippet length or role"));
+        }
+        if purpose == Purpose::Contrast {
+            return Ok(());
         }
         if role != Role::Practice && !self.checks.insert(id) {
             return Err(invalid("repeated reserved identity"));

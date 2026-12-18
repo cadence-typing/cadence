@@ -67,8 +67,10 @@ impl CheckScope {
 }
 
 /// An eligible metadata record. No API exposes its text.
-pub struct Proposal<'a> {
-    bank: &'a Bank,
+pub struct Proposal {
+    revision: Revision,
+    // Opaque until release. No payload-bearing Debug or Clone on this capability.
+    sealed: Box<str>,
     scope: CheckScope,
     selected: Metadata,
     selection: Selection,
@@ -115,7 +117,7 @@ impl Bank {
         scope: CheckScope,
         id: SnippetId,
         retired: &BTreeSet<SnippetId>,
-    ) -> Result<Proposal<'_>, BankError> {
+    ) -> Result<Proposal, BankError> {
         if scope.mode == Mode::Track || scope.pack != self.revision.pack {
             return Err(BankError::Binding);
         }
@@ -129,7 +131,14 @@ impl Bank {
             check: scope.digest(self.revision),
         };
         Ok(Proposal {
-            bank: self,
+            revision: self.revision,
+            sealed: self
+                .items
+                .get(&id)
+                .ok_or(BankError::Binding)?
+                .decoded
+                .as_str()
+                .into(),
             scope,
             selected,
             selection,
@@ -137,7 +146,7 @@ impl Bank {
     }
 }
 
-impl<'a> Proposal<'a> {
+impl Proposal {
     /// Metadata passed to the pure allocation reducer.
     #[must_use]
     pub const fn selection(&self) -> &Selection {
@@ -148,7 +157,7 @@ impl<'a> Proposal<'a> {
     ///
     /// # Errors
     /// A mismatched item, bank revision or check identity.
-    pub fn bind(self, request: Request) -> Result<PendingCheck<'a>, BankError> {
+    pub fn bind(self, request: Request) -> Result<PendingCheck, BankError> {
         if request.item != self.selection.item
             || request.bank != self.selection.bank
             || request.check != self.selection.check
@@ -163,12 +172,30 @@ impl<'a> Proposal<'a> {
 }
 
 /// No cloning or debug rendering of the bank or pending payload.
-pub struct PendingCheck<'a> {
-    proposal: Proposal<'a>,
+pub struct PendingCheck {
+    proposal: Proposal,
     request: Request,
 }
 
-impl PendingCheck<'_> {
+impl PendingCheck {
+    /// Release one exercise with the actual material and stage identity.
+    /// # Errors
+    /// Reject any owner mismatch or an invalid non-check role.
+    pub fn exercise(self, permit: Permit) -> Result<crate::PlannedExercise, BankError> {
+        use cadence_core::{chunks::code_pairs::Purpose, code::Role};
+        let selected = self.proposal.selected;
+        let revision = self.proposal.revision;
+        let target = self.proposal.scope.target.pair;
+        let purpose = match selected.role {
+            Role::Baseline => Purpose::Baseline(target),
+            Role::FollowUp => Purpose::FollowUp(target),
+            Role::Practice => return Err(BankError::Role),
+        };
+        Ok(crate::PlannedExercise::plain(
+            self.release(permit)?,
+            crate::ExerciseKind::Programming(revision, selected.id, purpose),
+        ))
+    }
     /// Only this owner can release the prompt.
     #[must_use]
     pub const fn owner(&self) -> &Request {
@@ -181,17 +208,13 @@ impl PendingCheck<'_> {
     /// # Errors
     /// Refuse foreign permits and mismatched material without echoing text.
     pub fn release(self, permit: Permit) -> Result<Vec<TrainingChar>, BankError> {
-        let bank = self.proposal.bank;
-        if permit.owner() != &self.request || self.request.bank != bank.revision.reserved {
+        if permit.owner() != &self.request || self.request.bank != self.proposal.revision.reserved {
             return Err(BankError::Binding);
         }
-        let item = bank
-            .items
-            .get(&self.proposal.selected.id)
-            .ok_or(BankError::Binding)?;
-        if item.metadata.id.key() != self.request.item.key() {
+        if self.proposal.selected.id.key() != self.request.item.key() {
             return Err(BankError::Binding);
         }
-        units(&item.decoded, self.proposal.scope.layout).map_err(|_alphabet| BankError::Payload)
+        units(&self.proposal.sealed, self.proposal.scope.layout)
+            .map_err(|_alphabet| BankError::Payload)
     }
 }

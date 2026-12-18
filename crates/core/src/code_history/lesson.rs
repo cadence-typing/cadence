@@ -58,7 +58,7 @@ pub struct Lesson {
 impl Lesson {
     pub(super) fn append(&mut self, purpose: Purpose, sample: Sample) -> Result<(), CoreError> {
         let side = match purpose {
-            Purpose::Mixed => return Err(invalid("mixed lesson")),
+            Purpose::Mixed | Purpose::Contrast => return Err(invalid("non-target lesson")),
             Purpose::Drill(_) => &mut self.drill,
             Purpose::Baseline(_) => &mut self.baseline,
             Purpose::FollowUp(_) => &mut self.follow_up,

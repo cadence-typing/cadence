@@ -20,7 +20,7 @@ fn writer(profile: &std::path::Path) -> TestResult<(SaveWorker, Run, BTreeSet<It
         Some(profile.to_owned()),
         1,
         Default::default(),
-        None,
+        Default::default(),
         vec![],
     )?;
     let Checks::Ready { run, retired } = worker.open_checks(startup.next_session)? else {
@@ -65,7 +65,7 @@ fn scope(bank: &Bank) -> TestResult<CheckScope> {
     })
 }
 
-fn first(bank: &Bank, scope: CheckScope) -> TestResult<Proposal<'_>> {
+fn first(bank: &Bank, scope: CheckScope) -> TestResult<Proposal> {
     let retired = BTreeSet::new();
     let selected = bank
         .check_candidates(scope.target, scope.stage, scope.today, &retired)
@@ -74,7 +74,7 @@ fn first(bank: &Bank, scope: CheckScope) -> TestResult<Proposal<'_>> {
     Ok(bank.propose(scope, selected.id, &retired)?)
 }
 
-fn issue(stream: &mut Stream, proposal: &Proposal<'_>) -> TestResult<Request> {
+fn issue(stream: &mut Stream, proposal: &Proposal) -> TestResult<Request> {
     let Command::Retire(owner) = stream.step(Input::Begin(proposal.selection().clone()))? else {
         return Err("no command".into());
     };

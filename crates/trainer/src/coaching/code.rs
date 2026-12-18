@@ -1,5 +1,6 @@
 //! Resolve the strongest supported direction using only mixed samples.
 //! Targeted repeats and matched reserved material have independent windows.
+mod material;
 use super::{Reason, lesson::check, measurement};
 use crate::TrainerPolicy;
 use cadence_core::code_history::{Direction, History};
@@ -7,6 +8,7 @@ use cadence_core::word_window::{
     Distribution, Focus, Signal, Stage, Target, Verdict, prefer, signal, stage,
 };
 use cadence_core::{CoreError, UtcDay};
+pub use material::{Activity, Agenda, Authority, prepare};
 
 /// Measurements at the start of one session, not an estimate of learning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
