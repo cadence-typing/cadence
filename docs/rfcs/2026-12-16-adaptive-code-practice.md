@@ -17,7 +17,7 @@ blocked_on: [https://github.com/cadence-typing/cadence/issues/112]
 
 ## Proof obligations first
 
-No score or clock change. Require totality and these exact Lean theorems over extracted `cadence_kernel::code_coach` before wiring. Reuse [transition claims](2026-12-16-personal-transition-coaching.md) including the accuracy guard and negative control. All new obligations are pending.
+No score or clock change. Require totality and these exact Lean theorems over extracted `cadence_kernel::code_coach` before wiring. Reuse [transition claims](2026-12-16-personal-transition-coaching.md) including the accuracy guard and negative control. The five local kernel claims below are proved on `c278e6f` (13 new source mutants killed); the adapters and end-to-end protocol are separate obligations.
 
 | Entry → intended caller | Exact theorem | Mutant that must fail |
 |---|---|---|
@@ -31,7 +31,7 @@ Model request → commit → acknowledgement → display in TLC, map each action
 
 ## Daily phase amendment — [#124](https://github.com/cadence-typing/cadence/issues/124)
 
-Before wiring, require totality and the following exact theorems over extracted `cadence_kernel::daily_code`, axiom audit and calibrated source mutants. These are pending, not covered by the standalone claims.
+Before wiring, require totality and the following exact theorems over extracted `cadence_kernel::daily_code`, axiom audit and calibrated source mutants. These are four separate proved kernel claims on `c278e6f` (10 new mutants killed). They do not certify application wiring.
 
 | Entry → intended caller | Exact Lean theorem | Mutant that must fail |
 |---|---|---|
