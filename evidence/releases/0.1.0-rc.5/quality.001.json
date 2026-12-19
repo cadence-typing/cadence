@@ -1,0 +1,35 @@
+{
+  "candidate": "cand-7c90953732333c068823f60561eb517b",
+  "gate": "quality",
+  "attempt": 1,
+  "argv": [
+    "cargo",
+    "run",
+    "--locked",
+    "-p",
+    "xtask",
+    "--",
+    "gate",
+    "quality"
+  ],
+  "recipe_sha256": "2b771f8b39cea24b12d21f00d5bca670928495b4ae765aa0ac7ae138c377a816",
+  "inputs": {
+    "commit": "84531c68e8a4c6b0f1f28eaae9d67c9e8f768799",
+    "image": "sha256:19d7c9fa55106d862fb1ac5ad1817562ae6789322915687bd714f8c6b838c380",
+    "lock_sha256": "7aa275c63f39c3649c78ba0c4fb24ab51618efb009c218f8d5ba89f28db8d0bf",
+    "toolchain": "1.97.1",
+    "tree": "1e24eae7a2f4df64fd7827c5289105a4872be8d5"
+  },
+  "environment": {
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "container": "true",
+    "kernel": "Linux 6.18.58.1-microsoft-standard-WSL2",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)"
+  },
+  "started": 1797641482,
+  "ended": 1797641713,
+  "outcome": "failed",
+  "note": null,
+  "log": "/cache/candidates/cand-7c90953732333c068823f60561eb517b/logs/quality.001.log",
+  "log_sha256": "da6bfaccfb0e4da2ddf082ba07950ff6d8388827c4ef8d1202ddcb4c17d58c93"
+}
