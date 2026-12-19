@@ -1,0 +1,9 @@
+schema 9: live Rust and shell sessions backed up
+schema 10: unchanged sessions, digests, chains and ledger
+rust live mixed transitions: 12
+shell live mixed transitions: 12
+python live mixed transitions: 12
+typescript live mixed transitions: 12
+schema 9 reader refused schema 10 without modifying history
+schema 9 backup restored under schema 10: no fresh checks
+previous file protected; rollback and re-upgrade retained the restore restriction
