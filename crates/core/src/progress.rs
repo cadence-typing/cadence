@@ -28,8 +28,33 @@ pub enum Track {
     /// A transfer probe on unseen text (schema 5, #64). Kept out of the
     /// session headline like the review.
     Benchmark,
+    /// Authored Rust samples (schema 9). Never the plain pack.
+    CodeRust,
+    /// Authored shell samples (schema 9). Never the plain pack.
+    CodeShell,
 }
 impl Track {
+    /// Seven historical tracks plus a single programming language in any
+    /// one session. Schema 9 has two possible names for that last slot.
+    pub const SESSION_CAPACITY: usize = 8;
+
+    /// The code slice has a separate language-specific partition. Whether
+    /// this is standalone or integrated comes from the session class.
+    #[must_use]
+    pub const fn partition(self) -> crate::code::Partition {
+        use crate::code::{Language, Partition};
+        match self {
+            Self::CodeRust => Partition::Code(Language::Rust),
+            Self::CodeShell => Partition::Code(Language::Shell),
+            Self::WarmUp
+            | Self::Words
+            | Self::NumberRow
+            | Self::Numpad
+            | Self::Prose
+            | Self::Review
+            | Self::Benchmark => Partition::Ordinary,
+        }
+    }
     /// Stable byte in the checkpoint digest (declaration order of the v1
     /// encoding; never reuse a value).
     #[must_use]
@@ -42,6 +67,8 @@ impl Track {
             Self::Prose => 4,
             Self::Review => 5,
             Self::Benchmark => 6,
+            Self::CodeRust => 7,
+            Self::CodeShell => 8,
         }
     }
 
@@ -57,6 +84,8 @@ impl Track {
             Self::Prose => "prose",
             Self::Review => "review",
             Self::Benchmark => "benchmark",
+            Self::CodeRust => "code_rust",
+            Self::CodeShell => "code_shell",
         }
     }
 
@@ -71,6 +100,8 @@ impl Track {
             Self::Prose,
             Self::Review,
             Self::Benchmark,
+            Self::CodeRust,
+            Self::CodeShell,
         ]
         .into_iter()
         .find(|track| track.key() == key)
@@ -87,15 +118,18 @@ impl Track {
             Self::Prose => "prose",
             Self::Review => "review",
             Self::Benchmark => "transfer probe",
+            Self::CodeRust => "Rust",
+            Self::CodeShell => "shell",
         }
     }
 
     /// Whether the track's figures enter the session headline and
-    /// like-for-like comparisons: the closing review and the transfer probe
-    /// do not (#60, #64).
+    /// like-for-like comparisons: review, transfer probes and independent
+    /// programming tracks do not (#60, #64, #124).
     #[must_use]
-    pub const fn in_headline(self) -> bool {
-        !matches!(self, Self::Review | Self::Benchmark)
+    pub fn in_headline(self) -> bool {
+        crate::code::contributes(self.partition(), crate::code::Partition::Ordinary)
+            && !matches!(self, Self::Review | Self::Benchmark)
     }
 }
 /// What kind of content a session practised (#77): only sessions of the
@@ -309,7 +343,7 @@ impl SessionProgress {
         if [&self.profile, &self.policy_digest, &self.corpus_digest]
             .iter()
             .any(|s| s.is_empty() || s.len() > 256 || s.chars().any(char::is_control))
-            || self.tracks.len() > 7
+            || self.tracks.len() > Track::SESSION_CAPACITY
             || self
                 .utc_offset_minutes
                 .is_some_and(|m| m.unsigned_abs() > 18 * 60)
@@ -318,7 +352,13 @@ impl SessionProgress {
             return Err(invalid());
         }
         let mut active = 0_u64;
+        let mut programming = None;
         for (index, t) in self.tracks.iter().enumerate() {
+            if let crate::code::Partition::Code(language) = t.track.partition()
+                && programming.replace(language).is_some()
+            {
+                return Err(invalid());
+            }
             if self
                 .tracks
                 .iter()

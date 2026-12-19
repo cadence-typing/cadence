@@ -180,19 +180,38 @@ impl ContentDigest {
         &self.0
     }
 
+    /// Read a canonical full SHA-256 identity, never a prefix.
+    ///
+    /// # Errors
+    /// Refuse a non-lowercase, malformed or incomplete identity.
+    pub fn parse_hex(hex: &str) -> Result<Self, CoreError> {
+        let bad = || CoreError::InvalidIdentity {
+            kind: "SHA-256",
+            reason: "expected 64 lowercase hex digits",
+        };
+        if hex.len() != 64 || !hex.bytes().all(|b| matches!(b,b'0'..=b'9'|b'a'..=b'f')) {
+            return Err(bad());
+        }
+        let mut bytes = [0; 32];
+        for (byte, pair) in bytes.iter_mut().zip(hex.as_bytes().as_chunks::<2>().0) {
+            let text = core::str::from_utf8(pair).map_err(|_encoding| bad())?;
+            *byte = u8::from_str_radix(text, 16).map_err(|_digit| bad())?;
+        }
+        Ok(Self(bytes))
+    }
+
     /// Lowercase hexadecimal rendering (stable across builds).
     pub fn to_hex(self) -> String {
-        let mut out = String::with_capacity(64);
-        for byte in self.0 {
-            out.push_str(&format!("{byte:02x}"));
-        }
-        out
+        self.to_string()
     }
 }
 
 impl fmt::Display for ContentDigest {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.to_hex())
+        for byte in self.0 {
+            write!(f, "{byte:02x}")?;
+        }
+        Ok(())
     }
 }
 

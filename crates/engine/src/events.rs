@@ -65,6 +65,8 @@ pub enum EventKind {
     },
     /// Terminal acknowledgement, matched against the entire pending key.
     SaveResult(cadence_core::progress::SaveResult),
+    /// Exact reply to the one outstanding programming request.
+    Retirement(crate::programming::Receipt),
     /// A paste was refused; practice pauses and nothing is inserted.
     PasteRejected,
     /// The terminal lost focus; practice pauses.

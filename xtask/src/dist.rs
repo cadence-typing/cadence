@@ -270,8 +270,12 @@ fn config_example() -> String {
          # Copy to ~/.config/cadence/config.toml (or $XDG_CONFIG_HOME/cadence/)\n\
          # and keep only what you change; `cadence config check` validates it.\n",
     );
+    // Navigation order is not TOML table order. A table can be declared
+    // only once, even when two of its keys are far apart in Settings.
+    let mut keys = KEYS.to_vec();
+    keys.sort_by_key(|key| key.name.split_once('.').map(|(table, _)| table));
     let mut section = "";
-    for key in KEYS {
+    for key in keys {
         let Some((table, name)) = key.name.split_once('.') else {
             continue;
         };

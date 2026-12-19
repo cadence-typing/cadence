@@ -64,6 +64,10 @@ pub(super) fn paint(
                 }
             });
             let note = match metrics.speed_unit {
+                RateUnit::WordsPerMinute if view.daily_programming.is_some() => {
+                    "WPM · excludes code"
+                }
+                RateUnit::WordsPerMinute if view.programming.is_some() => "WPM · code only",
                 RateUnit::WordsPerMinute => "WPM · typing tracks",
                 RateUnit::DigitsPerMinute => "Keypad digits / min",
             };

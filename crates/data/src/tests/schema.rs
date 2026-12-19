@@ -160,6 +160,9 @@ fn populated_schema_three_migrates_intact() -> TestResult {
         }
         let history = store.session_history()?;
         // Turn the file back into its schema-3 layout.
+        store
+            .connection
+            .execute_batch(crate::schema::REMOVE_RETIREMENTS)?;
         store.connection.execute_batch(
             "DROP TABLE derived_state;
              DROP TABLE observation_chunks;
@@ -237,6 +240,9 @@ fn populated_schema_four_migrates_intact() -> TestResult {
                 statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
             rows.collect::<Result<_, _>>()?
         };
+        store
+            .connection
+            .execute_batch(crate::schema::REMOVE_RETIREMENTS)?;
         store.connection.execute_batch(
             "DROP TABLE derived_state;
              DROP TABLE observation_chunks;
@@ -403,6 +409,9 @@ fn populated_schema_five_migrates_intact() -> TestResult {
             store.apply_checkpoint(checkpoint)?;
         }
         let history = store.session_history()?;
+        store
+            .connection
+            .execute_batch(crate::schema::REMOVE_RETIREMENTS)?;
         store.connection.execute_batch(
             "DROP TABLE derived_state;
              DROP TABLE observation_chunks;

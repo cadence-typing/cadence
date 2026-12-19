@@ -12,6 +12,8 @@ use rand::seq::SliceRandom;
 use crate::plan::{PlanRng, PlannedExercise, SessionPlan};
 use crate::{ExerciseKind, ProbePlan};
 
+pub mod bank;
+
 /// A loaded pack.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pack {
@@ -26,11 +28,12 @@ pub struct Pack {
 }
 
 fn digest(text: &str) -> String {
+    fingerprint(text).to_hex()
+}
+
+fn fingerprint(text: &str) -> cadence_core::ContentDigest {
     use sha2::{Digest, Sha256};
-    Sha256::digest(text.as_bytes())
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    cadence_core::ContentDigest::from_bytes(Sha256::digest(text.as_bytes()).into())
 }
 
 fn units(text: &str, layout: Layout) -> Result<Vec<TrainingChar>, String> {

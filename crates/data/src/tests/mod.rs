@@ -6,6 +6,7 @@ mod config_write;
 mod daily;
 mod disk;
 mod learning;
+mod retirement;
 mod schema;
 mod word_history;
 mod word_pairs;

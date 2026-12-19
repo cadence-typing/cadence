@@ -42,18 +42,25 @@ pub(super) fn paint(
         minimal(buffer, area, "Session review", "Save & exit", view, palette);
         return;
     }
+    let code = super::programming::results(view);
+    let code_rows = u16::try_from(code.len())
+        .unwrap_or(u16::MAX)
+        .min(area.height.saturating_sub(minimum));
+    let minimum = minimum.saturating_add(code_rows);
     let detailed_height = minimum.saturating_add(table_rows);
     let show_table = area.height >= detailed_height;
     let base = if show_table { detailed_height } else { minimum };
     let mut remaining = area.height.saturating_sub(base);
-    let show_slips = reserve(&mut remaining, 1);
+    // Word slips and learning focus do not describe a standalone code score.
+    let code_only = view.programming.is_some() && view.daily_programming.is_none();
+    let show_slips = (!code_only || !view.summary_rate_valid) && reserve(&mut remaining, 1);
     let tile_rows = if reserve(&mut remaining, 1) {
         headlines::ROOMY_ROWS
     } else {
         headlines::COMPACT_ROWS
     };
     let show_active = reserve(&mut remaining, 1);
-    let show_focus = reserve(&mut remaining, 1);
+    let show_focus = !code_only && reserve(&mut remaining, 1);
     let show_goals = !view.learning.goals.is_empty() && reserve(&mut remaining, 1);
     let show_probe = view.review.probe.is_some() && reserve(&mut remaining, 1);
     let gap = u16::from(reserve(&mut remaining, SECTION_GAP_ROWS));
@@ -121,9 +128,16 @@ pub(super) fn paint(
         text(
             buffer,
             take(&mut body, 1),
-            "Resize for per-track details",
+            if view.programming.and_then(|report| report.finding).is_some() {
+                "Median [middle half] · exclusions affect timing only"
+            } else {
+                "Resize for per-track details"
+            },
             style(palette, Role::Muted),
         );
+    }
+    for line in code.into_iter().take(usize::from(code_rows)) {
+        text(buffer, take(&mut body, 1), line, style(palette, Role::Text));
     }
     if show_slips {
         let row = take(&mut body, 1);
@@ -217,7 +231,12 @@ fn slips_line(view: &PreparedView) -> [String; 2] {
         return [line.clone(), line];
     }
     if view.review.slips.is_empty() {
-        let line = "No slips on key pairs this session.".to_string();
+        let line = if view.daily_programming.is_some() {
+            "No slips on ordinary word pairs this session."
+        } else {
+            "No slips on key pairs this session."
+        }
+        .to_string();
         return [line.clone(), line];
     }
     let slips: Vec<String> = view
@@ -369,6 +388,7 @@ fn result_row(buffer: &mut Buffer, area: Rect, row: Row<'_>, palette: Palette) {
     let earlier = baseline.and_then(|b| b.tracks.first());
     let delta = match earlier {
         // Retyping recent misses is easier than first-pass typing (#60).
+        _ if matches!(report.track, Track::CodeRust | Track::CodeShell) => "code only".to_string(),
         _ if !report.track.in_headline() => "not in the headline".to_string(),
         None => "first time".to_string(),
         Some(before) => {
@@ -408,5 +428,6 @@ const fn track_label(track: Track) -> &'static str {
         Track::Prose => "prose",
         Track::Review => "review",
         Track::Benchmark => "probe",
+        Track::CodeRust | Track::CodeShell => track.label(),
     }
 }

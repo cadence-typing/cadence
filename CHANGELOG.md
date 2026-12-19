@@ -2,6 +2,14 @@
 
 User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md); requirement-level evidence lives in [STATUS.md](STATUS.md). Every release so far is an **unsigned development preview** for Linux x86_64 (including WSL2).
 
+## [0.1.0-rc.5] — Two minutes of programming in your daily routine
+
+**Back up before upgrading.** Use RC.4 or your current version to run `cadence backup --output ~/cadence-before-code.sqlite3` before the first RC.5 session. Keep that file. This unsigned preview is for Linux x86_64 and WSL2.
+
+- Opt into Rust, shell or alternating programming from Today → `s` → `programming`. With the keypad on, it takes two minutes **within** the usual fifteen; Today shows the actual time. Choose `off` for the ordinary routine (#124).
+- Try `cadence --pack code-rust --coach --minutes 5` or `--pack code-shell --coach` for a separate session. Mixed samples can lead to a focused drill and fresh before/later checks. Code scores stay separate from ordinary typing. Plain packs are unchanged. Nothing runs (#108, #115, #116).
+- **Before opening a profile with schema 9**, back it up using your previous version. An older binary cannot open the upgraded profile. To downgrade, restore that earlier backup with the older binary. Restoring in schema 9 disables fresh programming checks in that profile because exposures after the backup are unknown. Ordinary and repeatable practice still work.
+
 ## [0.1.0-rc.4] — Practise a pair that trips you up
 
 **Back up before upgrading.** With RC.3 or your current version, run `cadence backup --output ~/cadence-before-pairs.sqlite3` before opening your existing profile with RC.4. Keep the backup. RC.4 migrates to schema 8. Older versions refuse the upgraded profile. To go back, reinstall your previous version and run `cadence restore --from ~/cadence-before-pairs.sqlite3` with it. Practice since that backup will not be in the restored profile.

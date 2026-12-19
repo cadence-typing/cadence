@@ -12,7 +12,11 @@ use cadence_core::{CommitSeq, SessionId};
 use crate::{ProgressStore, StoreError};
 
 /// What each migration added, newest first, as the statements that remove it.
-const DOWNGRADES: [(i64, &str); 4] = [
+const DOWNGRADES: [(i64, &str); 5] = [
+    (
+        crate::schema::RETIREMENT_SCHEMA,
+        crate::schema::REMOVE_RETIREMENTS,
+    ),
     (
         7,
         "DROP TABLE derived_state; DROP TABLE observation_chunks;",

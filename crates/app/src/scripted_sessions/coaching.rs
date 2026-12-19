@@ -126,7 +126,7 @@ fn reopen(
         Some(profile.to_path_buf()),
         policy.learning.history_window(),
         basis,
-        material.word_query(options, policy, basis.layout)?,
+        material.queries(options, policy, basis.layout)?,
         Vec::new(),
     )?;
     writer.finish()?;

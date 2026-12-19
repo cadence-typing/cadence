@@ -159,6 +159,19 @@ impl Serialize for Outcome {
     }
 }
 
+impl Outcome {
+    pub(super) fn decode(result: &Value) -> Result<Self, CoreError> {
+        match result.as_str() {
+            Some(key) => Ok(Self::Excluded(Exclusion::parse(key)?)),
+            None => Ok(Self::Timed(Micros::from_us(
+                result
+                    .as_u64()
+                    .ok_or_else(|| invalid("malformed transition outcome"))?,
+            ))),
+        }
+    }
+}
+
 impl WordPair {
     fn decode(row: &Value) -> Result<Self, CoreError> {
         let bad = || invalid("malformed word transition");
@@ -175,10 +188,7 @@ impl WordPair {
         let unit = |byte: &u8| {
             TrainingChar::new(char::from(*byte), crate::Layout::Us).map_err(|_invalid| bad())
         };
-        let outcome = match result.as_str() {
-            Some(key) => Outcome::Excluded(Exclusion::parse(key)?),
-            None => Outcome::Timed(Micros::from_us(result.as_u64().ok_or_else(bad)?)),
-        };
+        let outcome = Outcome::decode(result)?;
         Ok(Self {
             position: offset(pos)?,
             target: [unit(first)?, unit(second)?],

@@ -154,26 +154,45 @@ impl PairWindow {
     /// # Errors
     /// Inconsistent order-statistic index or a count outside the kernel domain.
     pub fn distribution(&self) -> Result<Distribution, CoreError> {
+        Distribution::from_outcomes(
+            self.samples()
+                .map(|sample| (sample.session, sample.pair.outcome)),
+        )
+    }
+}
+
+impl Distribution {
+    /// Shared after per-direction eviction. A session can contribute attempts
+    /// without contributing any timed gaps, including in a pooled peer group.
+    pub(crate) fn from_outcomes(
+        rows: impl Iterator<Item = (SessionId, Outcome)>,
+    ) -> Result<Self, CoreError> {
         let mut sessions = BTreeSet::new();
         let mut timed_sessions = BTreeSet::new();
-        let mut gaps = Vec::with_capacity(self.0.len());
-        for sample in &self.0 {
-            sessions.insert(sample.session);
-            if let Outcome::Timed(gap) = sample.pair.outcome {
-                timed_sessions.insert(sample.session);
-                gaps.push(gap);
+        let mut gaps = Vec::with_capacity(rows.size_hint().0);
+        let mut attempts = 0_u32;
+        let mut misses = 0_u32;
+        let increment = |n: u32| {
+            n.checked_add(1)
+                .ok_or_else(|| invalid("pair count too wide"))
+        };
+        for (session, outcome) in rows {
+            sessions.insert(session);
+            attempts = increment(attempts)?;
+            match outcome {
+                Outcome::Timed(gap) => {
+                    timed_sessions.insert(session);
+                    gaps.push(gap);
+                }
+                Outcome::Excluded(Exclusion::Miss) => misses = increment(misses)?,
+                Outcome::Excluded(_) => {}
             }
         }
-        let misses = self
-            .0
-            .iter()
-            .filter(|s| s.pair.outcome == Outcome::Excluded(Exclusion::Miss))
-            .count();
-        let count = |n| u32::try_from(n).map_err(|_wide| invalid("word count too wide"));
+        let count = |n| u32::try_from(n).map_err(|_wide| invalid("pair count too wide"));
         Ok(Distribution {
-            attempts: count(self.0.len())?,
+            attempts,
             sessions: count(sessions.len())?,
-            misses: count(misses)?,
+            misses,
             timed: count(gaps.len())?,
             timed_sessions: count(timed_sessions.len())?,
             gaps: quartiles(&mut gaps)?,

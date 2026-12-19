@@ -267,7 +267,7 @@ fn measure(home: &Path, output: &Path, busy: Duration) -> Result<(), Box<dyn Err
         Some(home.to_path_buf()),
         policy.learning.history_window(),
         crate::session::practice_basis(&options, Some(options.layout)),
-        material.word_query(&options, &policy, Some(options.layout))?,
+        material.queries(&options, &policy, Some(options.layout))?,
         Vec::new(),
     )?;
     let day = 20_500;

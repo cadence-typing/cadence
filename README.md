@@ -21,7 +21,7 @@ Cadence is an offline typing trainer. Run `cadence`, press Enter, and it walks y
 
 ## Install
 
-> **Before trying a schema 8 build on an existing profile**, use your previous version to run `cadence backup --output ~/cadence-before-pairs.sqlite3`. Keep that file. Opening the profile migrates it; RC.3 and older refuse the upgraded database. To go back, close Cadence, reinstall the old version and run `cadence restore --from ~/cadence-before-pairs.sqlite3` with that version. The backup predates any new practice.
+> **Before upgrading to RC.5 on an existing profile**, use your current version to run `cadence backup --output ~/cadence-before-code.sqlite3`. Keep that file. RC.5 opens schema 9; RC.4 and older refuse the upgraded database. To go back, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-code.sqlite3` with that version. The backup predates any new practice. If a previous restore left a `.previous` file, archive it safely first; Cadence won't overwrite it.
 
 ```sh
 curl -fsSL https://cadence-typing.github.io/install.sh | sh
@@ -37,6 +37,8 @@ sh install.sh --uninstall            # removes what it installed; keeps your his
 ```
 
 You can also download the tarball and `SHA256SUMS` from [Releases](https://github.com/cadence-typing/cadence/releases) and run `sha256sum --check`. Checksums detect corrupted or altered downloads; **they are not signatures**.
+
+The one-use programming check ledger is independent of saved scores. A restored backup might omit more recent exposures, so restoring with a schema 9 build disables fresh programming checks in the restored profile. Ordinary practice remains available. Do not edit schema versions or copy live database files by hand.
 
 ## Use
 
@@ -68,7 +70,23 @@ The first run asks three things (keyboard layout, whether you have a numpad, ses
 
 During practice every printable key is practice input. Switching windows or pasting pauses practice; a paste never inserts text. Progress lives in `$XDG_DATA_HOME/cadence` (usually `~/.local/share/cadence`). Use `--profile-dir` to keep a separate profile. Imported text and code packs are never compared with, and never feed, your standard scores.
 
-### Pair coach (RC.4)
+### Daily programming (RC.5)
+
+From Today press `s`, move to `programming`, choose `rust`, `shell` or `alternate` with the arrow keys and press Enter to save. Restart for the new plan. Choose `off` to return to the ordinary routine. The same choice is available as `programming = "alternate"` in the `[session]` section of `config.toml`. With no setting it stays off.
+
+With a keypad, two minutes of a fifteen-minute routine go to programming instead of adding time. Other durations and a disabled keypad redistribute the budget; Today shows the actual language and time. Alternate starts with Rust. A completed daily session with actual programming attempts advances it. Explicit tracks and packs stay separate. Mixed samples use shipped practice snippets only; nothing is executed. Code has its own accuracy and pace, not part of the ordinary headline.
+
+For a separate programming session, use `cadence --pack code-rust --coach --minutes 5` or `cadence --pack code-shell --coach --minutes 5`. These development builds start with a mixed sample from the authored practice bank. The entire five minutes goes to that language. Plain `--pack` still uses the original passages. Standalone practice does not advance Alternate or your daily probe schedule. `--coach` does not accept imported packs or `--track`.
+
+### What the programming coach checks
+
+Cadence compares punctuation pairs in your own mixed samples, separately by language, layout, material and session type. For example, `::` in Rust may have more first-pass mistakes than other pairs in similar examples. Corrections still count as misses. With too little history, you keep getting mixed practice.
+
+A supported focus can lead to a baseline check, a drill and a check on a later day. Check examples are separate from practice and retired on disk before they can appear. If the writer is slow, keep typing the other practice prompts; they don't count as checks. An interruption can use up an example without earning credit. If no fresh match remains, Cadence says so and lets you keep practising.
+
+Review counts the examples actually opened, not successful checks. Before and later counts use only reached opportunities from completed sessions. Brackets around timing show the middle half of clean gaps. Excluded gaps don't erase errors, and faster typing with worse accuracy doesn't count as a speed gain. The comparison describes those examples, not the effect of practice.
+
+### Pair coach (RC.4 and later)
 
 Press **`c`** on Today or Progress. If there’s an offer, **Enter** here starts a daily routine with some targeted words replaced. **Esc** goes back. Enter on Today still starts ordinary practice. You don’t need extra time, and nothing changes in single-track drills or code packs.
 

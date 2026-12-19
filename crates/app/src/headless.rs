@@ -190,8 +190,8 @@ impl StoreServices {
         ))
     }
 
-    /// The daily plan for the profile's settings, or a Train or Numpad plan.
-    fn daily(&self, track: Option<(Phase, u64)>) -> Result<Engine, String> {
+    /// The same daily, explicit track or coached pack builder used live.
+    fn practice(&self, mut options: crate::cli::Options) -> Result<Engine, String> {
         let policy = cadence_trainer::parse_policy(crate::POLICY.as_bytes())
             .map_err(|error| error.to_string())?;
         let loaded = cadence_data::config_write::reload(&self.config).map_err(|errors| {
@@ -201,26 +201,31 @@ impl StoreServices {
                 .collect::<Vec<_>>()
                 .join("; ")
         })?;
-        let mut options = crate::apply_config(crate::cli::Options::defaults(), &loaded.config);
-        if let Some((phase, minutes)) = track {
-            options.track = Some(phase);
-            options.minutes = Some(minutes);
-        }
+        options = crate::apply_config(options, &loaded.config);
         let material = crate::Material::load().map_err(|error| error.to_string())?;
         let layout = self.config.exists().then_some(options.layout);
         let basis = crate::session::practice_basis(&options, layout);
         let query = material
-            .word_query(&options, &policy, basis.layout)
+            .queries(&options, &policy, basis.layout)
             .map_err(|error| error.to_string())?;
         let bootstrap = self
             .store
             .bootstrap_for(policy.learning.history_window(), basis)
-            .and_then(|startup| startup.with_words(&self.store, query))
+            .and_then(|startup| startup.with_queries(&self.store, query))
             .map_err(|error| error.to_string())?;
         let engine = material
             .build_engine(&options, &policy, &bootstrap, self.day)
             .map_err(|error| error.to_string())?
             .with_layout(options.layout, crate::session::content_class(&options));
+        let engine = crate::programming::attach(
+            engine,
+            &options,
+            &policy,
+            &bootstrap,
+            self.day,
+            crate::programming::Host::Synthetic,
+        )
+        .map_err(|error| error.to_string())?;
         self.with_settings(engine)
     }
 }
@@ -296,6 +301,16 @@ impl Services for StoreServices {
             seed_contamination(&mut self.store)?;
         }
         match scenario {
+            Some(name @ ("coach-rust" | "coach-shell")) => {
+                let mut options = crate::cli::Options::defaults();
+                let language = if name == "coach-rust" {
+                    cadence_core::code::Language::Rust
+                } else {
+                    cadence_core::code::Language::Shell
+                };
+                options.pack = Some(crate::cli::PackChoice::Coach(language));
+                self.practice(options)
+            }
             Some(name) => {
                 let engine =
                     Engine::new_plan(scenario_plan(name)?).map_err(|error| error.to_string())?;
@@ -305,7 +320,7 @@ impl Services for StoreServices {
                 // The daily plan on a profile with no settings file is a
                 // first run (#78), exactly as live.
                 let first_run = !self.config.exists();
-                let engine = self.daily(None)?;
+                let engine = self.practice(crate::cli::Options::defaults())?;
                 Ok(if first_run {
                     engine.with_first_run()
                 } else {
@@ -378,7 +393,12 @@ impl Services for StoreServices {
     }
 
     fn rebuild(&mut self, track: Option<(Phase, u64)>) -> Result<Engine, String> {
-        self.daily(track)
+        let mut options = crate::cli::Options::defaults();
+        if let Some((phase, minutes)) = track {
+            options.track = Some(phase);
+            options.minutes = Some(minutes);
+        }
+        self.practice(options)
     }
 
     fn config_text(&self) -> Option<String> {

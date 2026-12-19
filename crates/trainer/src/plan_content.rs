@@ -20,6 +20,8 @@ use rand::seq::SliceRandom;
 pub(super) struct PhaseOptions {
     /// Seed of the prose stream (#48).
     pub prose_seed: u64,
+    /// Effective layout and independent stream input on integrated plans.
+    pub programming: Option<(cadence_core::Layout, u64)>,
     /// Share of word target slots from the core band (#62).
     pub familiar: (u32, u32),
 }
@@ -35,6 +37,7 @@ pub(super) fn exercises(
 ) -> Result<Vec<PlannedExercise>, PlanError> {
     let PhaseOptions {
         prose_seed,
+        programming,
         familiar,
     } = options;
     match phase {
@@ -44,6 +47,16 @@ pub(super) fn exercises(
         // slot is a non-due review slot, so every slot is substitutable.
         // Probes are carved out of prose after allocation (#64).
         Phase::Probe => Ok(Vec::new()),
+        Phase::CodeRust | Phase::CodeShell => {
+            let (layout, seed) = programming
+                .ok_or_else(|| PlanError::Content("missing programming basis".into()))?;
+            let language = if phase == Phase::CodeRust {
+                cadence_core::code::Language::Rust
+            } else {
+                cadence_core::code::Language::Shell
+            };
+            crate::plan::programming::sample(policy, language, layout, seed)
+        }
         Phase::Review => {
             let mut selector =
                 WordSelector::adaptive(policy, inputs.pack, inputs.learner, rng, served_due);

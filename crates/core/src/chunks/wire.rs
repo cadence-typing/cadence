@@ -5,11 +5,13 @@
 use serde::{Serialize, Serializer};
 use sha2::{Digest, Sha256};
 
-use super::{ObservationChunk, TOTALS, WORD_PAIRS, invalid};
+use super::{CODE_PAIRS, ObservationChunk, TOTALS, WORD_PAIRS, invalid};
 use crate::{ContentDigest, CoreError};
 
 #[derive(Serialize)]
 struct Canonical<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    code_pairs: Option<&'a super::CodePairs>,
     encoding: u64,
     passages: Vec<u64>,
     reinforced: u64,
@@ -27,7 +29,10 @@ struct SkillRow(&'static str, &'static str, String, u64, u64, u64, u64);
 impl ObservationChunk {
     fn wire(&self) -> Canonical<'_> {
         Canonical {
-            encoding: if self.word_pairs.is_some() {
+            code_pairs: self.code_pairs(),
+            encoding: if self.code_pairs.is_some() {
+                CODE_PAIRS
+            } else if self.word_pairs.is_some() {
                 WORD_PAIRS
             } else {
                 TOTALS

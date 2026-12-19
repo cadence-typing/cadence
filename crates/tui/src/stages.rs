@@ -12,6 +12,7 @@ use ratatui::widgets::{Block, Borders, Paragraph, Widget, Wrap};
 use crate::native_text::NativeText;
 use crate::theme::{Palette, SemanticRole as Role};
 mod headlines;
+mod programming;
 mod results;
 
 const STAGE_MAX_WIDTH: u16 = 92;
@@ -115,7 +116,18 @@ fn landing(
         ),
         emphasis(palette),
     );
-    take(&mut body, 1);
+    let programming = take(&mut body, 1);
+    if let Some((language, duration)) = view.daily_programming {
+        text(
+            buffer,
+            programming,
+            format!(
+                "{language} · {} · s settings: programming off next session",
+                Time(duration)
+            ),
+            style(palette, Role::Muted),
+        );
+    }
     route(buffer, take(&mut body, 2), &view.phases, palette);
     take(&mut body, gap);
     purpose(
@@ -147,15 +159,19 @@ fn landing(
             format!("Last session{speed}{accuracy} · {}{ending}", last.when())
         },
     );
+    let lesson = view.programming.filter(|p| p.finding.is_some());
     text(
         buffer,
         take(&mut body, 1),
-        history,
+        lesson.map_or(history, programming::title),
         style(palette, Role::Muted),
     );
     if baseline != 0 {
         let row = take(&mut body, 1);
-        let line = targets_line(&view.learning, row.width);
+        let line = lesson.and_then(|p| p.finding).map_or_else(
+            || targets_line(&view.learning, row.width),
+            programming::reason,
+        );
         text(buffer, row, line, style(palette, Role::Muted));
         if goals != 0 {
             let row = take(&mut body, 1);
@@ -203,9 +219,12 @@ pub(crate) fn goals_line(
                 Track::Numpad => ("numpad", 1, "DPM"),
                 Track::NumberRow => ("number row", 5, "WPM"),
                 Track::Prose => ("prose", 5, "WPM"),
-                Track::Words | Track::WarmUp | Track::Review | Track::Benchmark => {
-                    ("Words", 5, "WPM")
-                }
+                Track::Words
+                | Track::WarmUp
+                | Track::Review
+                | Track::Benchmark
+                | Track::CodeRust
+                | Track::CodeShell => ("Words", 5, "WPM"),
             };
             match (goal.target_cpm, goal.moved) {
                 (None, _) | (_, PaceMove::NoBaseline) => {

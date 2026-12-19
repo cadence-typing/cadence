@@ -94,6 +94,23 @@ impl Theme {
     }
 }
 
+/// A validated pack selection. A coach cannot name an imported file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PackChoice {
+    Plain(String),
+    Coach(cadence_core::code::Language),
+}
+
+impl PackChoice {
+    pub fn name(&self) -> &str {
+        match self {
+            Self::Plain(name) => name,
+            Self::Coach(cadence_core::code::Language::Rust) => "code-rust",
+            Self::Coach(cadence_core::code::Language::Shell) => "code-shell",
+        }
+    }
+}
+
 /// Validated CLI settings. Unspecified settings retain the pinned policy.
 pub struct Options {
     pub command: Command,
@@ -111,10 +128,12 @@ pub struct Options {
     pub layout: cadence_core::Layout,
     /// A numpad is present (config `keyboard.numpad`, #78).
     pub numpad: bool,
+    /// Integrated daily practice only; defaults to off.
+    pub programming: cadence_core::code::Setting,
     /// Numpad operators and decimal separator (config, #83).
     pub numeric: cadence_trainer::numeric::NumericOptions,
     /// `--pack NAME`: a pack session (#85).
-    pub pack: Option<String>,
+    pub pack: Option<PackChoice>,
 }
 
 impl Options {
@@ -132,6 +151,7 @@ impl Options {
             theme_set: false,
             layout: cadence_core::Layout::Us,
             numpad: true,
+            programming: cadence_core::code::Setting::Off,
             numeric: cadence_trainer::numeric::NumericOptions::default(),
             pack: None,
         }
@@ -151,6 +171,7 @@ impl Options {
             theme_set: self.theme_set,
             layout: self.layout,
             numpad: self.numpad,
+            programming: self.programming,
             numeric: self.numeric,
             pack: self.pack.clone(),
         }
@@ -159,21 +180,7 @@ impl Options {
 
 pub fn parse() -> Result<Options, String> {
     let mut args = std::env::args().skip(1);
-    let mut options = Options {
-        command: Command::Practice,
-        profile: None,
-        minutes: None,
-        track: None,
-        seed: None,
-        text_size: None,
-        theme: Theme::Dark,
-        utc_offset: None,
-        theme_set: false,
-        layout: cadence_core::Layout::Us,
-        numpad: true,
-        numeric: cadence_trainer::numeric::NumericOptions::default(),
-        pack: None,
-    };
+    let mut options = Options::defaults();
     let mut theme = None;
     let mut action = None;
     let mut output = None;
@@ -191,6 +198,8 @@ pub fn parse() -> Result<Options, String> {
     let mut config_file = None;
     let mut import_source: Option<Option<PathBuf>> = None;
     let mut pack_name = None;
+    let mut selected_pack = None;
+    let mut coach = false;
     let mut dry_run = false;
     let mut normalize_typography = false;
     let mut replace = false;
@@ -292,11 +301,13 @@ pub fn parse() -> Result<Options, String> {
                 options.minutes = Some(minutes);
             }
             "--pack" => {
-                if options.pack.is_some() {
+                if selected_pack.is_some() {
                     return Err("duplicate --pack".into());
                 }
-                options.pack = Some(value(&mut args, &arg)?);
+                selected_pack = Some(value(&mut args, &arg)?);
             }
+            "--coach" if coach => return Err("duplicate --coach".into()),
+            "--coach" => coach = true,
             "--track" => {
                 if options.track.is_some() {
                     return Err("duplicate --track".into());
@@ -433,8 +444,22 @@ pub fn parse() -> Result<Options, String> {
     if output.is_some() {
         return Err("--output is only valid for backup/export".into());
     }
+    options.pack = if coach {
+        let language = match selected_pack.as_deref() {
+            Some("code-rust") => cadence_core::code::Language::Rust,
+            Some("code-shell") => cadence_core::code::Language::Shell,
+            _ => return Err("--coach requires --pack code-rust or --pack code-shell".into()),
+        };
+        Some(PackChoice::Coach(language))
+    } else {
+        selected_pack.map(PackChoice::Plain)
+    };
+    if options.pack.is_some() && options.track.is_some() {
+        return Err("--pack and --track cannot be combined".into());
+    }
     if !matches!(options.command, Command::Practice)
         && (options.minutes.is_some()
+            || options.pack.is_some()
             || options.track.is_some()
             || options.seed.is_some()
             || options.text_size.is_some()
@@ -442,7 +467,7 @@ pub fn parse() -> Result<Options, String> {
             || theme.is_some())
     {
         return Err(
-            "--minutes, --track, --seed, --text-size, --theme and --utc-offset apply only to practice"
+            "--minutes, --track, --pack, --coach, --seed, --text-size, --theme and --utc-offset apply only to practice"
                 .into(),
         );
     }
@@ -476,6 +501,7 @@ pub fn help() {
         "Cadence — offline typing practice (development preview)\n\n\
         cadence [--minutes 5|10|15|20|30] [--track words|number-row|numpad|prose]\n\
         cadence [--profile-dir /absolute/private/profile] [--seed INTEGER] [--text-size auto|large|normal]\n\
+        cadence --pack code-rust|code-shell [--coach] [--minutes 5|10|15|20|30]\n\
         cadence [--theme dark|light|terminal] [--utc-offset +HH:MM]\n\
         cadence backup --output /absolute/new.sqlite3 [--profile-dir PATH]\n\
         cadence restore --from /absolute/backup.sqlite3 [--profile-dir PATH]\n\

@@ -44,6 +44,7 @@ impl Engine {
         day: i64,
         history: HistorySummary,
     ) -> Result<(), CoreError> {
+        self.validate_program(session, day)?;
         if self.storage.is_some() || self.screen != Screen::Today {
             return Err(invalid("storage readiness must occur once before starting"));
         }

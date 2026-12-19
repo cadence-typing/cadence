@@ -7,6 +7,10 @@
 //! Phase deadlines, not target counts, determine elapsed practice time.
 //! Prepared content is finite; the engine records repeated-target cycling.
 
+pub(crate) mod programming;
+use programming::Slice;
+pub use programming::{Routine, standalone_code};
+
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -49,6 +53,12 @@ pub enum ExerciseKind {
     Prose,
     /// A transfer probe on unseen text (#64).
     Probe,
+    /// A single decoded, indexed snippet with its full stable identity.
+    Programming(
+        crate::packs::bank::Revision,
+        crate::packs::bank::SnippetId,
+        cadence_core::chunks::code_pairs::Purpose,
+    ),
 }
 
 impl ExerciseKind {
@@ -62,6 +72,10 @@ impl ExerciseKind {
             Self::Numpad => "numpad",
             Self::Prose => "prose",
             Self::Probe => "transfer probe",
+            Self::Programming(revision, ..) => match revision.language {
+                cadence_core::code::Language::Rust => "Rust",
+                cadence_core::code::Language::Shell => "shell",
+            },
         }
     }
 }
@@ -318,18 +332,6 @@ pub fn build_session_plan(
     disabled: &[Phase],
     budget_seconds: u64,
 ) -> Result<SessionPlan, PlanError> {
-    policy
-        .validate()
-        .map_err(|error| PlanError::Content(error.to_string()))?;
-    if !(policy.session.minimum_budget_seconds..=policy.session.maximum_budget_seconds)
-        .contains(&budget_seconds)
-    {
-        return Err(PlanError::Infeasible {
-            reason: CoreError::CapacityExhausted {
-                limit: "session budget outside policy bounds",
-            },
-        });
-    }
     let weights = policy
         .session
         .allocation_weights()
@@ -342,15 +344,43 @@ pub fn build_session_plan(
         .zip(policy.session.phase_minimum_seconds.iter().copied())
         .zip(weights)
         .filter(|((phase, _), _)| !disabled.contains(phase))
+        .map(|((phase, minimum), weight)| Slice {
+            phase,
+            minimum,
+            weight,
+        })
         .collect();
-    let minimums: Vec<_> = enabled.iter().map(|((_, minimum), _)| *minimum).collect();
-    let weights: Vec<_> = enabled.iter().map(|(_, weight)| *weight).collect();
+    assemble(policy, inputs, seed, enabled, budget_seconds, None)
+}
+
+fn assemble(
+    policy: &TrainerPolicy,
+    inputs: PlanInputs<'_>,
+    seed: u64,
+    enabled: Vec<Slice>,
+    budget_seconds: u64,
+    programming: Option<cadence_core::Layout>,
+) -> Result<SessionPlan, PlanError> {
+    policy
+        .validate()
+        .map_err(|error| PlanError::Content(error.to_string()))?;
+    if !(policy.session.minimum_budget_seconds..=policy.session.maximum_budget_seconds)
+        .contains(&budget_seconds)
+    {
+        return Err(PlanError::Infeasible {
+            reason: CoreError::CapacityExhausted {
+                limit: "session budget outside policy bounds",
+            },
+        });
+    }
+    let minimums: Vec<_> = enabled.iter().map(|part| part.minimum).collect();
+    let weights: Vec<_> = enabled.iter().map(|part| part.weight).collect();
     let allocation = allocate(budget_seconds, &minimums, &weights)
         .map_err(|reason| PlanError::Infeasible { reason })?;
     let pace = pace_goals(
         policy,
         inputs,
-        &enabled.iter().map(|((p, _), _)| *p).collect::<Vec<_>>(),
+        &enabled.iter().map(|part| part.phase).collect::<Vec<_>>(),
     )?;
     // A lowered words pace draws a share of target slots from the most
     // familiar band next session (#62); otherwise none.
@@ -366,7 +396,8 @@ pub fn build_session_plan(
     let mut phases = Vec::with_capacity(enabled.len());
     // A due word is planned in one phase only (#47): warm-up first.
     let mut served_due = std::collections::HashSet::new();
-    for (((phase, _), _), seconds) in enabled.into_iter().zip(allocation) {
+    for (part, seconds) in enabled.into_iter().zip(allocation) {
+        let phase = part.phase;
         let exercises = crate::plan_content::exercises(
             policy,
             inputs,
@@ -376,6 +407,7 @@ pub fn build_session_plan(
             &mut served_due,
             crate::plan_content::PhaseOptions {
                 prose_seed: seed ^ PROSE_STREAM,
+                programming: programming.map(|layout| (layout, seed)),
                 familiar,
             },
         )?;

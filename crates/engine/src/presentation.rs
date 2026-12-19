@@ -58,6 +58,15 @@ impl Engine {
             destination: self.destination_view(),
             key_guide,
             content_note: match self.content_class {
+                cadence_core::progress::ContentClass::Code
+                    if self
+                        .plan
+                        .phases
+                        .iter()
+                        .any(|part| matches!(part.phase, Phase::CodeRust | Phase::CodeShell)) =>
+                {
+                    Some("Code practice · separate from daily scores")
+                }
                 cadence_core::progress::ContentClass::Imported
                 | cadence_core::progress::ContentClass::Code => {
                     Some("Your own text \u{b7} not compared with standard practice")
@@ -75,6 +84,16 @@ impl Engine {
                 .phases
                 .iter()
                 .any(|p| p.phase == cadence_trainer::Phase::Numpad),
+            programming: self.program.as_ref().map(|program| program.report),
+            daily_programming: self
+                .plan
+                .phases
+                .iter()
+                .find(|part| {
+                    matches!(part.phase, Phase::CodeRust | Phase::CodeShell)
+                        && self.pack_digest.is_none()
+                })
+                .map(|part| (phase_label(part.phase), part.seconds)),
             display: self.display_view(),
             history: self.history.clone(),
             text_size: self.text_size,
@@ -154,7 +173,12 @@ impl Engine {
             Phase::AdaptiveWords => "letters",
             Phase::NumberRow => "number row",
             Phase::Numpad => "numpad",
-            Phase::WarmUp | Phase::Prose | Phase::Review | Phase::Probe => return None,
+            Phase::WarmUp
+            | Phase::Prose
+            | Phase::Review
+            | Phase::Probe
+            | Phase::CodeRust
+            | Phase::CodeShell => return None,
         };
         self.target_groups()
             .into_iter()
@@ -202,6 +226,26 @@ impl Engine {
         // this session, or the list restarted), otherwise nothing.
         let wrapped = self.list_wrapped;
         const RESTARTED: &str = "repeat \u{b7} list restarted";
+        if let ExerciseKind::Programming(_, _, purpose) = exercise.kind {
+            use cadence_core::chunks::code_pairs::Purpose;
+            let label = |name: &str, pair: cadence_core::code::Pair| {
+                format!(
+                    "{name} · {}{}",
+                    char::from(pair.first),
+                    char::from(pair.second)
+                )
+            };
+            return Some(match purpose {
+                Purpose::Mixed if wrapped => "Mixed practice · repeat".into(),
+                Purpose::Mixed => "Mixed practice · nothing runs".into(),
+                Purpose::Contrast if wrapped => "Other practice · repeat".into(),
+                Purpose::Contrast => "Other practice · not a check".into(),
+                Purpose::Baseline(pair) => label("Baseline check", pair),
+                Purpose::Drill(pair) if wrapped => label("Repeat drill", pair),
+                Purpose::Drill(pair) => label("Drill", pair),
+                Purpose::FollowUp(pair) => label("Later check", pair),
+            });
+        }
         if let Some(caption) = &exercise.caption {
             return Some(if wrapped {
                 format!("{caption} \u{b7} list restarted")
@@ -422,12 +466,25 @@ impl Engine {
                 };
                 PhaseOverview {
                     label: phase_label(phase.phase),
-                    purpose: phase_purpose(
+                    purpose: match (
                         phase.phase,
-                        self.learning.evidence.plan.mode,
-                        self.phase_targets(phase.phase).as_deref(),
-                        self.content_class == cadence_core::progress::ContentClass::Operators,
-                    ),
+                        self.program.as_ref().map(|p| p.report.activity),
+                    ) {
+                        (
+                            Phase::CodeRust | Phase::CodeShell,
+                            Some(crate::programming::Activity::Check),
+                        ) => "Fresh checks among other examples. Nothing runs.".into(),
+                        (
+                            Phase::CodeRust | Phase::CodeShell,
+                            Some(crate::programming::Activity::Drill),
+                        ) => "Alternate focused and unrelated examples. Nothing runs.".into(),
+                        _ => phase_purpose(
+                            phase.phase,
+                            self.learning.evidence.plan.mode,
+                            self.phase_targets(phase.phase).as_deref(),
+                            self.content_class == cadence_core::progress::ContentClass::Operators,
+                        ),
+                    },
                     seconds: phase.seconds,
                     state,
                 }
@@ -483,6 +540,8 @@ fn phase_label(phase: Phase) -> &'static str {
         Phase::Prose => "prose",
         Phase::Review => "review",
         Phase::Probe => "probe",
+        Phase::CodeRust => "Rust",
+        Phase::CodeShell => "shell",
     }
 }
 
@@ -520,6 +579,7 @@ fn phase_purpose(
         (Phase::Numpad, None) => "Exact entries. Leading zeros count.".to_string(),
         (Phase::Prose, _) => "Not targeted: this measures how accuracy carries into sentences. Slips here feed your closing review and tomorrow's words.".to_string(),
         (Phase::Review, _) => "Retype this session's misses; not in the headline.".to_string(),
+        (Phase::CodeRust | Phase::CodeShell, _) => "Mixed code sample. Scored separately; nothing runs.".to_string(),
         (Phase::Probe, _) => {
             "Unseen text, measured once: how your skill carries over. Not practice; not in the headline."
                 .to_string()

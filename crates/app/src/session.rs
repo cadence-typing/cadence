@@ -29,7 +29,7 @@ pub(crate) fn content_class(options: &cli::Options) -> cadence_core::progress::C
     use cadence_trainer::Phase;
     // A pack session (#85) is imported text or code, never standard.
     if let Some(name) = &options.pack {
-        return if crate::is_code_pack(name) {
+        return if crate::is_code_pack(name.name()) {
             cadence_core::progress::ContentClass::Code
         } else {
             cadence_core::progress::ContentClass::Imported
@@ -73,15 +73,9 @@ fn prepare(
 ) -> Result<Prepared, Box<dyn Error>> {
     let loaded = crate::load_config(None)?;
     let mut options = crate::apply_config(options.clone_for_practice(), &loaded.config);
-    // A pack session is a single prose-shaped track over the pack (#85).
-    if options.pack.is_some() {
-        if options.track.is_some() {
-            return Err("--pack and --track cannot be combined".into());
-        }
-        options.track = Some(cadence_trainer::Phase::Prose);
-    }
     // Train and Numpad (#80) are `--track` and `--minutes`, nothing else.
     if let Some((phase, minutes)) = track {
+        options.pack = None;
         options.track = Some(phase);
         options.minutes = Some(minutes);
     }
@@ -103,11 +97,11 @@ fn prepare(
         (Some(options.layout), crate::score_affecting(&loaded.config))
     };
     let material = crate::Material::load()?;
-    let (worker, bootstrap) = SaveWorker::open(
+    let (mut worker, bootstrap) = SaveWorker::open(
         options.profile.clone(),
         policy.learning.history_window(),
         practice_basis(&options, layout),
-        material.word_query(&options, policy, layout)?,
+        material.queries(&options, policy, layout)?,
         audit,
     )?;
     let engine = material
@@ -121,6 +115,14 @@ fn prepare(
                 .as_deref()
                 .and_then(std::path::Path::parent),
         ));
+    let engine = crate::programming::attach(
+        engine,
+        &options,
+        policy,
+        &bootstrap,
+        day,
+        crate::programming::Host::Live(&mut worker),
+    )?;
     let engine = if first_run {
         engine.with_first_run()
     } else {

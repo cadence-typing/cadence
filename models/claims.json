@@ -353,7 +353,7 @@
     },
     {
       "module": "CodeRetirement",
-      "status": "design-probe",
+      "status": "mapped",
       "invariants": [
         "AtMostOneDisplay",
         "DisplayAfterCommit",
@@ -372,8 +372,22 @@
         "CodeRetirement-stale-failure.cfg violates FreshFailure",
         "CodeRetirement-stale-success.cfg violates FreshSuccess"
       ],
-      "production_symbols": [],
-      "runtime_tests": [],
+      "production_symbols": [
+        "cadence_core::retirement::delivery::Stream::step",
+        "cadence_data::retirement::{begin_checks, retire, validate}",
+        "cadence_engine::programming::{request_next, deliver, open_program, close_program, program_receipt, program_effect}",
+        "cadence_kernel::code_coach::allocation_step",
+        "cadence_runtime::writer::SaveWorker::{open_checks, try_retire, try_retirement, drain_retirement}",
+        "cadence_trainer::packs::bank::admission::PendingCheck::{exercise, release}"
+      ],
+      "runtime_tests": [
+        "cadence-data::tests::retirement::only_an_exact_retry_in_the_issuing_run_recovers_a_receipt",
+        "cadence::every_owner_field_fences_both_outcomes_and_an_abort_consumes_the_ordinal",
+        "cadence::lost_reply_recovers_once_then_restart_excludes_without_a_score",
+        "cadence::scripted_sessions::programming::delivery::actual_commits_precede_ten_unique_checks_then_drill_and_later_comparison",
+        "cadence::scripted_sessions::programming::delivery::retirement::real_phase_waits_for_current_commit_and_ignores_aborted_replies",
+        "cadence::scripted_sessions::programming::delivery::retirement::refused_and_restored_checks_keep_practice_but_never_claim_a_target"
+      ],
       "constants": "Owners = {1, 2, 3} AfterCommit = TRUE UniqueOwner = TRUE MatchSuccess = TRUE MatchFailure = TRUE ConsumePermit = TRUE RecoverRetirement = TRUE",
       "sha256": {
         "CodeRetirement.tla": "8810351460584f63f8e89669c399eb835391df581e0f7b67224854b7f9b3dc67",

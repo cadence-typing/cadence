@@ -16,6 +16,17 @@ pub mod barrier;
 pub mod benchmark;
 pub mod calendar;
 pub mod chunks;
+/// Proved predicates and identities for planning authored code practice.
+pub mod code {
+    pub use cadence_kernel::code_coach::{
+        Candidate, CheckStage, Draw, Pair, Role, check_slot, choose, contains_pair,
+    };
+    pub use cadence_kernel::daily_code::{
+        Language, Mode, Partition, Phase, Setting, advance, contributes, language, schedule,
+    };
+    pub use cadence_kernel::transition::Origin;
+}
+pub mod code_history;
 pub mod comparison;
 pub mod error;
 pub mod evidence;
@@ -33,6 +44,7 @@ pub mod ports;
 pub mod progress;
 pub mod queue;
 pub mod request;
+pub mod retirement;
 pub mod review;
 pub mod save;
 pub mod select;

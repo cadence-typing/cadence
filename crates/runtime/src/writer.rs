@@ -10,18 +10,30 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use cadence_core::progress::{Checkpoint, SaveResult};
+use cadence_core::retirement::Request as CheckRequest;
+use cadence_data::retirement::{Checks, Outcome as Retirement};
 use cadence_data::{ProgressStore, StoreBootstrap, StoreError};
 
 /// One in-flight checkpoint, matching the engine's save-state contract.
 const SAVE_SLOT_COUNT: usize = 1;
 /// One in-flight history query (#81): the engine keeps one per kind.
 const HISTORY_SLOT_COUNT: usize = 1;
+/// One check pending, independent of ordinary checkpoint and history slots.
+const CHECK_SLOT_COUNT: usize = 1;
+
+/// A durable retirement outcome, always accompanied by the complete owner.
+pub type CheckAnswer = (CheckRequest, Result<Retirement, StoreError>);
 
 /// What the writer is asked to do. A query never delays a save past the
 /// one ahead of it, and its answer has its own channel.
 enum Request {
     // Boxed: a checkpoint is far larger than a query.
     Save(Box<Checkpoint>),
+    OpenChecks(
+        cadence_core::SessionId,
+        SyncSender<Result<Checks, StoreError>>,
+    ),
+    Retire(CheckRequest, SyncSender<CheckAnswer>),
     History(cadence_engine::jobs::JobTicket, usize),
 }
 
@@ -42,6 +54,8 @@ pub enum WriterError {
     Spawn(std::io::Error),
     /// Store startup did not finish within its watchdog.
     StartupTimeout,
+    /// A retirement reply did not arrive during shutdown.
+    RetirementTimeout,
     /// The owner has not yet consumed its reserved terminal result.
     Busy,
     /// The writer exited without a terminal result.
@@ -56,6 +70,9 @@ impl std::fmt::Display for WriterError {
             Self::Store(error) => error.fmt(f),
             Self::Spawn(error) => write!(f, "cannot start progress writer: {error}"),
             Self::StartupTimeout => f.write_str("progress writer startup timed out"),
+            Self::RetirementTimeout => {
+                f.write_str("programming retirement not acknowledged during shutdown")
+            }
             Self::Busy => f.write_str("progress writer's reserved slot is occupied"),
             Self::Disconnected => {
                 f.write_str("progress writer disconnected before acknowledgement")
@@ -74,6 +91,7 @@ pub struct SaveWorker {
     requests: SyncSender<Request>,
     results: Receiver<SaveResult>,
     history: Receiver<HistoryAnswer>,
+    check: Option<Receiver<CheckAnswer>>,
     thread: JoinHandle<()>,
 }
 
@@ -83,11 +101,11 @@ impl SaveWorker {
         profile: Option<PathBuf>,
         learner_window: usize,
         basis: cadence_core::comparison::PracticeBasis,
-        words: Option<cadence_core::word_window::WordQuery>,
+        queries: cadence_data::Queries,
         audit: Vec<(&'static str, String)>,
     ) -> Result<(Self, StoreBootstrap), WriterError> {
         let (requests, incoming) =
-            mpsc::sync_channel(SAVE_SLOT_COUNT.saturating_add(HISTORY_SLOT_COUNT));
+            mpsc::sync_channel(SAVE_SLOT_COUNT + HISTORY_SLOT_COUNT + CHECK_SLOT_COUNT);
         let (answers, history) = mpsc::sync_channel(HISTORY_SLOT_COUNT);
         let (outgoing, results) = mpsc::sync_channel(SAVE_SLOT_COUNT);
         let (startup, ready) = mpsc::sync_channel(SAVE_SLOT_COUNT);
@@ -97,7 +115,7 @@ impl SaveWorker {
                 writer_loop(
                     profile,
                     learner_window,
-                    (basis, words, audit),
+                    (basis, queries, audit),
                     incoming,
                     (outgoing, answers),
                     startup,
@@ -110,6 +128,7 @@ impl SaveWorker {
                     requests,
                     results,
                     history,
+                    check: None,
                     thread,
                 },
                 bootstrap,
@@ -140,9 +159,85 @@ impl SaveWorker {
                 *pending = Some(*checkpoint);
                 Err(WriterError::Disconnected)
             }
-            Err(TrySendError::Full(Request::History(..))) => Err(WriterError::Busy),
-            Err(TrySendError::Disconnected(Request::History(..))) => Err(WriterError::Disconnected),
+            Err(TrySendError::Full(
+                Request::History(..) | Request::OpenChecks(..) | Request::Retire(..),
+            )) => Err(WriterError::Busy),
+            Err(TrySendError::Disconnected(
+                Request::History(..) | Request::OpenChecks(..) | Request::Retire(..),
+            )) => Err(WriterError::Disconnected),
         }
+    }
+
+    /// Establish a fresh writer generation during startup only, before any
+    /// key admission. Never call from a key handler or during a wait.
+    ///
+    /// # Errors
+    /// Rejects outstanding work, store failure or a lost worker.
+    pub fn open_checks(&mut self, session: cadence_core::SessionId) -> Result<Checks, WriterError> {
+        if self.check.is_some() {
+            return Err(WriterError::Busy);
+        }
+        let (send, recv) = mpsc::sync_channel(CHECK_SLOT_COUNT);
+        self.requests
+            .try_send(Request::OpenChecks(session, send))
+            .map_err(submission_error)?;
+        recv.recv_timeout(STORE_STARTUP_TIMEOUT)
+            .map_err(|error| match error {
+                mpsc::RecvTimeoutError::Timeout => WriterError::StartupTimeout,
+                mpsc::RecvTimeoutError::Disconnected => WriterError::Disconnected,
+            })?
+            .map_err(WriterError::Store)
+    }
+
+    /// Nonblocking submission. The driver retains the request on failure.
+    ///
+    /// # Errors
+    /// No second request until the previous reply has been consumed.
+    pub fn try_retire(&mut self, request: &CheckRequest) -> Result<(), WriterError> {
+        if self.check.is_some() {
+            return Err(WriterError::Busy);
+        }
+        let (send, recv) = mpsc::sync_channel(CHECK_SLOT_COUNT);
+        self.requests
+            .try_send(Request::Retire(request.clone(), send))
+            .map_err(submission_error)?;
+        self.check = Some(recv);
+        Ok(())
+    }
+
+    /// Receive the exact owner even on a storage error. Nonblocking.
+    ///
+    /// # Errors
+    /// Failure of the owning worker, never a fabricated successful reply.
+    pub fn try_retirement(&mut self) -> Result<Option<CheckAnswer>, WriterError> {
+        let Some(wait) = &self.check else {
+            return Ok(None);
+        };
+        match wait.try_recv() {
+            Ok(result) => {
+                self.check = None;
+                Ok(Some(result))
+            }
+            Err(TryRecvError::Empty) => Ok(None),
+            Err(TryRecvError::Disconnected) => Err(WriterError::Disconnected),
+        }
+    }
+
+    /// Drain an aborted phase only after terminal restoration. Normal
+    /// admission uses `try_retirement`, never this blocking teardown.
+    /// # Errors
+    /// Lost or stalled writer. The caller must treat this as unacknowledged.
+    pub fn drain_retirement(&mut self) -> Result<Option<CheckAnswer>, WriterError> {
+        let Some(reply) = self.check.take() else {
+            return Ok(None);
+        };
+        reply
+            .recv_timeout(STORE_STARTUP_TIMEOUT)
+            .map(Some)
+            .map_err(|error| match error {
+                mpsc::RecvTimeoutError::Timeout => WriterError::RetirementTimeout,
+                mpsc::RecvTimeoutError::Disconnected => WriterError::Disconnected,
+            })
     }
 
     /// Asks for the newest `limit` sessions' history (#81).
@@ -190,6 +285,7 @@ impl SaveWorker {
             requests,
             results,
             history,
+            check,
             thread,
         } = self;
         drop(requests);
@@ -198,7 +294,18 @@ impl SaveWorker {
         drop(results);
         thread
             .join()
-            .map_err(|_panic_payload| WriterError::Panicked)
+            .map_err(|_panic_payload| WriterError::Panicked)?;
+        if check.is_some() {
+            return Err(WriterError::Busy);
+        }
+        Ok(())
+    }
+}
+
+fn submission_error(error: TrySendError<Request>) -> WriterError {
+    match error {
+        TrySendError::Full(_) => WriterError::Busy,
+        TrySendError::Disconnected(_) => WriterError::Disconnected,
     }
 }
 
@@ -216,9 +323,9 @@ fn slow_save_fault() -> Option<(u64, std::time::Duration)> {
 fn writer_loop(
     profile: Option<PathBuf>,
     learner_window: usize,
-    (basis, words, audit): (
+    (basis, queries, audit): (
         cadence_core::comparison::PracticeBasis,
-        Option<cadence_core::word_window::WordQuery>,
+        cadence_data::Queries,
         Vec<(&'static str, String)>,
     ),
     requests: Receiver<Request>,
@@ -237,7 +344,7 @@ fn writer_loop(
         store.audit_settings(next, &audit)?;
         let bootstrap = store
             .bootstrap_for(learner_window, basis)?
-            .with_words(&store, words)?;
+            .with_queries(&store, queries)?;
         Ok((store, bootstrap))
     });
     let mut store = match opened {
@@ -259,6 +366,19 @@ fn writer_loop(
     while let Ok(request) = requests.recv() {
         let checkpoint = match request {
             Request::Save(checkpoint) => *checkpoint,
+            Request::OpenChecks(session, reply) => {
+                if reply.send(store.begin_checks(session)).is_err() {
+                    return;
+                }
+                continue;
+            }
+            Request::Retire(owner, reply) => {
+                let result = store.retire(&owner);
+                if reply.send((owner, result)).is_err() {
+                    return;
+                }
+                continue;
+            }
             Request::History(ticket, limit) => {
                 let answer = store
                     .history_points(limit)

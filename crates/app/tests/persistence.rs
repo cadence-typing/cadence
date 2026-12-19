@@ -14,6 +14,9 @@
 //! both).
 #![cfg(feature = "test-faults")]
 
+#[path = "persistence/retirement.rs"]
+mod retirement;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -480,6 +483,9 @@ fn backup_during_practice_and_validated_restore() -> TestResult {
     };
     let restored = restore(&target, &backup)?;
     assert!(restored.status.success(), "{}", stderr(&restored));
+    assert!(
+        String::from_utf8_lossy(&restored.stdout).contains("Fresh programming checks are disabled")
+    );
     assert_eq!(facts(&target)?.history, committed.history);
     assert_eq!(
         std::fs::read(target.join(cadence_data::PREVIOUS_DATABASE_FILE))?,

@@ -823,10 +823,22 @@ fn the_transfer_probe_is_named_and_measured() -> Result<(), Box<dyn std::error::
 /// the selected row stays visible when the list scrolls.
 #[test]
 fn the_settings_overlay_renders_at_three_sizes() -> Result<(), Box<dyn std::error::Error>> {
+    check_settings_row("display.high_contrast", "› high_contrast", "applies now")?;
+    check_settings_row("session.programming", "› programming", "next session")
+}
+
+fn check_settings_row(
+    key: &str,
+    selected: &str,
+    effect: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
     let mut engine = planned_engine("cat")?;
     engine.reduce(envelope(1, 1, content('s')));
-    let last = cadence_core::settings::KEYS.len();
-    for seq in 2..=u64::try_from(last)? {
+    let cursor = cadence_core::settings::KEYS
+        .iter()
+        .position(|entry| entry.name == key)
+        .ok_or("missing setting")?;
+    for seq in (2_u64..).take(cursor) {
         engine.reduce(envelope(
             seq,
             seq,
@@ -834,7 +846,7 @@ fn the_settings_overlay_renders_at_three_sizes() -> Result<(), Box<dyn std::erro
         ));
     }
     let view = engine.prepare(MonoTick::from_us(100));
-    assert_eq!(view.settings.as_ref().map(|s| s.cursor), Some(last - 1));
+    assert_eq!(view.settings.as_ref().map(|s| s.cursor), Some(cursor));
     for (columns, rows) in [(60_u16, 18_u16), (80, 24), (100, 32)] {
         let mut buffer = Buffer::empty(Rect::new(0, 0, columns, rows));
         let area = buffer.area;
@@ -848,8 +860,11 @@ fn the_settings_overlay_renders_at_three_sizes() -> Result<(), Box<dyn std::erro
         );
         let text = screen_text(&buffer);
         assert!(text.contains(" Settings "), "{columns}x{rows}\n{text}");
-        assert!(text.contains("› high_contrast"), "{columns}x{rows}\n{text}");
-        assert!(text.contains("applies now"), "{columns}x{rows}\n{text}");
+        let row = text
+            .lines()
+            .find(|line| line.contains(selected))
+            .ok_or_else(|| format!("{columns}x{rows}\n{text}"))?;
+        assert!(row.contains(effect), "{columns}x{rows}\n{text}");
         assert!(text.contains("Enter save"), "{columns}x{rows}\n{text}");
         assert!(
             renditions.iter().all(|r| *r == LineRendition::Normal),

@@ -53,7 +53,7 @@ pub struct Report {
     pub finding: Option<Finding>,
 }
 
-fn check(d: Distribution) -> Check {
+pub(super) fn check(d: Distribution) -> Check {
     let sample = d.sample();
     Check {
         attempts: sample.attempts,

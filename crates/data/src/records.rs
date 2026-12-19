@@ -38,28 +38,11 @@ fn parse_status(status: &str) -> Result<ProgressStatus, StoreError> {
 }
 
 pub(crate) fn track_name(track: Track) -> &'static str {
-    match track {
-        Track::WarmUp => "warm_up",
-        Track::Words => "words",
-        Track::NumberRow => "number_row",
-        Track::Numpad => "numpad",
-        Track::Prose => "prose",
-        Track::Review => "review",
-        Track::Benchmark => "benchmark",
-    }
+    track.key()
 }
 
 pub(crate) fn parse_track(track: &str) -> Result<Track, StoreError> {
-    match track {
-        "warm_up" => Ok(Track::WarmUp),
-        "words" => Ok(Track::Words),
-        "number_row" => Ok(Track::NumberRow),
-        "numpad" => Ok(Track::Numpad),
-        "prose" => Ok(Track::Prose),
-        "review" => Ok(Track::Review),
-        "benchmark" => Ok(Track::Benchmark),
-        _ => Err(StoreError::Corrupt(format!("unknown track {track:?}"))),
-    }
+    Track::parse_key(track).ok_or_else(|| StoreError::Corrupt(format!("unknown track {track:?}")))
 }
 
 pub(crate) fn load_session(

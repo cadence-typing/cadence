@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, VecDeque};
 use words::OpenWord;
 
 use cadence_core::alphabet::TrainingChar;
+use cadence_core::chunks::code_pairs::CodePairs;
 use cadence_core::chunks::word_pairs::WordPairs;
 use cadence_core::learning::SessionLearning;
 use cadence_core::ledger::Slot;
@@ -36,6 +37,8 @@ pub(super) struct Learning {
     mark: Anchor,
     /// Only the open adaptive words exercise, not closing review or warm-up.
     pairs: Option<WordPairs>,
+    /// Programming outcomes are never ordinary learning totals.
+    code: Option<CodePairs>,
     queue: VecDeque<Reinforcement>,
     served: BTreeMap<WordId, u32>,
     /// Word slots of the open exercise after any substitution.
@@ -97,6 +100,7 @@ impl ChunkLog {
         track: cadence_core::progress::Track,
         evidence: &SessionLearning,
         pairs: Option<WordPairs>,
+        code: Option<CodePairs>,
     ) -> Result<(), CoreError> {
         let seq = self
             .through
@@ -109,12 +113,16 @@ impl ChunkLog {
         if let Some(batch) = pairs.filter(|batch| !batch.observations().is_empty()) {
             chunk = chunk.with_word_pairs(batch)?;
         }
+        if let Some(batch) = code.filter(|batch| !batch.observations().is_empty()) {
+            chunk = chunk.with_code_pairs(batch)?;
+        }
         self.closed = evidence.clone();
         if chunk.skills.is_empty()
             && chunk.words.is_empty()
             && chunk.passages.is_empty()
             && chunk.reinforced == 0
             && chunk.word_pairs().is_none()
+            && chunk.code_pairs().is_none()
         {
             return Ok(());
         }
@@ -168,6 +176,7 @@ impl Learning {
             adaptation,
             mark: Anchor::Break,
             pairs: None,
+            code: None,
             queue: VecDeque::with_capacity(adaptation.reinforcement_capacity),
             served: BTreeMap::new(),
             words: Vec::new(),
@@ -185,7 +194,8 @@ impl Learning {
     }
 
     pub(super) fn cut(&mut self, track: cadence_core::progress::Track) -> Result<(), CoreError> {
-        self.chunks.cut(track, &self.evidence, self.pairs.take())
+        self.chunks
+            .cut(track, &self.evidence, self.pairs.take(), self.code.take())
     }
 
     pub(super) fn break_timing(&mut self) {
@@ -215,6 +225,17 @@ impl Learning {
         let mut slots = Cow::Borrowed(exercise.words.as_slice());
         let units = self.open_slots(exercise, &mut slots)?;
         self.words = OpenWord::resolve(&slots, &units)?;
+        self.code = if let ExerciseKind::Programming(revision, id, purpose) = exercise.kind {
+            Some(CodePairs::new(
+                cadence_core::retirement::Item::parse(id.key())?,
+                revision,
+                purpose,
+                units.len(),
+                self.adaptation.hesitation_ceiling,
+            )?)
+        } else {
+            None
+        };
         self.pairs = if phase == cadence_trainer::Phase::AdaptiveWords
             && let Some(last) = self.words.last()
         {

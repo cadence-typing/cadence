@@ -75,6 +75,12 @@ epoch, so a late answer to the earlier overlay changes nothing.
 
 On plans with a pair report, use the version 1 `key` operation (`c` on Today or Progress, `Escape` to go back, `Enter` to accept a displayed offer). This resolves to the same internal typed commands as terminal input. The pinned v1 `action.name` enum has no pair-specific command. `Begin` and its historical aliases never accept an offer implicitly.
 
+## Authored programming (#116, schema 9 development)
+
+`hello` with `scenario` set to `coach-rust` or `coach-shell` uses the same one-track planner as `--pack code-rust --coach` or `--pack code-shell --coach`. The profile supplies duration and layout. The `tracks` array uses the same human labels as the screen, `Rust` and `shell`, not storage keys. Use an isolated profile for recorded examples. Headless sessions are synthetic and do not advance the daily language. They never open a live retirement generation: where a live check would require a new grant, the synthetic session reports no fresh check and uses repeatable practice. This is intentional, not permission to replay reserved content. Mixed and drill material use the same seed and planner as live practice.
+
+`scripted_sessions::programming::delivery::replay` compares 60×18 Today and prompt text before version normalization. It drives two daily plans with `key` and `advance` (the first content key starts active time), and independently populates identical temporary histories for a measured drill. A cold history must diverge. Ordinary CLI replay still starts fresh; a trace does not carry a profile or retirement authority.
+
 ## Journeys
 
 `fixtures/journeys/*.jsonl` are recorded traces of the H-05 journeys;

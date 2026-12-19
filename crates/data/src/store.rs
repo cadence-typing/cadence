@@ -39,10 +39,14 @@ pub struct StoreBootstrap {
     pub(crate) word_sources: crate::word_history::WordSources,
     /// Only daily practice requests the separately scoped word projection.
     pub words: Option<cadence_core::word_window::WordHistory>,
+    /// Optional programming projection for this exact mode and bank.
+    pub code: Option<cadence_core::code_history::History>,
     /// Shown probes, the last comparable strata and sessions since a probe.
     pub probes: ProbeHistory,
     /// Recent compatible daily blocks, excluding packs before windowing.
     pub pace_recent: Vec<SessionRecap>,
+    /// Last completed, live daily programming phase in durable order.
+    pub prior_language: Option<cadence_core::code::Language>,
     /// The latest suggested pace per typing track (#62).
     pub pace_targets: PaceTargets,
 }
@@ -60,6 +64,7 @@ pub struct CommitReceipt {
 pub struct ProgressStore {
     pub(crate) connection: Connection,
     _lock: WriterLock,
+    pub(crate) check_run: Option<cadence_core::retirement::Run>,
 }
 
 /// Bounded SQLite contention budget; never an unbounded UI-thread wait.
@@ -121,6 +126,7 @@ impl ProgressStore {
         Ok(Self {
             connection,
             _lock: lock,
+            check_run: None,
         })
     }
 
@@ -317,6 +323,7 @@ impl ProgressStore {
         let (learner, word_sources) =
             crate::daily::learner(&sessions, adopter, basis, learner_window);
         let pace_recent = crate::daily::pace_recent(&sessions, adopter, basis);
+        let prior_language = crate::daily::prior_language(&sessions);
         // Sessions arrive in day/session order; keep the newest ones that
         // recorded any typing, finished or not (the status is carried).
         history.recent = sessions
@@ -371,11 +378,13 @@ impl ProgressStore {
             history,
             learner,
             words: None,
+            code: None,
             word_sources: crate::word_history::WordSources {
                 keys: word_sources,
                 capacity: learner_window,
             },
             pace_recent,
+            prior_language,
             probes,
             pace_targets,
         })

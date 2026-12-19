@@ -6,6 +6,7 @@ mod import;
 #[cfg(feature = "perf")]
 mod perf;
 mod practice;
+mod programming;
 #[cfg(test)]
 #[expect(
     clippy::arithmetic_side_effects,
@@ -98,6 +99,9 @@ fn run(options: cli::Options) -> Result<(), Box<dyn Error>> {
                 restored.sessions,
                 backup.display(),
                 restored.schema
+            );
+            println!(
+                "Fresh programming checks are disabled on this restored profile: later exposures are unknown. Ordinary practice is available."
             );
             if let Some(previous) = restored.previous {
                 println!("The replaced database is kept as {}.", previous.display());
@@ -207,6 +211,13 @@ pub(crate) fn apply_config(
             _ => Some(cadence_engine::view::TextSize::Auto),
         };
     }
+    use cadence_core::code::{Language, Setting};
+    options.programming = match config.text("session.programming") {
+        Some("rust") => Setting::Fixed(Language::Rust),
+        Some("shell") => Setting::Fixed(Language::Shell),
+        Some("alternate") => Setting::Alternate,
+        _ => Setting::Off,
+    };
     options.numpad = config.boolean("keyboard.numpad").unwrap_or(true);
     options.numeric = cadence_trainer::numeric::NumericOptions {
         operators: config
@@ -328,7 +339,7 @@ impl Material {
         )?;
         // Resolve standalone practice before planning. In particular, a due
         // transfer probe must never split (or replace) a pack's prose phase.
-        let standalone = options.pack.as_deref();
+        let standalone = options.pack.as_ref().map(cli::PackChoice::name);
         let learner = if standalone.is_some() {
             LearnerModel::cold(policy)
         } else {
@@ -346,19 +357,6 @@ impl Material {
             None => policy.session.default_budget_seconds,
         };
         let track = standalone.map(|_| Phase::Prose).or(options.track);
-        let disabled: Vec<Phase> = match track {
-            Some(selected) => policy
-                .session
-                .phase_order
-                .iter()
-                .copied()
-                .filter(|phase| *phase != selected && *phase != Phase::Review)
-                .collect(),
-            // No numpad (#78): its phase is disabled and plan::allocate gives its
-            // seconds to the others.
-            None if !options.numpad => vec![Phase::Numpad],
-            None => Vec::new(),
-        };
         let seed = options
             .seed
             .unwrap_or_else(|| session_seed(bootstrap.next_session.get(), day));
@@ -379,7 +377,36 @@ impl Material {
             }),
             numeric: options.numeric,
         };
-        let plan = build_session_plan(policy, inputs, seed, &disabled, budget)?;
+        if let Some(cli::PackChoice::Coach(language)) = &options.pack {
+            let plan = cadence_trainer::plan::standalone_code(
+                policy,
+                inputs,
+                *language,
+                options.layout,
+                seed,
+                budget,
+            )?;
+            let name = standalone.ok_or("missing coach pack")?;
+            return Ok(Engine::new_plan(plan)?.with_pack(load_pack(name, options)?.digest));
+        }
+        let plan = if let Some(selected) = track {
+            let disabled: Vec<_> = policy
+                .session
+                .phase_order
+                .iter()
+                .copied()
+                .filter(|phase| *phase != selected && *phase != Phase::Review)
+                .collect();
+            build_session_plan(policy, inputs, seed, &disabled, budget)?
+        } else {
+            cadence_trainer::plan::Routine {
+                setting: options.programming,
+                prior: bootstrap.prior_language,
+                keypad: options.numpad,
+                layout: options.layout,
+            }
+            .plan(policy, inputs, seed, budget)?
+        };
         // A pack session (#85): the same single-track plan, over the pack.
         let Some(name) = standalone else {
             if options.track.is_none()

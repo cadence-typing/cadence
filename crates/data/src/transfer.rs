@@ -137,6 +137,7 @@ impl PortableLearning {
 #[derive(Serialize)]
 struct PortableExport {
     schema_version: i64,
+    code_checks: crate::retirement::Export,
     sessions: Vec<PortableSession>,
 }
 
@@ -171,6 +172,11 @@ impl ProgressStore {
                 ));
             }
             crate::chunk_rows::validate_payloads(&target, SUPPORTED_SCHEMA)?;
+            if crate::retirement::export(&target)? != crate::retirement::export(&self.connection)? {
+                return Err(StoreError::Corrupt(
+                    "backup code ledger differs from source".into(),
+                ));
+            }
             if records::validate_database(&target)? != expected {
                 return Err(StoreError::Corrupt(
                     "backup progress differs from source".into(),
@@ -241,6 +247,7 @@ impl ProgressStore {
                 &mut file,
                 &PortableExport {
                     schema_version: SUPPORTED_SCHEMA,
+                    code_checks: crate::retirement::export(&self.connection)?,
                     sessions,
                 },
             )
@@ -259,8 +266,7 @@ impl ProgressStore {
 pub struct Restored {
     /// Sessions in the restored database.
     pub sessions: usize,
-    /// The schema the backup was written with (an older one migrates on the
-    /// next open).
+    /// Schema of the source backup, before migrating the staged copy.
     pub schema: i64,
     /// Where the replaced database is kept, when there was one.
     pub previous: Option<std::path::PathBuf>,
@@ -333,6 +339,14 @@ impl ProgressStore {
                 return Err(StoreError::Corrupt(
                     "the restore copy differs from the backup".into(),
                 ));
+            }
+            // An offline backup cannot account for exposure after it was
+            // taken. Disable checks in the staged copy, never in the source.
+            schema::migrate(&mut target, version)?;
+            if target.execute("UPDATE check_ledger SET restored=1 WHERE id=1", [])? != 1
+                || validated(&target)? != (SUPPORTED_SCHEMA, sessions)
+            {
+                return Err(StoreError::Corrupt("inconsistent staged restore".into()));
             }
             target
                 .close()

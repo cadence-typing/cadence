@@ -11,8 +11,8 @@ use cadence_trainer::{ExerciseKind, Phase};
 
 /// Mirrors runtime policy `maximum_extra_input_units` (trainer-v2.toml).
 const EXTRA_INPUT_UNITS: u32 = 128;
-/// One accumulator per distinct `Track` variant.
-pub(super) const TRACK_CAPACITY: usize = 7;
+/// One accumulator per possible track in this session.
+pub(super) const TRACK_CAPACITY: usize = Track::SESSION_CAPACITY;
 
 impl Engine {
     pub(super) fn advance_clock(
@@ -85,6 +85,7 @@ impl Engine {
         Ok(None)
     }
     pub(super) fn open_exercise(&mut self, at: MonoTick) -> Result<(), CoreError> {
+        self.open_program()?;
         let phase = self
             .plan
             .phases
@@ -165,6 +166,7 @@ impl Engine {
                 .map(|phase| track_phase(phase.phase))
                 .ok_or_else(|| invalid("missing phase"))??;
             self.learning.cut(track)?;
+            self.close_program()?;
         }
         Ok(())
     }
@@ -223,7 +225,8 @@ impl Engine {
             self.pause_for(at, super::PauseReason::Requested)?;
             return Ok(DomainOutcome::None);
         }
-        let numpad = self.current_track()? == Track::Numpad;
+        let track = self.current_track()?;
+        let numpad = track == Track::Numpad;
         let Some(ledger) = self.ledger.as_mut() else {
             return Err(invalid("missing practice ledger"));
         };
@@ -435,6 +438,10 @@ pub(super) const fn track_kind(kind: ExerciseKind) -> Track {
         ExerciseKind::Numpad => Track::Numpad,
         ExerciseKind::Prose => Track::Prose,
         ExerciseKind::Probe => Track::Benchmark,
+        ExerciseKind::Programming(revision, ..) => match revision.language {
+            cadence_core::code::Language::Rust => Track::CodeRust,
+            cadence_core::code::Language::Shell => Track::CodeShell,
+        },
     }
 }
 pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {
@@ -446,6 +453,8 @@ pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {
         Phase::Prose => Ok(Track::Prose),
         Phase::Review => Ok(Track::Review),
         Phase::Probe => Ok(Track::Benchmark),
+        Phase::CodeRust => Ok(Track::CodeRust),
+        Phase::CodeShell => Ok(Track::CodeShell),
     }
 }
 

@@ -20,6 +20,36 @@ fn daily(session: &&StoredSession) -> bool {
     )
 }
 
+/// The rotation follows commit identity, not local calendar order. Input
+/// has already been filtered for live provenance. The end of a completed
+/// daily session implies its programming phase reached its deadline. A
+/// phase with no actual first attempt is not evidence of a language turn.
+pub(crate) fn prior_language(sessions: &[StoredSession]) -> Option<cadence_core::code::Language> {
+    use cadence_core::code::{Mode, Origin, Partition, advance};
+    sessions
+        .iter()
+        .filter(daily)
+        .filter_map(|session| {
+            let checkpoint = &session.checkpoint;
+            let progress = &checkpoint.progress;
+            let origin = match progress.status {
+                ProgressStatus::Completed => Origin::Complete,
+                ProgressStatus::Running | ProgressStatus::Abandoned => Origin::Interrupted,
+            };
+            let completed = progress
+                .tracks
+                .iter()
+                .find_map(|row| match row.track.partition() {
+                    Partition::Code(language) if row.first_attempted > 0 => Some(language),
+                    Partition::Code(_) | Partition::Ordinary => None,
+                });
+            advance(None, Mode::Daily, origin, completed)
+                .map(|language| (checkpoint.key.session.get(), language))
+        })
+        .max_by_key(|(session, _)| *session)
+        .map(|(_, language)| language)
+}
+
 /// A letter or letter-pair skill on the main lane: the same keys on every
 /// layout (#77).
 fn letters_only(key: SkillKey) -> bool {
