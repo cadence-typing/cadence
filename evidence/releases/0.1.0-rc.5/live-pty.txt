@@ -1,0 +1,7 @@
+schema 8 -> 9: unchanged full live session including words, digest and chain
+rust live mixed export: 12 code transitions
+shell live mixed export: 12 code transitions
+schema 9 restore: all records retained, fresh checks disabled
+rc.4 refused schema 9 without damage
+prior .previous preserved; repeated restore refused until archived
+rc.4 restore from pre-upgrade backup preserved original records
