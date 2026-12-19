@@ -1,0 +1,4 @@
+schema 7 -> 8: unchanged full live session including chunk bytes, digest and chain
+live mixed export: 6 new word-pair rows
+rc.3 refused schema 8 without damage
+rc.3 restore from pre-upgrade backup preserved original records
