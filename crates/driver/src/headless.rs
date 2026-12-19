@@ -581,7 +581,15 @@ impl<S: Services> Headless<S> {
         let actions: Vec<&str> = match &view.screen {
             // Pair controls use `key` on wire v1. Never advertise a semantic
             // action outside the pinned request schema or start by accident.
-            ScreenView::Today { .. } if view.pair_report.is_some() => vec!["Quit"],
+            ScreenView::Today { .. }
+                if view.pair_report.is_some()
+                    || matches!(
+                        view.progress,
+                        Some(cadence_engine::progress::ProgressView::Programming(_))
+                    ) =>
+            {
+                vec!["Quit"]
+            }
             ScreenView::Today { .. } => vec!["StartDailyPlan"],
             ScreenView::Practice { paused: true, .. } => vec!["Resume"],
             ScreenView::Practice { .. } => vec!["Pause"],

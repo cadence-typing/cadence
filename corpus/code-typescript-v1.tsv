@@ -1,0 +1,150 @@
+typescript-001	const user = users.at(0);
+typescript-002	for (const user of users) {\n  render(user.name);\n}
+typescript-003	const userIds = users.map(item => item.id);
+typescript-004	if (user) {\n  seen.add(user.id);\n}
+typescript-005	const [user, ...rest] = users;
+typescript-006	const book = books.at(0);
+typescript-007	for (const book of books) {\n  render(book.name);\n}
+typescript-008	const bookIds = books.map(item => item.id);
+typescript-009	if (book) {\n  seen.add(book.id);\n}
+typescript-010	const [book, ...rest] = books;
+typescript-011	const file = files.at(0);
+typescript-012	for (const file of files) {\n  render(file.name);\n}
+typescript-013	const fileIds = files.map(item => item.id);
+typescript-014	if (file) {\n  seen.add(file.id);\n}
+typescript-015	const [file, ...rest] = files;
+typescript-016	const job = jobs.at(0);
+typescript-017	for (const job of jobs) {\n  render(job.name);\n}
+typescript-018	const jobIds = jobs.map(item => item.id);
+typescript-019	if (job) {\n  seen.add(job.id);\n}
+typescript-020	const [job, ...rest] = jobs;
+typescript-021	const note = notes.at(0);
+typescript-022	for (const note of notes) {\n  render(note.name);\n}
+typescript-023	const noteIds = notes.map(item => item.id);
+typescript-024	if (note) {\n  seen.add(note.id);\n}
+typescript-025	const [note, ...rest] = notes;
+typescript-026	const team = teams.at(0);
+typescript-027	for (const team of teams) {\n  render(team.name);\n}
+typescript-028	const teamIds = teams.map(item => item.id);
+typescript-029	if (team) {\n  seen.add(team.id);\n}
+typescript-030	const [team, ...rest] = teams;
+typescript-031	const city = cities.at(0);
+typescript-032	for (const city of cities) {\n  render(city.name);\n}
+typescript-033	const cityIds = cities.map(item => item.id);
+typescript-034	if (city) {\n  seen.add(city.id);\n}
+typescript-035	const [city, ...rest] = cities;
+typescript-036	const tag = tags.at(0);
+typescript-037	for (const tag of tags) {\n  render(tag.name);\n}
+typescript-038	const tagIds = tags.map(item => item.id);
+typescript-039	if (tag) {\n  seen.add(tag.id);\n}
+typescript-040	const [tag, ...rest] = tags;
+typescript-041	const order = orders.at(0);
+typescript-042	for (const order of orders) {\n  render(order.name);\n}
+typescript-043	const orderIds = orders.map(item => item.id);
+typescript-044	if (order) {\n  seen.add(order.id);\n}
+typescript-045	const [order, ...rest] = orders;
+typescript-046	const tile = tiles.at(0);
+typescript-047	for (const tile of tiles) {\n  render(tile.name);\n}
+typescript-048	const tileIds = tiles.map(item => item.id);
+typescript-049	if (tile) {\n  seen.add(tile.id);\n}
+typescript-050	const [tile, ...rest] = tiles;
+typescript-051	const title: string = "Untitled";
+typescript-052	type Entry = { title: string; id: number };
+typescript-053	if (!title.trim()) throw new Error("Missing title");
+typescript-054	const line = `title: ${data.title}`;
+typescript-055	return { ...options, title: "Untitled" };
+typescript-056	const color: string = "blue";
+typescript-057	type Entry = { color: string; id: number };
+typescript-058	if (!color.trim()) throw new Error("Missing color");
+typescript-059	const line = `color: ${data.color}`;
+typescript-060	return { ...options, color: "blue" };
+typescript-061	const author: string = "Guest";
+typescript-062	type Entry = { author: string; id: number };
+typescript-063	if (!author.trim()) throw new Error("Missing author");
+typescript-064	const line = `author: ${data.author}`;
+typescript-065	return { ...options, author: "Guest" };
+typescript-066	const theme: string = "light";
+typescript-067	type Entry = { theme: string; id: number };
+typescript-068	if (!theme.trim()) throw new Error("Missing theme");
+typescript-069	const line = `theme: ${data.theme}`;
+typescript-070	return { ...options, theme: "light" };
+typescript-071	const mode: string = "edit";
+typescript-072	type Entry = { mode: string; id: number };
+typescript-073	if (!mode.trim()) throw new Error("Missing mode");
+typescript-074	const line = `mode: ${data.mode}`;
+typescript-075	return { ...options, mode: "edit" };
+typescript-076	const scope: string = "local";
+typescript-077	type Entry = { scope: string; id: number };
+typescript-078	if (!scope.trim()) throw new Error("Missing scope");
+typescript-079	const line = `scope: ${data.scope}`;
+typescript-080	return { ...options, scope: "local" };
+typescript-081	const status: string = "draft";
+typescript-082	type Entry = { status: string; id: number };
+typescript-083	if (!status.trim()) throw new Error("Missing status");
+typescript-084	const line = `status: ${data.status}`;
+typescript-085	return { ...options, status: "draft" };
+typescript-086	const style: string = "plain";
+typescript-087	type Entry = { style: string; id: number };
+typescript-088	if (!style.trim()) throw new Error("Missing style");
+typescript-089	const line = `style: ${data.style}`;
+typescript-090	return { ...options, style: "plain" };
+typescript-091	const unit: string = "bytes";
+typescript-092	type Entry = { unit: string; id: number };
+typescript-093	if (!unit.trim()) throw new Error("Missing unit");
+typescript-094	const line = `unit: ${data.unit}`;
+typescript-095	return { ...options, unit: "bytes" };
+typescript-096	const format: string = "text";
+typescript-097	type Entry = { format: string; id: number };
+typescript-098	if (!format.trim()) throw new Error("Missing format");
+typescript-099	const line = `format: ${data.format}`;
+typescript-100	return { ...options, format: "text" };
+typescript-101	const height = Math.max(0, size.height);
+typescript-102	function read(x: Box): number {\n  return x.height;\n}
+typescript-103	const { height = 16 } = config;
+typescript-104	if (box.height < 16) {\n  resize(box);\n}
+typescript-105	const label = `height: ${box.height.toFixed(2)}`;
+typescript-106	const width = Math.max(0, size.width);
+typescript-107	function read(x: Box): number {\n  return x.width;\n}
+typescript-108	const { width = 80 } = config;
+typescript-109	if (box.width < 80) {\n  resize(box);\n}
+typescript-110	const label = `width: ${box.width.toFixed(2)}`;
+typescript-111	const radius = Math.max(0, size.radius);
+typescript-112	function read(x: Box): number {\n  return x.radius;\n}
+typescript-113	const { radius = 12 } = config;
+typescript-114	if (box.radius < 12) {\n  resize(box);\n}
+typescript-115	const label = `radius: ${box.radius.toFixed(2)}`;
+typescript-116	const offset = Math.max(0, size.offset);
+typescript-117	function read(x: Box): number {\n  return x.offset;\n}
+typescript-118	const { offset = 32 } = config;
+typescript-119	if (box.offset < 32) {\n  resize(box);\n}
+typescript-120	const label = `offset: ${box.offset.toFixed(2)}`;
+typescript-121	const scale = Math.max(0, size.scale);
+typescript-122	function read(x: Box): number {\n  return x.scale;\n}
+typescript-123	const { scale = 10 } = config;
+typescript-124	if (box.scale < 10) {\n  resize(box);\n}
+typescript-125	const label = `scale: ${box.scale.toFixed(2)}`;
+typescript-126	const limit = Math.max(0, size.limit);
+typescript-127	function read(x: Box): number {\n  return x.limit;\n}
+typescript-128	const { limit = 50 } = config;
+typescript-129	if (box.limit < 50) {\n  resize(box);\n}
+typescript-130	const label = `limit: ${box.limit.toFixed(2)}`;
+typescript-131	const delay = Math.max(0, size.delay);
+typescript-132	function read(x: Box): number {\n  return x.delay;\n}
+typescript-133	const { delay = 20 } = config;
+typescript-134	if (box.delay < 20) {\n  resize(box);\n}
+typescript-135	const label = `delay: ${box.delay.toFixed(2)}`;
+typescript-136	const depth = Math.max(0, size.depth);
+typescript-137	function read(x: Box): number {\n  return x.depth;\n}
+typescript-138	const { depth = 24 } = config;
+typescript-139	if (box.depth < 24) {\n  resize(box);\n}
+typescript-140	const label = `depth: ${box.depth.toFixed(2)}`;
+typescript-141	const length = Math.max(0, size.length);
+typescript-142	function read(x: Box): number {\n  return x.length;\n}
+typescript-143	const { length = 40 } = config;
+typescript-144	if (box.length < 40) {\n  resize(box);\n}
+typescript-145	const label = `length: ${box.length.toFixed(2)}`;
+typescript-146	const stride = Math.max(0, size.stride);
+typescript-147	function read(x: Box): number {\n  return x.stride;\n}
+typescript-148	const { stride = 15 } = config;
+typescript-149	if (box.stride < 15) {\n  resize(box);\n}
+typescript-150	const label = `stride: ${box.stride.toFixed(2)}`;

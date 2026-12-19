@@ -99,6 +99,18 @@ pub(crate) fn validate_payloads(connection: &Connection, schema: i64) -> Result<
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let chunk = decode_row(row)?;
+        if schema < crate::schema::LANGUAGE_SCHEMA
+            && chunk.code_pairs().is_some_and(|pairs| {
+                matches!(
+                    pairs.revision().language,
+                    cadence_core::code::Language::Python | cadence_core::code::Language::TypeScript
+                )
+            })
+        {
+            return Err(StoreError::Corrupt(
+                "new language evidence before schema 10".into(),
+            ));
+        }
         if schema < crate::schema::RETIREMENT_SCHEMA && chunk.code_pairs().is_some() {
             return Err(StoreError::Corrupt("code evidence before schema 9".into()));
         }

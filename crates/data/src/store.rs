@@ -41,6 +41,8 @@ pub struct StoreBootstrap {
     pub words: Option<cadence_core::word_window::WordHistory>,
     /// Optional programming projection for this exact mode and bank.
     pub code: Option<cadence_core::code_history::History>,
+    /// Programming Progress, including languages not selected for practice.
+    pub code_progress: Vec<cadence_core::code_history::ProgressScope>,
     /// Shown probes, the last comparable strata and sessions since a probe.
     pub probes: ProbeHistory,
     /// Recent compatible daily blocks, excluding packs before windowing.
@@ -379,6 +381,7 @@ impl ProgressStore {
             learner,
             words: None,
             code: None,
+            code_progress: Vec::new(),
             word_sources: crate::word_history::WordSources {
                 keys: word_sources,
                 capacity: learner_window,

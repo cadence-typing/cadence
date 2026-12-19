@@ -47,14 +47,12 @@ pub(super) fn exercises(
         // slot is a non-due review slot, so every slot is substitutable.
         // Probes are carved out of prose after allocation (#64).
         Phase::Probe => Ok(Vec::new()),
-        Phase::CodeRust | Phase::CodeShell => {
+        Phase::CodeRust | Phase::CodeShell | Phase::CodePython | Phase::CodeTypeScript => {
             let (layout, seed) = programming
                 .ok_or_else(|| PlanError::Content("missing programming basis".into()))?;
-            let language = if phase == Phase::CodeRust {
-                cadence_core::code::Language::Rust
-            } else {
-                cadence_core::code::Language::Shell
-            };
+            let language = phase
+                .language()
+                .ok_or_else(|| content("missing programming language"))?;
             crate::plan::programming::sample(policy, language, layout, seed)
         }
         Phase::Review => {

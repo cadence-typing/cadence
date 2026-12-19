@@ -235,7 +235,7 @@ fn standalone_before_probe(
     options.minutes = Some(5);
     options.seed = Some(42);
     let basis = crate::session::practice_basis(&options, Some(options.layout));
-    for name in ["code-rust", "code-shell"] {
+    for name in ["code-rust", "code-shell", "code-python", "code-typescript"] {
         options.pack = Some(crate::cli::PackChoice::Plain(name.into()));
         let store = ProgressStore::open_in(profile)?;
         let before = store.bootstrap_for(60, basis)?;
@@ -345,7 +345,13 @@ fn packs_ignore_a_due_transfer_probe() -> Result<(), Box<dyn std::error::Error>>
     let material = crate::Material::load()?;
     let daily = material.build_engine(&options, &policy, &due, day)?;
     assert!(daily.prepare(MonoTick::ORIGIN).learning.probe_today);
-    for name in ["code-rust", "code-shell", "notes"] {
+    for name in [
+        "code-rust",
+        "code-shell",
+        "code-python",
+        "code-typescript",
+        "notes",
+    ] {
         options.pack = Some(crate::cli::PackChoice::Plain(name.into()));
         let mut first = Vec::new();
         for history in [&empty, &due] {

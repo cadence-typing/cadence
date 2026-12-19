@@ -1,0 +1,150 @@
+python-001	for row in table:\n    print(row.name)
+python-002	labels = [str(row) for row in table]
+python-003	table_by_id = {row.id: row for row in table}
+python-004	first_row = next(iter(table), None)
+python-005	for i, row in enumerate(table, 1):\n    yield i, row.id
+python-006	for node in tree:\n    print(node.name)
+python-007	labels = [str(node) for node in tree]
+python-008	tree_by_id = {node.id: node for node in tree}
+python-009	first_node = next(iter(tree), None)
+python-010	for i, node in enumerate(tree, 1):\n    yield i, node.id
+python-011	for city in route:\n    print(city.name)
+python-012	labels = [str(city) for city in route]
+python-013	route_by_id = {city.id: city for city in route}
+python-014	first_city = next(iter(route), None)
+python-015	for i, city in enumerate(route, 1):\n    yield i, city.id
+python-016	for note in score:\n    print(note.name)
+python-017	labels = [str(note) for note in score]
+python-018	score_by_id = {note.id: note for note in score}
+python-019	first_note = next(iter(score), None)
+python-020	for i, note in enumerate(score, 1):\n    yield i, note.id
+python-021	for card in deck:\n    print(card.name)
+python-022	labels = [str(card) for card in deck]
+python-023	deck_by_id = {card.id: card for card in deck}
+python-024	first_card = next(iter(deck), None)
+python-025	for i, card in enumerate(deck, 1):\n    yield i, card.id
+python-026	for book in shelf:\n    print(book.name)
+python-027	labels = [str(book) for book in shelf]
+python-028	shelf_by_id = {book.id: book for book in shelf}
+python-029	first_book = next(iter(shelf), None)
+python-030	for i, book in enumerate(shelf, 1):\n    yield i, book.id
+python-031	for seat in room:\n    print(seat.name)
+python-032	labels = [str(seat) for seat in room]
+python-033	room_by_id = {seat.id: seat for seat in room}
+python-034	first_seat = next(iter(room), None)
+python-035	for i, seat in enumerate(room, 1):\n    yield i, seat.id
+python-036	for star in chart:\n    print(star.name)
+python-037	labels = [str(star) for star in chart]
+python-038	chart_by_id = {star.id: star for star in chart}
+python-039	first_star = next(iter(chart), None)
+python-040	for i, star in enumerate(chart, 1):\n    yield i, star.id
+python-041	for page in album:\n    print(page.name)
+python-042	labels = [str(page) for page in album]
+python-043	album_by_id = {page.id: page for page in album}
+python-044	first_page = next(iter(album), None)
+python-045	for i, page in enumerate(album, 1):\n    yield i, page.id
+python-046	for item in order:\n    print(item.name)
+python-047	labels = [str(item) for item in order]
+python-048	order_by_id = {item.id: item for item in order}
+python-049	first_item = next(iter(order), None)
+python-050	for i, item in enumerate(order, 1):\n    yield i, item.id
+python-051	title = data.get("title", "untitled")
+python-052	def read_title(meta):\n    return meta["title"].strip()
+python-053	if not title:\n    title = "untitled"
+python-054	print(f"title: {title!r}")
+python-055	record.setdefault("title", "untitled")
+python-056	color = data.get("color", "indigo")
+python-057	def read_color(meta):\n    return meta["color"].strip()
+python-058	if not color:\n    color = "indigo"
+python-059	print(f"color: {color!r}")
+python-060	record.setdefault("color", "indigo")
+python-061	author = data.get("author", "anonymous")
+python-062	def read_author(meta):\n    return meta["author"].strip()
+python-063	if not author:\n    author = "anonymous"
+python-064	print(f"author: {author!r}")
+python-065	record.setdefault("author", "anonymous")
+python-066	theme = data.get("theme", "paper")
+python-067	def read_theme(meta):\n    return meta["theme"].strip()
+python-068	if not theme:\n    theme = "paper"
+python-069	print(f"theme: {theme!r}")
+python-070	record.setdefault("theme", "paper")
+python-071	mode = data.get("mode", "quiet")
+python-072	def read_mode(meta):\n    return meta["mode"].strip()
+python-073	if not mode:\n    mode = "quiet"
+python-074	print(f"mode: {mode!r}")
+python-075	record.setdefault("mode", "quiet")
+python-076	scope = data.get("scope", "local")
+python-077	def read_scope(meta):\n    return meta["scope"].strip()
+python-078	if not scope:\n    scope = "local"
+python-079	print(f"scope: {scope!r}")
+python-080	record.setdefault("scope", "local")
+python-081	status = data.get("status", "draft")
+python-082	def read_status(meta):\n    return meta["status"].strip()
+python-083	if not status:\n    status = "draft"
+python-084	print(f"status: {status!r}")
+python-085	record.setdefault("status", "draft")
+python-086	style = data.get("style", "normal")
+python-087	def read_style(meta):\n    return meta["style"].strip()
+python-088	if not style:\n    style = "normal"
+python-089	print(f"style: {style!r}")
+python-090	record.setdefault("style", "normal")
+python-091	unit = data.get("unit", "seconds")
+python-092	def read_unit(meta):\n    return meta["unit"].strip()
+python-093	if not unit:\n    unit = "seconds"
+python-094	print(f"unit: {unit!r}")
+python-095	record.setdefault("unit", "seconds")
+python-096	format = data.get("format", "plain")
+python-097	def read_format(meta):\n    return meta["format"].strip()
+python-098	if not format:\n    format = "plain"
+python-099	print(f"format: {format!r}")
+python-100	record.setdefault("format", "plain")
+python-101	def clamp_height(value):\n    return min(16, max(0, value))
+python-102	half_height, extra = divmod(height, 2)
+python-103	height = int(settings["height"])
+python-104	if height < 0:\n    raise ValueError("negative height")
+python-105	sizes.update(height=16, active=True)
+python-106	def clamp_width(value):\n    return min(80, max(0, value))
+python-107	half_width, extra = divmod(width, 2)
+python-108	width = int(settings["width"])
+python-109	if width < 0:\n    raise ValueError("negative width")
+python-110	sizes.update(width=80, active=True)
+python-111	def clamp_radius(value):\n    return min(12, max(0, value))
+python-112	half_radius, extra = divmod(radius, 2)
+python-113	radius = int(settings["radius"])
+python-114	if radius < 0:\n    raise ValueError("negative radius")
+python-115	sizes.update(radius=12, active=True)
+python-116	def clamp_offset(value):\n    return min(32, max(0, value))
+python-117	half_offset, extra = divmod(offset, 2)
+python-118	offset = int(settings["offset"])
+python-119	if offset < 0:\n    raise ValueError("negative offset")
+python-120	sizes.update(offset=32, active=True)
+python-121	def clamp_scale(value):\n    return min(10, max(0, value))
+python-122	half_scale, extra = divmod(scale, 2)
+python-123	scale = int(settings["scale"])
+python-124	if scale < 0:\n    raise ValueError("negative scale")
+python-125	sizes.update(scale=10, active=True)
+python-126	def clamp_limit(value):\n    return min(50, max(0, value))
+python-127	half_limit, extra = divmod(limit, 2)
+python-128	limit = int(settings["limit"])
+python-129	if limit < 0:\n    raise ValueError("negative limit")
+python-130	sizes.update(limit=50, active=True)
+python-131	def clamp_delay(value):\n    return min(20, max(0, value))
+python-132	half_delay, extra = divmod(delay, 2)
+python-133	delay = int(settings["delay"])
+python-134	if delay < 0:\n    raise ValueError("negative delay")
+python-135	sizes.update(delay=20, active=True)
+python-136	def clamp_depth(value):\n    return min(24, max(0, value))
+python-137	half_depth, extra = divmod(depth, 2)
+python-138	depth = int(settings["depth"])
+python-139	if depth < 0:\n    raise ValueError("negative depth")
+python-140	sizes.update(depth=24, active=True)
+python-141	def clamp_length(value):\n    return min(40, max(0, value))
+python-142	half_length, extra = divmod(length, 2)
+python-143	length = int(settings["length"])
+python-144	if length < 0:\n    raise ValueError("negative length")
+python-145	sizes.update(length=40, active=True)
+python-146	def clamp_stride(value):\n    return min(15, max(0, value))
+python-147	half_stride, extra = divmod(stride, 2)
+python-148	stride = int(settings["stride"])
+python-149	if stride < 0:\n    raise ValueError("negative stride")
+python-150	sizes.update(stride=15, active=True)

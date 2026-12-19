@@ -63,7 +63,7 @@ impl Engine {
                         .plan
                         .phases
                         .iter()
-                        .any(|part| matches!(part.phase, Phase::CodeRust | Phase::CodeShell)) =>
+                        .any(|part| part.phase.language().is_some()) =>
                 {
                     Some("Code practice · separate from daily scores")
                 }
@@ -74,8 +74,7 @@ impl Engine {
                 cadence_core::progress::ContentClass::Standard
                 | cadence_core::progress::ContentClass::Operators => None,
             },
-            progress: (self.navigation_destination() == crate::commands::Destination::Progress)
-                .then(|| self.progress.view()),
+            progress: self.progress_view(),
             numpad_off: matches!(
                 self.settings.value("keyboard.numpad"),
                 Some(cadence_core::settings::Setting::Boolean(false))
@@ -89,10 +88,7 @@ impl Engine {
                 .plan
                 .phases
                 .iter()
-                .find(|part| {
-                    matches!(part.phase, Phase::CodeRust | Phase::CodeShell)
-                        && self.pack_digest.is_none()
-                })
+                .find(|part| part.phase.language().is_some() && self.pack_digest.is_none())
                 .map(|part| (phase_label(part.phase), part.seconds)),
             display: self.display_view(),
             history: self.history.clone(),
@@ -178,7 +174,9 @@ impl Engine {
             | Phase::Review
             | Phase::Probe
             | Phase::CodeRust
-            | Phase::CodeShell => return None,
+            | Phase::CodeShell
+            | Phase::CodePython
+            | Phase::CodeTypeScript => return None,
         };
         self.target_groups()
             .into_iter()
@@ -471,11 +469,17 @@ impl Engine {
                         self.program.as_ref().map(|p| p.report.activity),
                     ) {
                         (
-                            Phase::CodeRust | Phase::CodeShell,
+                            Phase::CodeRust
+                            | Phase::CodeShell
+                            | Phase::CodePython
+                            | Phase::CodeTypeScript,
                             Some(crate::programming::Activity::Check),
                         ) => "Fresh checks among other examples. Nothing runs.".into(),
                         (
-                            Phase::CodeRust | Phase::CodeShell,
+                            Phase::CodeRust
+                            | Phase::CodeShell
+                            | Phase::CodePython
+                            | Phase::CodeTypeScript,
                             Some(crate::programming::Activity::Drill),
                         ) => "Alternate focused and unrelated examples. Nothing runs.".into(),
                         _ => phase_purpose(
@@ -542,6 +546,8 @@ fn phase_label(phase: Phase) -> &'static str {
         Phase::Probe => "probe",
         Phase::CodeRust => "Rust",
         Phase::CodeShell => "shell",
+        Phase::CodePython => "Python",
+        Phase::CodeTypeScript => "TypeScript",
     }
 }
 
@@ -579,7 +585,7 @@ fn phase_purpose(
         (Phase::Numpad, None) => "Exact entries. Leading zeros count.".to_string(),
         (Phase::Prose, _) => "Not targeted: this measures how accuracy carries into sentences. Slips here feed your closing review and tomorrow's words.".to_string(),
         (Phase::Review, _) => "Retype this session's misses; not in the headline.".to_string(),
-        (Phase::CodeRust | Phase::CodeShell, _) => "Mixed code sample. Scored separately; nothing runs.".to_string(),
+        (Phase::CodeRust | Phase::CodeShell | Phase::CodePython | Phase::CodeTypeScript, _) => "Mixed code sample. Scored separately; nothing runs.".to_string(),
         (Phase::Probe, _) => {
             "Unseen text, measured once: how your skill carries over. Not practice; not in the headline."
                 .to_string()

@@ -388,7 +388,13 @@ fn result_row(buffer: &mut Buffer, area: Rect, row: Row<'_>, palette: Palette) {
     let earlier = baseline.and_then(|b| b.tracks.first());
     let delta = match earlier {
         // Retyping recent misses is easier than first-pass typing (#60).
-        _ if matches!(report.track, Track::CodeRust | Track::CodeShell) => "code only".to_string(),
+        _ if matches!(
+            report.track.partition(),
+            cadence_core::code::Partition::Code(_)
+        ) =>
+        {
+            "code only".to_string()
+        }
         _ if !report.track.in_headline() => "not in the headline".to_string(),
         None => "first time".to_string(),
         Some(before) => {
@@ -428,6 +434,8 @@ const fn track_label(track: Track) -> &'static str {
         Track::Prose => "prose",
         Track::Review => "review",
         Track::Benchmark => "probe",
-        Track::CodeRust | Track::CodeShell => track.label(),
+        Track::CodeRust | Track::CodeShell | Track::CodePython | Track::CodeTypeScript => {
+            track.label()
+        }
     }
 }

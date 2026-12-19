@@ -67,6 +67,7 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Append-only observation chunks and a rebuildable learner state](2026-11-26-observation-chunks.md) | accepted | complete | [#11](https://github.com/cadence-typing/cadence/issues/11) |
 | — | [Unbounded protocol proofs as kernel machines in Lean](2026-11-26-protocol-proofs-as-kernel-machines.md) | accepted | complete | [#12](https://github.com/cadence-typing/cadence/issues/12) |
 | — | [Full numeric keypad practice](2026-11-27-full-numeric-keypad-practice.md) | accepted | complete | [#101](https://github.com/cadence-typing/cadence/issues/101) |
+| — | [Four programming languages and comparable Progress](2026-12-18-programming-languages.md) | accepted | complete | [#125](https://github.com/cadence-typing/cadence/issues/125), [#126](https://github.com/cadence-typing/cadence/issues/126) |
 | — | [Personal transition coaching in daily practice](2026-12-16-personal-transition-coaching.md) | accepted | complete | [#107](https://github.com/cadence-typing/cadence/issues/107) |
 | — | [Hosted proof job budget for programming previews](2026-12-18-hosted-proof-budget.md) | accepted | complete | [#155](https://github.com/cadence-typing/cadence/issues/155) |
 | — | [Adaptive code practice and fresh snippet checks](2026-12-16-adaptive-code-practice.md) | accepted | complete | [#108](https://github.com/cadence-typing/cadence/issues/108) |

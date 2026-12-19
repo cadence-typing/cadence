@@ -125,10 +125,7 @@ impl Engine {
         if self.program.is_some() || self.storage.is_some() {
             return Err(invalid("programming already started"));
         }
-        let phase = match language {
-            Language::Rust => Phase::CodeRust,
-            Language::Shell => Phase::CodeShell,
-        };
+        let phase = Phase::programming(language);
         let part = self
             .plan
             .phases
@@ -198,7 +195,7 @@ impl Engine {
         let Some(phase) = self.plan.phases.get_mut(self.phase_index) else {
             return Err(invalid("missing phase"));
         };
-        if !matches!(phase.phase, Phase::CodeRust | Phase::CodeShell) {
+        if phase.phase.language().is_none() {
             return Ok(());
         }
         let slot = phase

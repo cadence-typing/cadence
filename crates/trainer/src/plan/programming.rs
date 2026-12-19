@@ -57,8 +57,7 @@ impl Routine {
                     Part::Words => Phase::AdaptiveWords,
                     Part::NumberRow => Phase::NumberRow,
                     Part::Keypad => Phase::Numpad,
-                    Part::Code(Language::Rust) => Phase::CodeRust,
-                    Part::Code(Language::Shell) => Phase::CodeShell,
+                    Part::Code(language) => Phase::programming(language),
                     Part::Prose => Phase::Prose,
                     Part::Review => Phase::Review,
                 },
@@ -91,10 +90,7 @@ pub fn standalone_code(
             "ordinary learner supplied to code practice".into(),
         ));
     }
-    let phase = match language {
-        Language::Rust => Phase::CodeRust,
-        Language::Shell => Phase::CodeShell,
-    };
+    let phase = Phase::programming(language);
     let exclusive = Slice {
         phase,
         minimum: policy.session.minimum_budget_seconds,

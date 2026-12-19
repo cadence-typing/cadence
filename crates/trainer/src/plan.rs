@@ -72,10 +72,9 @@ impl ExerciseKind {
             Self::Numpad => "numpad",
             Self::Prose => "prose",
             Self::Probe => "transfer probe",
-            Self::Programming(revision, ..) => match revision.language {
-                cadence_core::code::Language::Rust => "Rust",
-                cadence_core::code::Language::Shell => "shell",
-            },
+            Self::Programming(revision, ..) => {
+                cadence_core::progress::Track::programming(revision.language).label()
+            }
         }
     }
 }

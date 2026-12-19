@@ -1,4 +1,5 @@
 //! Mixed daily program with real scored sessions, SQLite and restart.
+mod cycle;
 mod delivery;
 use super::{Run, play};
 use crate::{Material, cli::Options, session};
@@ -109,6 +110,8 @@ fn standalone_code_cannot_move_due_words_pace_or_the_eighth_probe() -> TestResul
     for (language, track) in [
         (Language::Rust, Track::CodeRust),
         (Language::Shell, Track::CodeShell),
+        (Language::Python, Track::CodePython),
+        (Language::TypeScript, Track::CodeTypeScript),
     ] {
         options.pack = Some(crate::cli::PackChoice::Coach(language));
         let mut run = start(extra.path(), &material, &policy, &options, DAY)?;
@@ -212,7 +215,12 @@ fn programming_stays_in_budget_and_out_of_explicit_tracks_and_packs() -> TestRes
         for pad in [false, true] {
             options.minutes = Some(minutes);
             options.numpad = pad;
-            for (language, label) in [(Language::Rust, "Rust"), (Language::Shell, "shell")] {
+            for (language, label) in [
+                (Language::Rust, "Rust"),
+                (Language::Shell, "shell"),
+                (Language::Python, "Python"),
+                (Language::TypeScript, "TypeScript"),
+            ] {
                 options.programming = Setting::Fixed(language);
                 let view = plan(&options)?;
                 let parts = view.phases;

@@ -1,0 +1,120 @@
+python-4284f18fdc3973ed6f2f60b7d3812845d5bccf45086b8c6875c934d6eb426cab	baseline	condition	flag-size	keep = width == 80 or prior != 0
+python-bf8b24bbc4e5afee5570a7dd1d8525678bc2de9f992992335c7202f58d4ab2e6	follow-up	condition	test-size	if angle == 32 or prev != 0:\n    go()
+python-9b6171fc055187454c8605a20b7ed964f9de95318c5572fc8cbaf5b52a387200	baseline	condition	flag-size	keep = level == 12 or prior != 0
+python-3f34685e5b13a2f21ade2cb7390f1ace0f7f18d8e7259b6552a3609844437493	follow-up	condition	test-size	if slope == 16 or prev != 0:\n    go()
+python-2515ba25c5a400dff0848c02e3b34224e810518a804728798151a25bfbfa2297	baseline	condition	flag-size	keep = count == 30 or prior != 0
+python-320fc04eeffc2274a21f433dc98efccac907a2da4b49b827eba706528fdd3905	follow-up	condition	test-size	if bytes == 64 or prev != 0:\n    go()
+python-adfd6c83475492ac43d25f564773a47f7ce92fecc3cfcdd0feda27acf9ab5d90	baseline	condition	flag-size	keep = delay == 50 or prior != 0
+python-bd511d34982df6673015a81595269232881350840ecb0e4d47e2d82a5ff883b7	follow-up	condition	test-size	if tempo == 20 or prev != 0:\n    go()
+python-24029cb3ccb64895fea3baa3d88a4f9c0bb5a51654c5288dccae3c206d28b83c	baseline	condition	flag-size	keep = speed == 60 or prior != 0
+python-d3fecc451a61a0124fe71ca2faf8eb3789b42b5a291f47cb5bfeb76860f995e4	follow-up	condition	test-size	if phase == 12 or prev != 0:\n    go()
+python-eda690d719efa8eb846d50de9c3cf9523ac82de5aa41a3c3fb7fdf04c9f1cd97	baseline	condition	flag-size	keep = depth == 16 or prior != 0
+python-6cde414f8287a5ee81beadecdd4d58a621cc391d8a15de2ca5c4ce4e6ca318ac	follow-up	condition	test-size	if quota == 50 or prev != 0:\n    go()
+python-a5e757664a141ddd54da42ee2a4ee765ba1476fa762b9b76ec6921573122369e	baseline	condition	flag-size	keep = total == 24 or prior != 0
+python-06ea70e6832abdb4698ebdffce08496d376301d11c0735a1ad9eb85fae6846fe	follow-up	condition	test-size	if scale == 24 or prev != 0:\n    go()
+python-104b66dd499be7decd5c9c0edcab547b25710d234a2dfecd7396e15cef1eedec	baseline	condition	flag-size	keep = limit == 20 or prior != 0
+python-7a6c7264045ea6f892d6ba1b7d96f2ead5ca3d75c56cbc2f79a7c5d943381bcf	follow-up	condition	test-size	if floor == 40 or prev != 0:\n    go()
+python-143fd852e1ff22bac43c8e7286d20a382faed23414e5e07117fb8c03cc145897	baseline	condition	flag-size	keep = index == 10 or prior != 0
+python-aa63117a308a7a0ed5dd4c4396eb5292681ddc6af94b198daf84550edc53c6e5	follow-up	condition	test-size	if turns == 10 or prev != 0:\n    go()
+python-c0351553f2f181bc96a238229e39701479cf1dbaf6589bb62828f7653b91a34f	baseline	condition	flag-size	keep = scale == 15 or prior != 0
+python-b562c380bca0013eebb91bf966768d0a127ec22bef4a2e8f273a7524803f25b0	follow-up	condition	test-size	if steps == 15 or prev != 0:\n    go()
+python-0d8f20b0dd0cf2b76d26b5b80c2dc6b594b17f38c22e59da0624ff112ad437f3	baseline	condition	ensure-size	assert (delta != 0) and width == 80
+python-360b6374742212204dd1ad771bdbe61baeec60f977c88a57d1e2032a5dc9d9cf	follow-up	condition	return-size	return (step != 0 and angle == 32)
+python-ea64631051336f2791ef933e9bd9a77e63600b0647eec3bb2e42a7b004becd9e	baseline	condition	ensure-size	assert (delta != 0) and level == 12
+python-e40ce1520d708da0e61e52d4aadd42430e65532d13e2377fab588aa38a820d7e	follow-up	condition	return-size	return (step != 0 and slope == 16)
+python-de215479f2100be794fc01142d7d473acccdc355783519a13262a1517eb2fe5f	baseline	condition	ensure-size	assert (delta != 0) and count == 30
+python-db5810c4b679438ff5241adfd4e7d87d37f9593505dbbb3d9c701199de3abc5b	follow-up	condition	return-size	return (step != 0 and bytes == 64)
+python-5bb6051d1f4612ba0f6ce2313839c5565a901dc35c960e05b76e129ee1b97b81	baseline	condition	ensure-size	assert (delta != 0) and delay == 50
+python-b50781c3bbe8d49c872a12b3115cb60074f00da9fea9c4118113357df2556833	follow-up	condition	return-size	return (step != 0 and tempo == 20)
+python-2ac05d0827b5f3f1f53363f2b5e349321584a9478523b19ce28fd1b14b7ffbfd	baseline	condition	ensure-size	assert (delta != 0) and speed == 60
+python-c35ed7848ad4c26ec91ea2297cc111e28040480946d153a1b9f00fa87775f4e0	follow-up	condition	return-size	return (step != 0 and phase == 12)
+python-adf5a07eb722acc590e8fcd71c17812d3607de2295c81c227a5e928d262c1468	baseline	condition	ensure-size	assert (delta != 0) and depth == 16
+python-147245ca8670593254ffe3f99d92fe832482509a6323c47f0914d76a4b8a8f71	follow-up	condition	return-size	return (step != 0 and quota == 50)
+python-f6a08119f265aa7e2c0bddb4b6a524d0a3d2bf5937db23a5d3d5ade1ab138c72	baseline	condition	ensure-size	assert (delta != 0) and total == 24
+python-ad9ec7c9b047e7d4668097ed5d9ae486b6a15b0a2924c6a8d74b87f57b9f6872	follow-up	condition	return-size	return (step != 0 and scale == 24)
+python-dd8329396f626f625bd7e616d501b6c84eb11b57cd2d5ca3a27715b05f545e0f	baseline	condition	ensure-size	assert (delta != 0) and limit == 20
+python-3277e7b3136baaa556b2cd053b3c6c71915e0fdc80ad1f60ee333b37e38155a0	follow-up	condition	return-size	return (step != 0 and floor == 40)
+python-17e0d9c5058458101ed93355e97db2411f7b39bb24285b13ce2a6f98d145b151	baseline	condition	ensure-size	assert (delta != 0) and index == 10
+python-208707a113055e228fdac985ec3f070f2237ed684a4383a9099c9b47afa9acb1	follow-up	condition	return-size	return (step != 0 and turns == 10)
+python-1724c4e143dc8541fd73b36b6b39ca112f6bd3d91b8baffc4050ae3522bed187	baseline	condition	ensure-size	assert (delta != 0) and scale == 15
+python-9ae5a6728639932e5643d15b7ed6a91f6c5257101771c43c0bb36527c23c9204	follow-up	condition	return-size	return (step != 0 and steps == 15)
+python-bbdfcccad3cdb25192d44539b61de6bf3fd53b8da39afb5150351f58f3edd28e	baseline	condition	flag-bound	keep = start >= 12 or prior <= 0
+python-b804df852242838e900edf8256b2c40632e42d9a9566f3e1895af613da9b3e5c	follow-up	condition	test-bound	if input >= 14 or prev <= 0:\n    go()
+python-7254e108e2dd869380f21ee341eb30f002f5116d383a07f368ea612d0de1baa1	baseline	condition	flag-bound	keep = score >= 90 or prior <= 0
+python-b2a427187bc54e1fd1eb78b4ff5b47113527182a2f8e83e85b1630a7b6829681	follow-up	condition	test-bound	if grade >= 60 or prev <= 0:\n    go()
+python-a5824d8e6d90f163797bd61e09038d92b42fb2e95e99245154058e7b3f8db98c	baseline	condition	flag-bound	keep = value >= 14 or prior <= 0
+python-728e53f3f7e23e8bc211509c255534f8f5d5d6a17f3722c1727d323438fbd076	follow-up	condition	test-bound	if angle >= 90 or prev <= 0:\n    go()
+python-cb89343cec7756097c5f6799db3a0f3b2048df562a9fa5c21d28eebf0cb67179	baseline	condition	flag-bound	keep = hours >= 24 or prior <= 0
+python-7fc5e2ed87e831ec281c311b20b4b176ac9bf01f87bb9be0c7eeab1ef21e2eb5	follow-up	condition	test-bound	if count >= 10 or prev <= 0:\n    go()
+python-e229f3177c5822f65251c4fb0c27f0951280be8eedeb8ae9bfd8ccff0923495f	baseline	condition	flag-bound	keep = years >= 18 or prior <= 0
+python-0dc7fcccc473d0313cb33a7c2f73ee5f6a571996d8079a6a5277fb3f9e1bd7e2	follow-up	condition	test-bound	if limit >= 20 or prev <= 0:\n    go()
+python-c16b2954fdcaa77b1bec0f3cc83a1be9d15a55c67083fed62f337356e648c853	baseline	condition	flag-bound	keep = ticks >= 60 or prior <= 0
+python-9c1acf4359a70385ddeeae3e6476f1a0dd3c2140d003ca377392bf80ee1b5918	follow-up	condition	test-bound	if slots >= 32 or prev <= 0:\n    go()
+python-a5f8d6a76acde1521fc0db72aacd6159c7caec795f3162c45d4b6fc7b2b5d548	baseline	condition	flag-bound	keep = quota >= 32 or prior <= 0
+python-b164ab0cb78c3315ee905fd0188d6993ee43c64c57aed479390844b97988ddd5	follow-up	condition	test-bound	if width >= 40 or prev <= 0:\n    go()
+python-f21b741b5b6867b3246336cb1150a35512ba6fa183e60208a811a5e9bc9d7aaf	baseline	condition	flag-bound	keep = frame >= 48 or prior <= 0
+python-d652448b5d1ceba2d5dc9d08caaa699bda214933d0a7ba7abcf11306b5ab5b82	follow-up	condition	test-bound	if pause >= 15 or prev <= 0:\n    go()
+python-7aed3fdcd587e5a92dc43b8f0dac72bd0fdfed9734856ed8585ba09c6cf15e3e	baseline	condition	flag-bound	keep = ratio >= 10 or prior <= 0
+python-a2a326c42641c1b57f49a21f3f73153954e6ab83791bdf3c040c783f0ed00e2c	follow-up	condition	test-bound	if spare >= 12 or prev <= 0:\n    go()
+python-8f780d844491033b760c2c3c2a3c9094b12fcb026f155b6eed5d16417c2b36c6	baseline	condition	flag-bound	keep = prior >= 75 or prior <= 0
+python-f4c1282517ccebf03d41ff8ff29c82f05b22428db60a40759dccf8aaa084040f	follow-up	condition	test-bound	if level >= 24 or prev <= 0:\n    go()
+python-8a817553818cffaca2a9c04a1163cf0d73d48e26c103a0b385ff5a78f9c3de02	baseline	condition	ensure-bound	assert (delta <= 0) and start >= 12
+python-a6debb2ca086c14dd997b26462c75456ee0490abefd3ce3f9e7cc48fb7bb2f6f	follow-up	condition	return-bound	return (step <= 0 and input >= 14)
+python-fba08af06311c210377a1e725eab2fe9ffcbb4dd8b68fe7766efd04afc010e50	baseline	condition	ensure-bound	assert (delta <= 0) and score >= 90
+python-f906de6d0cff23a746eaeffa8a237873a15cbf2ec0732a29967150dfc835b88c	follow-up	condition	return-bound	return (step <= 0 and grade >= 60)
+python-5a87513e5aac6ba1fb376bc84b8de6264dee6ef5d0e5da46ba3b2441557c46da	baseline	condition	ensure-bound	assert (delta <= 0) and value >= 14
+python-822b3a7059a4e5a18b34bc4c835d9d15fb08faf9040b5b032f43f9daf40272e5	follow-up	condition	return-bound	return (step <= 0 and angle >= 90)
+python-be03e5f6631f018445818ca7c532d4e3ea009657f6aadbb1ef82ef4ed11d0e97	baseline	condition	ensure-bound	assert (delta <= 0) and hours >= 24
+python-111186416b70daed1d476cb5402a220a7f80311e0adb2a4ae6350ffe30d1c630	follow-up	condition	return-bound	return (step <= 0 and count >= 10)
+python-761c73273c679a686a0b1db55ef083bd4161dd37c041afd6653775edee446ce4	baseline	condition	ensure-bound	assert (delta <= 0) and years >= 18
+python-3fa00feb2182017cf125903995b0d27937d5a57da117b188411f90b43dbe7e3f	follow-up	condition	return-bound	return (step <= 0 and limit >= 20)
+python-76b99f499b873d4fd415b3f2f5a7c2abbc4800caad3bbf3539fe20365c30caf8	baseline	condition	ensure-bound	assert (delta <= 0) and ticks >= 60
+python-2f2beb9f97f50b032f245d45f7b323fb04e6f3b95e4ce754bcf608010bf3e9e7	follow-up	condition	return-bound	return (step <= 0 and slots >= 32)
+python-a855666ce5a3778ecf00fe661baa99d6660ca3a5349f9eda5e1802168d58f2fe	baseline	condition	ensure-bound	assert (delta <= 0) and quota >= 32
+python-4414e29382a1fa8570204fa9774fb2942a8a0ce75fae4c6a09cd9b598f1f802f	follow-up	condition	return-bound	return (step <= 0 and width >= 40)
+python-f2d78d650bab016660406cd595b7655796676721d580007910c201b2365adfb1	baseline	condition	ensure-bound	assert (delta <= 0) and frame >= 48
+python-cee9e763da25e7991040b6957195fd9bf3b46de71c6a371bec486b0b32b30cfc	follow-up	condition	return-bound	return (step <= 0 and pause >= 15)
+python-29c273d2998335de21c7612f64c7eaf144587c7b19bfe8a9266c11f3552978ae	baseline	condition	ensure-bound	assert (delta <= 0) and ratio >= 10
+python-d04ede8ac0d1c853e1f7c4b2c856cb23831e63ccfc3def891a32aed4f19d3721	follow-up	condition	return-bound	return (step <= 0 and spare >= 12)
+python-ecd62afc18164b0ef1bb446a8e841e699f086da45259f0d561e72418c6134c5e	baseline	condition	ensure-bound	assert (delta <= 0) and prior >= 75
+python-2dd136a65fd1cef194ae75f448580c7ad941981a879fd2cb3d6c7c5ab3997f33	follow-up	condition	return-bound	return (step <= 0 and level >= 24)
+python-e4808a4ec53df209141e1111d22383d9d131bcd306aca980f366240b9e6fa0ba	baseline	calculation	magnitude	norm = width ** 2 + 80 ** 2
+python-c5a656b0ea97cf42990bf00aaafef9820c7934214c6cbebe2de02a613d9677f1	follow-up	calculation	combine	return angle ** 2 + 32 ** 2
+python-6a8913cd0488d53f836079e64dd031837b0cd7a3da24a708192d7020681a18d8	baseline	calculation	magnitude	norm = level ** 2 + 12 ** 2
+python-3bbba9c654b7266ccda04fe35e1943db3bb631142d0059ced7f242a9bd32826d	follow-up	calculation	combine	return slope ** 2 + 16 ** 2
+python-9528d47b54d10ab31cd23ab170baa8d59c89264402d85029626a55b17fb2d8a7	baseline	calculation	magnitude	norm = count ** 2 + 30 ** 2
+python-0362f6db6c74037e86ecc8c63a3285ec200983d20288916a098326a9e7711fc3	follow-up	calculation	combine	return bytes ** 2 + 64 ** 2
+python-1fd4bcfd08c49f7387db51627eb454549c373c73530b5e0a213bbb627c551607	baseline	calculation	magnitude	norm = delay ** 2 + 50 ** 2
+python-0c75301d5b474a829035ceb932735aabc7136699d2ee3a308b816e231170640c	follow-up	calculation	combine	return tempo ** 2 + 20 ** 2
+python-165fa44a4e7cb845b337418a5a87ecd5efd816506ae6e0bd4902fcb123f603a1	baseline	calculation	magnitude	norm = speed ** 2 + 60 ** 2
+python-8763749dba6750e30c0b43b31f53783dc9e4948c3e36c97cd7734153e872c43c	follow-up	calculation	combine	return phase ** 2 + 12 ** 2
+python-b351fd35a5627a0016486c0bb7d8d8e2318a451186ae6d1eb2baf9960b5d31c7	baseline	calculation	magnitude	norm = depth ** 2 + 16 ** 2
+python-36e5db590091ef693650bc403be7c913c41a09814320c28a589738f91b7ab20f	follow-up	calculation	combine	return quota ** 2 + 50 ** 2
+python-6bfdcd55a12f4cdc29974c808a6276d709672c8c476240cf51cb38cd6144b14e	baseline	calculation	magnitude	norm = total ** 2 + 24 ** 2
+python-56c62f40733221c11e0d2756ffd27f76cd031fcbbb7db0d517576d35b8c22a46	follow-up	calculation	combine	return scale ** 2 + 24 ** 2
+python-99da6e47edae9a9527e18dbd7441cac09ab983a62a922bfba7d476268e0e8970	baseline	calculation	magnitude	norm = limit ** 2 + 20 ** 2
+python-3ef645b775bf0977e8b25bb930178cd8a0ae2cbacc29da7e87c3832c03ad71a1	follow-up	calculation	combine	return floor ** 2 + 40 ** 2
+python-c47e215e52561d624ea9654d56150530ef2c573db316233d70a07bbcbd19f407	baseline	calculation	magnitude	norm = index ** 2 + 10 ** 2
+python-682ef2bf8729da8bb1a0566459fd3cfc39d80911735015c782596032a96145dd	follow-up	calculation	combine	return turns ** 2 + 10 ** 2
+python-5aadb4203cacfd754b70b5ad6b04c3da9e93d6b65e837896eaedab5717001627	baseline	calculation	magnitude	norm = scale ** 2 + 15 ** 2
+python-f3eef1d298aafcaf770e16c7df6dd5cea9b287bbf45325d6791036c145ed7fcd	follow-up	calculation	combine	return steps ** 2 + 15 ** 2
+python-8da374ad4816d7723189b6d1f1f0d83104a6d902662e6f0592833db5739d68b2	baseline	calculation	clipped	peak = min(width ** 2, 80)
+python-7f1b7d98ce40e9208eaf6c7d0f9be1e492867e8c0bd5fee83977a1eed9e4045f	follow-up	calculation	spread	yield (angle ** 2, 32)
+python-4e696e32bffe27b552999f36f5e63129a3c7060b89511e78d7c3ca98133c8150	baseline	calculation	clipped	peak = min(level ** 2, 12)
+python-ee4340194e07a048694199ffdb275283cf762ea7011b0695788ed3041d3a677e	follow-up	calculation	spread	yield (slope ** 2, 16)
+python-b560775fb94db71a60846a686f4da75a84458c1f651945317bd0f789ed4dbcae	baseline	calculation	clipped	peak = min(count ** 2, 30)
+python-31f431c7eec03fc45dc0d02b8d033322025008f005da793028b27573bb5eafb5	follow-up	calculation	spread	yield (bytes ** 2, 64)
+python-d8bf91385edc85f177d1e6df4993c62f2f37e3b2d30a1540ee777618ba07a0ef	baseline	calculation	clipped	peak = min(delay ** 2, 50)
+python-49ce28de2ccfcf8dcd7306e12e8004bda0edef80d313499e724d9c978771f173	follow-up	calculation	spread	yield (tempo ** 2, 20)
+python-89a4d181f66f855dd6a3ebfe1667b9acf5d48813e44b96a9fd4e2b0fa62d2e25	baseline	calculation	clipped	peak = min(speed ** 2, 60)
+python-207c9a98827d71938001092e391c42f02cea7ea9a9caaceec0bd2f957570bd37	follow-up	calculation	spread	yield (phase ** 2, 12)
+python-4d748f120840d9bf1aa06c9633fc0a3f9896ec10138a555940b508ed3d10cfb4	baseline	calculation	clipped	peak = min(depth ** 2, 16)
+python-8ed63395d6b74b6561ec157d2168c7bb175790c0aea4a22ab3def4a7b39f20b7	follow-up	calculation	spread	yield (quota ** 2, 50)
+python-474789b28fdb07bc0a68ad0f045cb84a0921e09744b082a7f6efd8dafc2ba217	baseline	calculation	clipped	peak = min(total ** 2, 24)
+python-c5b16133aa2775601b0a6baef9c439d31211dbf66fe634c6bd425d68717f34f2	follow-up	calculation	spread	yield (scale ** 2, 24)
+python-7acb5efecd7dbe6b06dfa00ec598fb9ae59b11c04e045432b95dae8edb4ba016	baseline	calculation	clipped	peak = min(limit ** 2, 20)
+python-b389e652e4649004e661075786727aa272a9d35cfd05a7da7d43a82c56cc9637	follow-up	calculation	spread	yield (floor ** 2, 40)
+python-2a50bc0f9b688555715fcfb2810a467cf9076af6180cd6c42ead220a48f4a79d	baseline	calculation	clipped	peak = min(index ** 2, 10)
+python-4eb38ddd3543c0a413cbc27aece9274237c14f11b7e00a19b5588fc582d32983	follow-up	calculation	spread	yield (turns ** 2, 10)
+python-4fe5e9cefb314b89594859190a9f856476084137b8f5340bb3f9703ec7e67e6c	baseline	calculation	clipped	peak = min(scale ** 2, 15)
+python-b2264dfd93385e7ae517cfcd003b831fb479439e6494d7150ee831d6b450d8ef	follow-up	calculation	spread	yield (steps ** 2, 15)

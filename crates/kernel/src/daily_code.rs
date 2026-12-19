@@ -15,13 +15,17 @@ pub enum Mode {
     Pack,
 }
 
-/// Shipped coaching languages in the first daily plan.
+/// Shipped coaching languages. New fixed choices never expand Alternate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Language {
     /// Rust.
     Rust,
     /// Shell.
     Shell,
+    /// Python.
+    Python,
+    /// TypeScript.
+    TypeScript,
 }
 
 /// Persistent opt-in; a missing key means `Off`.
@@ -31,8 +35,10 @@ pub enum Setting {
     Off,
     /// One language every day.
     Fixed(Language),
-    /// Rotate after a completed daily code phase.
+    /// Rotate Rust and shell after a completed daily code phase.
     Alternate,
+    /// Explicit rotation through all four languages.
+    Cycle,
 }
 
 /// Fold in durable order. An incomplete daily phase, synthetic input,
@@ -60,7 +66,15 @@ pub fn language(setting: Setting, prior: Option<Language>) -> Option<Language> {
         Setting::Fixed(chosen) => Some(chosen),
         Setting::Alternate => match prior {
             Some(Language::Rust) => Some(Language::Shell),
-            Some(Language::Shell) | None => Some(Language::Rust),
+            Some(Language::Shell | Language::Python | Language::TypeScript) | None => {
+                Some(Language::Rust)
+            }
+        },
+        Setting::Cycle => match prior {
+            Some(Language::Rust) => Some(Language::Shell),
+            Some(Language::Shell) => Some(Language::Python),
+            Some(Language::Python) => Some(Language::TypeScript),
+            Some(Language::TypeScript) | None => Some(Language::Rust),
         },
     }
 }
@@ -87,6 +101,14 @@ pub fn contributes(source: Partition, report: Partition) -> bool {
             | (
                 Partition::Code(Language::Shell),
                 Partition::Code(Language::Shell)
+            )
+            | (
+                Partition::Code(Language::Python),
+                Partition::Code(Language::Python)
+            )
+            | (
+                Partition::Code(Language::TypeScript),
+                Partition::Code(Language::TypeScript)
             )
     )
 }

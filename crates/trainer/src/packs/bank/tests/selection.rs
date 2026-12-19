@@ -16,6 +16,8 @@ fn postings_match_every_decoded_pair_and_overlap() -> TestResult {
     for bank in [
         Bank::shipped(Language::Rust)?,
         Bank::shipped(Language::Shell)?,
+        Bank::shipped(Language::Python)?,
+        Bank::shipped(Language::TypeScript)?,
         Bank::load(Language::Rust, OVERLAP, ARROWS)?,
     ] {
         let mut expected = BTreeMap::<[u8; 2], Vec<Posting>>::new();
@@ -49,7 +51,12 @@ fn postings_match_every_decoded_pair_and_overlap() -> TestResult {
 fn prefix_tickets_count_items_not_offsets_and_never_draw_reserved_text() -> TestResult {
     let mut policy =
         parse_policy(include_bytes!("../../../../../../policies/trainer-v5.toml"))?.selection;
-    for (language, units) in [(Language::Rust, *b"::"), (Language::Shell, *b"$(")] {
+    for (language, units) in [
+        (Language::Rust, *b"::"),
+        (Language::Shell, *b"$("),
+        (Language::Python, *b"=="),
+        (Language::TypeScript, *b"=>"),
+    ] {
         let bank = Bank::shipped(language)?;
         let families: Vec<_> = bank.entries().map(|entry| entry.family).collect();
         let mut indexed = PlanRng::seed_from_u64(213);

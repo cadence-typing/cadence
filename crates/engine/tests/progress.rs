@@ -68,7 +68,7 @@ fn progress(points: Vec<HistoryPoint>) -> Result<ProgressView, Box<dyn std::erro
 fn words_series(view: &ProgressView) -> Option<&Series> {
     match view {
         ProgressView::Ready { tracks, .. } => tracks.iter().find(|s| s.track == Track::Words),
-        ProgressView::Loading | ProgressView::Failed(_) => None,
+        ProgressView::Programming(_) | ProgressView::Loading | ProgressView::Failed(_) => None,
     }
 }
 

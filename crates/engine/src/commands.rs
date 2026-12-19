@@ -18,6 +18,10 @@ pub enum Action {
     Begin,
     /// Show the pair comparison, or close it without changing the plan.
     PairReport,
+    /// Open or close the read-only programming history.
+    CodeProgress,
+    /// Browse a prepared scope or pair without starting a session.
+    BrowseCode(Direction),
     /// Explicitly begin the daily routine with the prepared pair practice.
     BeginCoached,
     /// Leave before starting; nothing is recorded.
@@ -224,7 +228,43 @@ const TODAY_WITH_PAIR: &[Binding] = &[
     SETTINGS,
     TEXT_SIZE,
 ];
+const CODE_PROGRESS: Binding = bind(
+    "p",
+    &[KeyMatch::Char('p')],
+    "programming",
+    Action::CodeProgress,
+);
+const BROWSE_CODE: &[Binding] = &[
+    bind("Esc", &[KeyMatch::Escape], "back", Action::CodeProgress),
+    bind(
+        "←",
+        &[KeyMatch::Arrow(Direction::Left)],
+        "prev mode",
+        Action::BrowseCode(Direction::Left),
+    ),
+    bind(
+        "→",
+        &[KeyMatch::Arrow(Direction::Right)],
+        "next mode",
+        Action::BrowseCode(Direction::Right),
+    ),
+    bind(
+        "↑",
+        &[KeyMatch::Arrow(Direction::Up)],
+        "prev",
+        Action::BrowseCode(Direction::Up),
+    ),
+    bind(
+        "↓",
+        &[KeyMatch::Arrow(Direction::Down)],
+        "pair",
+        Action::BrowseCode(Direction::Down),
+    ),
+    QUIT,
+    TEXT_SIZE,
+];
 const PROGRESS_WITH_PAIR: &[Binding] = &[
+    CODE_PROGRESS,
     PAIR_REPORT,
     QUIT,
     HELP,
@@ -266,6 +306,7 @@ const READY_TRAIN: &[Binding] = &[
     TEXT_SIZE,
 ];
 const READY_PROGRESS: &[Binding] = &[
+    CODE_PROGRESS,
     QUIT,
     HELP,
     NEXT_DESTINATION,
@@ -423,6 +464,8 @@ pub enum Overlay {
     PairRead,
     /// Pair report with a prepared alternative.
     PairOffer,
+    /// Browse programming scopes and directions.
+    CodeProgress,
 }
 
 /// Bindings honoured in `state`, most important first.
@@ -433,6 +476,7 @@ pub const fn bindings_for(state: CommandState) -> &'static [Binding] {
         Overlay::Settings => return &[],
         Overlay::PairRead => return READ_PAIR,
         Overlay::PairOffer => return OFFER_PAIR,
+        Overlay::CodeProgress => return BROWSE_CODE,
         Overlay::None => {}
     }
     if state.help {

@@ -115,6 +115,7 @@ pub(super) fn paint(
     );
 
     let context = match &view.screen {
+        ScreenView::Today { .. } if view.progress.is_some() => "progress",
         ScreenView::Today { .. } if view.history.completed_sessions == 0 => "today / baseline",
         ScreenView::Today { .. } => "today",
         ScreenView::Practice { status, .. } => status.phase_label.as_str(),

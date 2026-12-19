@@ -12,9 +12,11 @@ use cadence_core::metrics::Ratio;
 use cadence_core::progress::{ContentClass, HistoryPoint, Track, TrackProgress};
 use cadence_core::{BasisPoints, CoreError};
 
+mod programming;
 use crate::jobs::JobTicket;
 use crate::summary::SummaryMetrics;
 use crate::view::RateUnit;
+pub use programming::Page;
 
 /// Sessions the history query reads, newest first.
 pub const HISTORY_LIMIT: usize = 60;
@@ -82,6 +84,8 @@ pub struct Series {
 /// What Progress shows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProgressView {
+    /// A single prepared page. None before a layout is chosen.
+    Programming(Option<Box<Page>>),
     /// Waiting for the worker.
     Loading,
     /// The query failed.
@@ -98,6 +102,7 @@ pub enum ProgressView {
 /// Progress's query and its answer.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub(crate) struct ProgressState {
+    pub(crate) programming: programming::Pages,
     pending: Option<JobTicket>,
     answer: Option<Result<Vec<HistoryPoint>, String>>,
 }

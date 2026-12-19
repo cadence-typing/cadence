@@ -32,7 +32,11 @@ The #113 window and ranking adapters are **tested**, not proved: `data::tests::w
 
 ### Programming practice decisions — #115 (proved)
 
-Pinned full gate on `c278e6f257b97d56dcd5522328c4521014fa25bb` (#115 and #124): 97/97 claims proved, naming 242 distinct theorems; all 204 mutants killed. Extraction, drift, build and axiom audit passed. The recorded receipt also passed Tauten check and `cargo xtask gate verify` after integration with the word proof branch.
+Four-language extension (#125, #126): pinned `cargo-tauten 0.2.0` on `f140067646571cf2a2b3b986286e223849fc4c69` completed extraction, drift, build, audit and all **208** source controls (9,392 s). 97/97 claims proved; 242 distinct named theorems. `DailyCode.language_exact` and `language_total` cover fixed choices and both rotations. `contributes_exact` includes the new languages. Additional killed mutants: `daily-skip-python`, `daily-skip-typescript`, `daily-expand-alternate`, `daily-pool-python-typescript`. Settings, tags, material order and actually reached exercises remain tested host facts.
+
+The post-proof wrapper failed to compile `xtask` because its pre-integration core dependency still matched two languages (`E0004`). The proof command had already succeeded and recorded its receipt. Built the unchanged `xtask` at parent `5642ca2` in a separate clone, checked out the exact kernel commit, compared the receipt bytes and passed `gate verify` there. Rebuilt and ran `cargo xtask gate verify` again with the integrated adapters. The failed wrapper is not claimed as a passing workspace build.
+
+RC.5 predecessor: pinned full gate on `c278e6f257b97d56dcd5522328c4521014fa25bb` (#115 and #124): 97/97 claims proved, naming 242 distinct theorems; all 204 mutants killed. Extraction, drift, build and axiom audit passed. The recorded receipt also passed Tauten check and `cargo xtask gate verify` after integration with the word proof branch.
 
 `Proofs/CodeCoach.lean` covers `code_coach` with five exact and totality pairs: cohort compatibility (pack, mode), at-offset adjacency (reverse, single colon), seeded fold step and preservation of the prefix bound (outside prefix, reserved leak, tie), reserved eligibility (retired, same day), and allocation with a reveal iff the waiting identity matches a commit (early, stale success, stale failure, replay). The thirteen named source controls failed as required. The host must decode correctly, intern full identities without truncation, seed and order the prefix, supply real eligibility facts and commit before acknowledging. The Lean result does not cover the writer, recovery or the running coach; model and runtime evidence are separate.
 
@@ -43,6 +47,10 @@ The **tested** `trainer::packs::bank::Bank` adapters call `contains_pair` at eac
 ### Programming history projection — #115, #116, #124 (tested)
 
 `Bank::query` obtains actual offsets through `occurrences` / `contains_pair`. `ProgressStore::code_history` scopes the horizon and orders live chunks. `core::code_history::History::append_live` calls `compatible` on full-value identity comparisons, then joins each role and authored context against the actual item. `trainer::coaching::code::recommend` uses `signal`, `prefer` and `stage`; `Lesson::compare` calls `verdict`. File bytes, offset and role joins, provenance, bands, dates, support and quartiles remain host facts, not theorems. Controls: `trainer/tests/code_history.rs`, `scripted_sessions::programming`.
+
+### Programming Progress — #126 (tested)
+
+`StoreBootstrap::with_queries` reads the effective catalogs at startup. `History::report` uses the exact `Lesson::compare` → `transition::verdict` path for check conclusions. It neither calculates a second score nor ranks languages. `retirement::exclusions` validates the same SQLite records without opening a new generation. `engine::progress::programming::Pages` projects a single row at navigation time. The SQL horizon, numerator display, ledger count and which rows the renderer actually shows are host facts tested in `code_history` and `scripted_sessions::programming::delivery::progress`. No new proof or human-learning claim.
 
 ### Programming observation adapter — #116 (tested)
 

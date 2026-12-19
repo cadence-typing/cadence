@@ -18,6 +18,33 @@ pub mod calendar;
 pub mod chunks;
 /// Proved predicates and identities for planning authored code practice.
 pub mod code {
+    /// Stable catalog order for both daily and standalone Progress.
+    pub const LANGUAGES: [Language; 4] = [
+        Language::Rust,
+        Language::Shell,
+        Language::Python,
+        Language::TypeScript,
+    ];
+
+    /// Canonical v1 language key used in config, item IDs and check scopes.
+    #[must_use]
+    pub const fn key(language: Language) -> &'static str {
+        match language {
+            Language::Rust => "rust",
+            Language::Shell => "shell",
+            Language::Python => "python",
+            Language::TypeScript => "typescript",
+        }
+    }
+
+    /// Parse an exact language key, without aliases or case folding.
+    #[must_use]
+    pub fn parse(name: &str) -> Option<Language> {
+        LANGUAGES
+            .into_iter()
+            .find(|&language| key(language) == name)
+    }
+
     pub use cadence_kernel::code_coach::{
         Candidate, CheckStage, Draw, Pair, Role, check_slot, choose, contains_pair,
     };

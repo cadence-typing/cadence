@@ -438,10 +438,7 @@ pub(super) const fn track_kind(kind: ExerciseKind) -> Track {
         ExerciseKind::Numpad => Track::Numpad,
         ExerciseKind::Prose => Track::Prose,
         ExerciseKind::Probe => Track::Benchmark,
-        ExerciseKind::Programming(revision, ..) => match revision.language {
-            cadence_core::code::Language::Rust => Track::CodeRust,
-            cadence_core::code::Language::Shell => Track::CodeShell,
-        },
+        ExerciseKind::Programming(revision, ..) => Track::programming(revision.language),
     }
 }
 pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {
@@ -455,6 +452,8 @@ pub(super) fn track_phase(phase: Phase) -> Result<Track, CoreError> {
         Phase::Probe => Ok(Track::Benchmark),
         Phase::CodeRust => Ok(Track::CodeRust),
         Phase::CodeShell => Ok(Track::CodeShell),
+        Phase::CodePython => Ok(Track::CodePython),
+        Phase::CodeTypeScript => Ok(Track::CodeTypeScript),
     }
 }
 

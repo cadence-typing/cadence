@@ -27,7 +27,10 @@ use crate::StoreError;
 /// Highest supported persistence schema version. Keep this a decimal literal:
 /// `xtask` reads it from the clean candidate without linking the data adapter.
 /// Unlike the historical boundaries below, this advances on each migration.
-pub const SUPPORTED_SCHEMA: i64 = 9;
+pub const SUPPORTED_SCHEMA: i64 = 10;
+
+/// New track tags and stable item prefixes require a newer reader.
+pub(crate) const LANGUAGE_SCHEMA: i64 = 10;
 
 /// First schema with a one-use retirement ledger.
 pub(crate) const RETIREMENT_SCHEMA: i64 = 9;
@@ -96,7 +99,19 @@ pub(crate) fn inspect(connection: &Connection) -> Result<i64, StoreError> {
     if statement.query([])?.next()?.is_some() {
         return Err(StoreError::Corrupt("foreign key violation".into()));
     }
+    if version < LANGUAGE_SCHEMA && connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM session_tracks WHERE track IN ('code_python','code_typescript'))",
+        [], |row| row.get::<_, bool>(0),
+    )? {
+        return Err(StoreError::Corrupt("new language track before schema 10".into()));
+    }
     if version >= RETIREMENT_SCHEMA {
+        if version < LANGUAGE_SCHEMA && connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM code_retirements WHERE item GLOB 'python-*' OR item GLOB 'typescript-*')",
+            [], |row| row.get::<_, bool>(0),
+        )? {
+            return Err(StoreError::Corrupt("new language check before schema 10".into()));
+        }
         crate::retirement::validate(connection)?;
     }
     Ok(version)
@@ -118,6 +133,11 @@ pub(crate) fn migrate(connection: &mut Connection, current: i64) -> Result<(), S
         // Reader boundary only: no re-encoding of old chunks or chains.
         (8, "UPDATE schema_info SET version=8 WHERE id=1;"),
         (RETIREMENT_SCHEMA, MIGRATION_V9),
+        // Encoding 3 is unchanged. Do not rewrite chains or the existing ledger.
+        (
+            LANGUAGE_SCHEMA,
+            "UPDATE schema_info SET version=10 WHERE id=1;",
+        ),
     ] {
         if current < target {
             crate::faults::point("migration");

@@ -32,11 +32,28 @@ pub enum Track {
     CodeRust,
     /// Authored shell samples (schema 9). Never the plain pack.
     CodeShell,
+    /// Authored Python samples (schema 10).
+    CodePython,
+    /// Authored TypeScript samples (schema 10).
+    #[serde(rename = "code_typescript")]
+    CodeTypeScript,
 }
 impl Track {
     /// Seven historical tracks plus a single programming language in any
-    /// one session. Schema 9 has two possible names for that last slot.
+    /// one session. Extra languages do not add slots.
     pub const SESSION_CAPACITY: usize = 8;
+
+    /// The scoring track for a coached language, independent of mode.
+    #[must_use]
+    pub const fn programming(language: crate::code::Language) -> Self {
+        use crate::code::Language;
+        match language {
+            Language::Rust => Self::CodeRust,
+            Language::Shell => Self::CodeShell,
+            Language::Python => Self::CodePython,
+            Language::TypeScript => Self::CodeTypeScript,
+        }
+    }
 
     /// The code slice has a separate language-specific partition. Whether
     /// this is standalone or integrated comes from the session class.
@@ -46,6 +63,8 @@ impl Track {
         match self {
             Self::CodeRust => Partition::Code(Language::Rust),
             Self::CodeShell => Partition::Code(Language::Shell),
+            Self::CodePython => Partition::Code(Language::Python),
+            Self::CodeTypeScript => Partition::Code(Language::TypeScript),
             Self::WarmUp
             | Self::Words
             | Self::NumberRow
@@ -69,6 +88,8 @@ impl Track {
             Self::Benchmark => 6,
             Self::CodeRust => 7,
             Self::CodeShell => 8,
+            Self::CodePython => 9,
+            Self::CodeTypeScript => 10,
         }
     }
 
@@ -86,6 +107,8 @@ impl Track {
             Self::Benchmark => "benchmark",
             Self::CodeRust => "code_rust",
             Self::CodeShell => "code_shell",
+            Self::CodePython => "code_python",
+            Self::CodeTypeScript => "code_typescript",
         }
     }
 
@@ -102,6 +125,8 @@ impl Track {
             Self::Benchmark,
             Self::CodeRust,
             Self::CodeShell,
+            Self::CodePython,
+            Self::CodeTypeScript,
         ]
         .into_iter()
         .find(|track| track.key() == key)
@@ -120,6 +145,8 @@ impl Track {
             Self::Benchmark => "transfer probe",
             Self::CodeRust => "Rust",
             Self::CodeShell => "shell",
+            Self::CodePython => "Python",
+            Self::CodeTypeScript => "TypeScript",
         }
     }
 

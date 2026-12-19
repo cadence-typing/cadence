@@ -199,6 +199,8 @@ fn both_coach_packs_open_on_their_own_track() -> TestResult {
     for (pack, label, theme) in [
         ("code-rust", "Rust", "light"),
         ("code-shell", "shell", "terminal"),
+        ("code-python", "Python", "dark"),
+        ("code-typescript", "TypeScript", "light"),
     ] {
         let mut session = Session::start(
             60,

@@ -301,13 +301,12 @@ impl Services for StoreServices {
             seed_contamination(&mut self.store)?;
         }
         match scenario {
-            Some(name @ ("coach-rust" | "coach-shell")) => {
+            Some(name) if name.starts_with("coach-") => {
                 let mut options = crate::cli::Options::defaults();
-                let language = if name == "coach-rust" {
-                    cadence_core::code::Language::Rust
-                } else {
-                    cadence_core::code::Language::Shell
-                };
+                let language = name
+                    .strip_prefix("coach-")
+                    .and_then(cadence_core::code::parse)
+                    .ok_or_else(|| format!("unknown scenario {name}"))?;
                 options.pack = Some(crate::cli::PackChoice::Coach(language));
                 self.practice(options)
             }

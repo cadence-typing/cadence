@@ -9,7 +9,12 @@ use cadence_kernel::transition::Origin;
 
 #[test]
 fn one_daily_slice_within_every_supported_budget() {
-    for lang in [Language::Rust, Language::Shell] {
+    for lang in [
+        Language::Rust,
+        Language::Shell,
+        Language::Python,
+        Language::TypeScript,
+    ] {
         for keypad in [false, true] {
             let plan = schedule(Mode::Daily, Some(lang), keypad).expect("opted in");
             let phases: Vec<_> = plan.into_iter().flatten().collect();
@@ -68,11 +73,36 @@ fn only_a_real_completed_daily_phase_consumes_a_turn() {
 }
 
 #[test]
+fn cycle_is_explicit_and_does_not_change_alternate() {
+    use Language::{Python, Rust, Shell, TypeScript};
+    let mut last = None;
+    for expected in [Rust, Shell, Python, TypeScript, Rust] {
+        assert_eq!(language(Setting::Cycle, last), Some(expected));
+        assert_eq!(language(Setting::Fixed(expected), last), Some(expected));
+        assert_eq!(
+            language(Setting::Alternate, last),
+            Some(if last == Some(Rust) { Shell } else { Rust })
+        );
+        for mode in [Mode::Pack, Mode::Track] {
+            assert_eq!(advance(last, mode, Origin::Complete, Some(expected)), last);
+            assert!(schedule(mode, Some(expected), true).is_none());
+        }
+        assert_eq!(
+            advance(last, Mode::Daily, Origin::Interrupted, Some(expected)),
+            last
+        );
+        last = advance(last, Mode::Daily, Origin::Complete, Some(expected));
+    }
+}
+
+#[test]
 fn no_cross_language_or_ordinary_pooling_in_either_direction() {
     let partitions = [
         Partition::Ordinary,
         Partition::Code(Language::Rust),
         Partition::Code(Language::Shell),
+        Partition::Code(Language::Python),
+        Partition::Code(Language::TypeScript),
     ];
     for source in partitions {
         for report in partitions {

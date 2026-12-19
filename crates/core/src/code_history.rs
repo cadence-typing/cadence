@@ -6,7 +6,7 @@ use crate::chunks::{
     code_pairs::{CodePairs, Purpose, Revision},
     word_pairs::Outcome,
 };
-use crate::code::{Language, Mode, Pair, Role};
+use crate::code::{Mode, Pair, Role};
 use crate::comparison::{layout_code, track_bit};
 use crate::progress::{ContentClass, ProgressStatus, SessionProgress, Track};
 use crate::word_window::{Distribution, PAIR_CAPACITY};
@@ -17,7 +17,9 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::num::{NonZeroU64, NonZeroUsize};
 
 mod lesson;
+mod report;
 pub use lesson::{Lesson, Side};
+pub use report::{PairReport, Scope as ProgressScope};
 
 fn invalid(reason: &'static str) -> CoreError {
     CoreError::InvalidIdentity {
@@ -103,10 +105,7 @@ impl Query {
     /// The dedicated track, never the legacy prose track of a plain pack.
     #[must_use]
     pub const fn track(&self) -> Track {
-        match self.revision.language {
-            Language::Rust => Track::CodeRust,
-            Language::Shell => Track::CodeShell,
-        }
+        Track::programming(self.revision.language)
     }
 
     fn accepts(&self, progress: &SessionProgress, track: Track, rows: &CodePairs) -> bool {

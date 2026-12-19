@@ -2,6 +2,15 @@
 
 User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md); requirement-level evidence lives in [STATUS.md](STATUS.md). Every release so far is an **unsigned development preview** for Linux x86_64 (including WSL2).
 
+## [0.1.0-rc.6] — Practise Python and TypeScript, and see your progress by language
+
+**Back up before upgrading.** With RC.5 or your current version run `cadence backup --output ~/cadence-before-languages.sqlite3` before opening your profile with RC.6. This unsigned preview targets Linux x86_64 and WSL2.
+
+- Choose `python` or `typescript` in Today → `s` → `programming`, or choose `cycle` for Rust → shell → Python → TypeScript. The existing `alternate` option still rotates Rust and shell only. Programming stays off unless you opt in. With the keypad on, it uses two of the usual fifteen minutes (#125).
+- For a separate five-minute practice, try `cadence --pack code-python --coach --minutes 5` or `cadence --pack code-typescript --coach --minutes 5`. Omit `--coach` for plain passages. All examples are bundled text. Nothing is executed.
+- Press `p` in Progress. Left/right changes language and daily or standalone mode. Up/down changes the pair and its context. See first-pass counts, clean and excluded gaps, before and later checks, and which samples are still too small to compare. A retired check ID is not a score (#126).
+- **Schema 10** keeps existing scores and retired checks. Older versions refuse the upgraded profile. To downgrade, close Cadence, reinstall your previous version and run `cadence restore --from ~/cadence-before-languages.sqlite3` with it. Archive any existing `.previous` first. Restoring returns to the backup date and disables fresh programming checks on schema 9 or later. Ordinary practice and repeatable examples still work.
+
 ## [0.1.0-rc.5] — Two minutes of programming in your daily routine
 
 **Back up before upgrading.** Use RC.4 or your current version to run `cadence backup --output ~/cadence-before-code.sqlite3` before the first RC.5 session. Keep that file. This unsigned preview is for Linux x86_64 and WSL2.

@@ -3,6 +3,7 @@
 //! transfer probes the same way; due reviews and the current focus. No
 //! composite score and no streaks.
 
+mod programming;
 use cadence_core::progress::Track;
 use cadence_engine::PreparedView;
 use cadence_engine::progress::{ProgressView, Series};
@@ -34,7 +35,9 @@ const fn label(track: Track) -> &'static str {
         Track::Prose => "prose",
         Track::Review => "review",
         Track::Benchmark => "transfer probe",
-        Track::CodeRust | Track::CodeShell => track.label(),
+        Track::CodeRust | Track::CodeShell | Track::CodePython | Track::CodeTypeScript => {
+            track.label()
+        }
     }
 }
 
@@ -92,7 +95,7 @@ fn series_line(series: &Series, palette: Palette) -> Line<'static> {
 pub fn paint(buffer: &mut Buffer, area: Rect, view: &PreparedView, palette: Palette) {
     let mut lines = vec![
         Line::styled(
-            "Progress",
+            "Progress · p programming",
             style(palette, Role::Text).add_modifier(Modifier::BOLD),
         ),
         Line::styled(
@@ -102,6 +105,10 @@ pub fn paint(buffer: &mut Buffer, area: Rect, view: &PreparedView, palette: Pale
         Line::default(),
     ];
     match &view.progress {
+        Some(ProgressView::Programming(page)) => {
+            programming::paint(buffer, area, page.as_deref(), palette);
+            return;
+        }
         None | Some(ProgressView::Loading) => {
             lines.push(Line::styled(
                 "Reading your history…",
