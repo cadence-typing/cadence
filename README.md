@@ -15,9 +15,9 @@ Every enabled activity participates in a fair multi-day deficit schedule (Law IV
 5. **Number & Symbol Row (`symbols`)** — ISO timestamps, semver, hex literals, CLI flags, brackets, shifted symbols (`!@#$%^&*()_+-=`), currency, and percentages.
 6. **Numpad (`numpad`)** — Enter-submitted 5-family cycle (plain, decimal, signed, operations, chains).
 
-## The Lean 4 Calculus of Practice (`lean/Calculus/`)
+## The Lean 4 Calculus of Practice (`lean/Calculus/` & `proofs/`)
 
-47 verified theorems compiled natively with Lean 4 (`lake build` in seconds, zero `sorry`, standard axioms only — audited by `lean/Calculus/Axioms.lean`):
+47 verified theorems compiled natively with Lean 4 (`lake build`, zero `sorry`, standard axioms only), audited and machine-calibrated via **`TautenMachine.Calibrate`** (`proofs/Audit.lean`, `cargo tauten proofs`):
 
 | Law | Module | What is proved |
 |---|---|---|
@@ -30,11 +30,24 @@ Every enabled activity participates in a fair multi-day deficit schedule (Law IV
 
 `lean/Main.lean` compiles to `cadence-calc`, and `tests/lean_differential.rs` differentially verifies the Rust runtime directly against the Lean 4 executable.
 
+## Architecture & tauten 2.0 (`v2.0.3`)
+
+Single-crate purity and capability boundaries are compiler-checked via [`tauten.v2.toml`](tauten.v2.toml) (`cargo tauten check`, `ghcr.io/tauten-dev/tauten-cli:v2.0.3`):
+
+- **Intra-crate `[components.*]` purity:** `calculus`, `ledger`, `activities`, `app`, and `tui` are locked to `effects = []` with acyclic `allowed_deps` (`0` module cycles, `0` unsafe sites).
+- **Narrow startup capabilities (`TAU-S050`/`TAU-S051`):** `ReadDir`, `WriteDir`, `WallClock`, and `MonotonicClock` are minted once inside `#[tauten::startup]` in `src/main.rs` and passed into `config`, `corpus`, `store`, and the TUI loop.
+- **Sovel refinements & persisted schema lock (`TAU-P001`):** `BasisPoints`, `SrsRung`, `PaceTargetWpm`, `SkillKey`, `PromptId`, `DailyMinutes`, and `AccuracyTargetPct` use `#[tauten::refined(..., serde)]` aligned with `lean/Calculus/`, while `tauten-persisted.lock` locks all transitive persisted ADTs.
+
 ## Quickstart
 
 ```bash
-# Build & verify Lean 4 proofs + axiom audit + cadence-calc oracle
+# Run tauten 2.0 compiler-backed MIR boundary, startup, and persisted lock checks
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /workspace \
+  ghcr.io/tauten-dev/tauten-cli:v2.0.3 cargo-tauten check
+
+# Build & verify Lean 4 proofs + axiom audit + TautenMachine.Calibrate + cadence-calc
 ./scripts/verify-lean.sh
+# (or inside tauten-lean:v2.0.3: `cargo-tauten proofs`)
 
 # Run formatting, Clippy, unit tests, Lean differential tests, and PTY smoke test
 cargo fmt --check

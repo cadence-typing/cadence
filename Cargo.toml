@@ -1,14 +1,11 @@
 [package]
 name = "cadence"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2024"
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/cadence-typing/cadence"
 publish = false
 description = "Personal daily typing practice TUI backed by a Lean 4 Calculus of Practice."
-
-[package.metadata.tauten]
-tier = "edge"
 
 [lints.rust]
 warnings = "deny"
@@ -30,6 +27,7 @@ ratatui = "0.29.0"
 rusqlite = { version = "0.41.0", features = ["bundled"] }
 serde = { version = "1.0.228", features = ["derive"] }
 signal-hook = "=0.3.18"
+tauten = { git = "https://github.com/tauten-dev/tauten", tag = "v2.0.3" }
 toml = "0.9.8"
 unicode-width = "=0.2.0"
 

@@ -605,16 +605,16 @@ impl App {
         match self.settings_cursor {
             0 => {
                 self.config.daily_minutes = if forward {
-                    self.config.daily_minutes.saturating_add(5).min(60)
+                    self.config.daily_minutes.step_up()
                 } else {
-                    self.config.daily_minutes.saturating_sub(5).max(5)
+                    self.config.daily_minutes.step_down()
                 };
             }
             1 => {
                 self.config.accuracy_target_pct = if forward {
-                    self.config.accuracy_target_pct.saturating_add(1).min(100)
+                    self.config.accuracy_target_pct.step_up()
                 } else {
-                    self.config.accuracy_target_pct.saturating_sub(1).max(90)
+                    self.config.accuracy_target_pct.step_down()
                 };
             }
             2 => {
@@ -711,11 +711,176 @@ mod tests {
         assert_eq!(app.screen, Screen::Settings);
         // Row 0: daily_minutes 15 -> 20
         let effects = app.handle(AppEvent::Right);
-        assert_eq!(app.config.daily_minutes, 20);
+        assert_eq!(app.config.daily_minutes.get(), 20);
         assert_eq!(
             app.planned_phases.iter().map(|(_, s)| *s).sum::<u64>(),
             1200
         );
         assert!(matches!(effects.as_slice(), [Effect::SaveConfig(_)]));
+    }
+
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    enum EffectKind {
+        SaveExercise,
+        CommitSession,
+        SaveConfig,
+    }
+
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    struct AppObs {
+        screen: Screen,
+        has_session: bool,
+        paused: bool,
+        daily_minutes: u16,
+        should_quit: bool,
+    }
+
+    #[derive(Debug, Clone, Copy, tauten::Conform)]
+    struct AppReducerMachine;
+
+    #[derive(Debug, Clone)]
+    struct ModelBox {
+        obs: AppObs,
+        trace: Vec<AppEvent>,
+    }
+
+    impl PartialEq for ModelBox {
+        fn eq(&self, other: &Self) -> bool {
+            self.obs == other.obs
+        }
+    }
+
+    fn replay_app(trace: &[AppEvent]) -> (AppObs, Vec<EffectKind>) {
+        let corpus = Corpus::embedded();
+        let mut app = App::new(
+            Config::default(),
+            ProfileSnapshot::default(),
+            corpus,
+            20_000,
+            42,
+        );
+        let mut last_effects = Vec::new();
+        for &ev in trace {
+            last_effects = app
+                .handle(ev)
+                .into_iter()
+                .map(|e| match e {
+                    Effect::SaveExercise { .. } => EffectKind::SaveExercise,
+                    Effect::CommitSession { .. } => EffectKind::CommitSession,
+                    Effect::SaveConfig(_) => EffectKind::SaveConfig,
+                })
+                .collect();
+        }
+        let obs = AppObs {
+            screen: app.screen,
+            has_session: app.session.is_some(),
+            paused: app.session.as_ref().is_some_and(|s| s.paused),
+            daily_minutes: app.config.daily_minutes.get(),
+            should_quit: app.should_quit,
+        };
+        (obs, last_effects)
+    }
+
+    impl tauten::machine::Machine for AppReducerMachine {
+        type State = ModelBox;
+        type Event = AppEvent;
+        type Command = EffectKind;
+
+        fn step(state: &Self::State, event: Self::Event) -> (Self::State, Vec<Self::Command>) {
+            let mut next_trace = state.trace.clone();
+            next_trace.push(event);
+            let (obs, cmds) = replay_app(&next_trace);
+            (
+                ModelBox {
+                    obs,
+                    trace: next_trace,
+                },
+                cmds,
+            )
+        }
+
+        fn invariant(state: &Self::State) -> bool {
+            (5..=60).contains(&state.obs.daily_minutes)
+                && (state.obs.screen != Screen::Practice || state.obs.has_session)
+                && (!state.obs.paused || state.obs.has_session)
+        }
+    }
+
+    struct LiveAppDriver {
+        app: App,
+        world_effects: Vec<EffectKind>,
+    }
+
+    impl tauten::machine::WorldDriver<AppReducerMachine> for LiveAppDriver {
+        fn state(&self) -> ModelBox {
+            ModelBox {
+                obs: AppObs {
+                    screen: self.app.screen,
+                    has_session: self.app.session.is_some(),
+                    paused: self.app.session.as_ref().is_some_and(|s| s.paused),
+                    daily_minutes: self.app.config.daily_minutes.get(),
+                    should_quit: self.app.should_quit,
+                },
+                trace: Vec::new(),
+            }
+        }
+
+        fn handle(&mut self, event: AppEvent) -> Result<(), String> {
+            for eff in self.app.handle(event) {
+                self.world_effects.push(match eff {
+                    Effect::SaveExercise { .. } => EffectKind::SaveExercise,
+                    Effect::CommitSession { .. } => EffectKind::CommitSession,
+                    Effect::SaveConfig(_) => EffectKind::SaveConfig,
+                });
+            }
+            Ok(())
+        }
+
+        fn drain_world_log(&mut self) -> Vec<EffectKind> {
+            std::mem::take(&mut self.world_effects)
+        }
+    }
+
+    #[test]
+    fn app_reducer_world_driver_conformance_replay() {
+        use std::time::Duration;
+        use tauten::durable::SharedManualClock;
+        use tauten::machine::Conform;
+
+        let clock = SharedManualClock::at_secs(1_767_225_600);
+        let t0 = clock.now();
+        clock.advance(Duration::from_millis(250));
+        let delta_us = u64::try_from(clock.now().duration_since(t0).unwrap().as_micros()).unwrap();
+
+        let (init_obs, _) = replay_app(&[]);
+        let initial = ModelBox {
+            obs: init_obs,
+            trace: Vec::new(),
+        };
+        let mut driver = LiveAppDriver {
+            app: App::new(
+                Config::default(),
+                ProfileSnapshot::default(),
+                Corpus::embedded(),
+                20_000,
+                42,
+            ),
+            world_effects: Vec::new(),
+        };
+
+        let events = [
+            AppEvent::Char('s'),
+            AppEvent::Right, // daily_minutes 15 -> 20 + SaveConfig
+            AppEvent::Esc,   // back to Today
+            AppEvent::Enter, // start Practice
+            AppEvent::Tick { delta_us },
+            AppEvent::Esc,       // pause
+            AppEvent::Char('q'), // commit session -> Summary
+        ];
+
+        let final_state =
+            AppReducerMachine::verify_conformance(initial, &mut driver, &events).unwrap();
+        assert_eq!(final_state.obs.screen, Screen::Summary);
+        assert_eq!(final_state.obs.daily_minutes, 20);
     }
 }

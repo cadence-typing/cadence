@@ -1,0 +1,19 @@
+name = "cadence-proofs"
+version = "0.2.0"
+defaultTargets = ["Audit"]
+
+[[require]]
+name = "aeneas"
+path = "/opt/aeneas/backends/lean"
+
+[[require]]
+name = "TautenMachine"
+path = "/opt/tauten-machine"
+
+[[require]]
+name = "Calculus"
+path = "../lean"
+
+[[lean_lib]]
+name = "Audit"
+roots = ["Audit"]

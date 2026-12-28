@@ -1,0 +1,80 @@
+# tauten 2.0 (v2.0.3) architecture, effect budgets, startup boundary,
+# and transitive persisted schema configuration for Cadence v2.
+
+[components.calculus]
+match = ["cadence::calculus"]
+effects = []
+allowed_deps = []
+
+[components.ledger]
+match = ["cadence::ledger"]
+effects = []
+allowed_deps = ["calculus"]
+
+[components.config]
+match = ["cadence::config"]
+effects = ["fs.read", "fs.write", "env"]
+allowed_deps = ["calculus", "ledger"]
+
+[components.corpus]
+match = ["cadence::corpus"]
+effects = ["fs.read", "env"]
+allowed_deps = ["config"]
+
+[components.store]
+match = ["cadence::store"]
+effects = ["fs.write", "clock"]
+allowed_deps = ["calculus", "ledger"]
+
+[components.activities]
+match = ["cadence::activities"]
+effects = []
+allowed_deps = ["calculus", "corpus", "store"]
+
+[components.app]
+match = ["cadence::app"]
+effects = []
+allowed_deps = ["calculus", "ledger", "activities", "corpus", "config", "store"]
+
+[components.tui]
+match = ["cadence::tui", "cadence::tui::**"]
+effects = []
+allowed_deps = ["calculus", "ledger", "activities", "corpus", "config", "store", "app"]
+
+[components.cli]
+match = ["cadence"]
+effects = ["fs.read", "fs.write", "clock", "env"]
+allowed_deps = ["calculus", "ledger", "activities", "corpus", "config", "store", "app", "tui"]
+
+[protocol]
+deny_join_handle_drop = true
+deny_extern_c_unwind = true
+
+[startup]
+enabled = true
+strict_ambient = false
+entry = [
+    "cadence::main",
+    "cadence::run",
+    "cadence::mint_dir_and_file",
+    "cadence::mint_source_caps",
+    "cadence::mint_all_source_caps",
+]
+deny_test_mocks_in_prod = true
+
+[persisted]
+types = [
+    "cadence::config::Config",
+    "cadence::store::ProfileSnapshot",
+    "cadence::store::SessionRecord",
+    "cadence::store::SkillRecord",
+    "cadence::store::SrsRecord",
+    "cadence::calculus::SrsCard",
+    "cadence::ledger::ExerciseSummary",
+]
+lock_file = "tauten-persisted.lock"
+
+[modules]
+cycle_warn_lines = 10000
+cycle_warn_share = 0.50
+require_component_coverage = true

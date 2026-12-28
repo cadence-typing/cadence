@@ -5,10 +5,12 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Component, Path};
+use std::time::SystemTime;
 
-use jiff::Zoned;
+use jiff::{Timestamp, Zoned, tz::TimeZone};
 use rusqlite::{Connection, params};
+use tauten::cap::{WallClock, WriteDir};
 
 use crate::calculus::{
     Activity, SkillKind, SrsCard, SrsOutcome, decay_weight, priority_score, step_card,
@@ -16,6 +18,7 @@ use crate::calculus::{
 use crate::ledger::{ExerciseSummary, SkillObservation};
 
 /// Stored unified skill state.
+#[tauten::persisted]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SkillRecord {
     pub key: String,
@@ -49,6 +52,7 @@ impl SkillRecord {
 }
 
 /// Stored spaced-repetition item.
+#[tauten::persisted]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SrsRecord {
     pub item_key: String,
@@ -57,6 +61,7 @@ pub struct SrsRecord {
 }
 
 /// Completed session record for Progress and deficit/pace continuity.
+#[tauten::persisted]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionRecord {
     pub id: u64,
@@ -69,6 +74,7 @@ pub struct SessionRecord {
 }
 
 /// Snapshot loaded at startup and after commits.
+#[tauten::persisted]
 #[derive(Debug, Clone, Default)]
 pub struct ProfileSnapshot {
     pub session_count: u64,
@@ -158,6 +164,19 @@ pub struct Store {
 }
 
 impl Store {
+    /// Open or initialize the 3-table Schema v1 database confined inside a startup-minted [`WriteDir`].
+    pub fn open_in(dir: &WriteDir, file_name: &str) -> Result<Self, StoreError> {
+        let rel = Path::new(file_name);
+        let mut comps = rel.components();
+        match (comps.next(), comps.next()) {
+            (Some(Component::Normal(_)), None) => Self::open(&dir.root().join(rel)),
+            _ => Err(StoreError::Io(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("database filename escapes capability root: {file_name}"),
+            ))),
+        }
+    }
+
     /// Open or initialize the 3-table Schema v1 database.
     pub fn open(path: &Path) -> Result<Self, StoreError> {
         if let Some(parent) = path.parent() {
@@ -503,6 +522,23 @@ impl Store {
     }
 }
 
+/// Local calendar day number (days since 1970-01-01 in local timezone) derived from a
+/// startup-minted [`WallClock`] capability.
+#[must_use]
+pub fn local_today_day_with_clock(clock: &WallClock) -> u64 {
+    day_from_system_time(clock.now())
+}
+
+/// Local calendar day number (days since 1970-01-01 in local timezone) for any `SystemTime`.
+#[must_use]
+pub fn day_from_system_time(now: SystemTime) -> u64 {
+    let ts = Timestamp::try_from(now).unwrap_or(Timestamp::UNIX_EPOCH);
+    let zoned = ts.to_zoned(TimeZone::system());
+    let epoch = jiff::civil::date(1970, 1, 1);
+    let days = epoch.until(zoned.date()).map_or(0, |span| span.get_days());
+    u64::try_from(days.max(0)).unwrap_or(0)
+}
+
 /// Local calendar day number (days since 1970-01-01 in local timezone).
 #[must_use]
 pub fn local_today_day() -> u64 {
@@ -658,5 +694,17 @@ mod tests {
         assert_eq!(snap.srs_items[0].item_key, "Vec::new()");
         assert_eq!(snap.srs_items[0].card.due_day, 20_001);
         assert_eq!(snap.due_items(20_001, Some(Activity::Code)).len(), 1);
+    }
+
+    #[test]
+    fn shared_manual_clock_advances_calendar_days_deterministically() {
+        use std::time::Duration;
+        use tauten::durable::SharedManualClock;
+
+        let clock = SharedManualClock::at_secs(1_767_225_600); // 2026-01-01T00:00:00Z
+        let d0 = day_from_system_time(clock.now());
+        clock.advance(Duration::from_secs(86_400));
+        let d1 = day_from_system_time(clock.now());
+        assert_eq!(d1, d0 + 1);
     }
 }

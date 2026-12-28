@@ -6,7 +6,8 @@
 
 <!-- Commands run and their results. Say what you did not verify. -->
 
-- [ ] `./ci quality` (or fmt + strict Clippy + tests + `cargo xtask verify-contracts`)
-- [ ] `cargo tauten check`
-- [ ] CHANGELOG `[Unreleased]` updated for a user-visible change
-- [ ] RFC / STATUS.md updated if a decision, claim or badge changed
+- [ ] `cargo tauten check` (`tauten.v2.toml`, tauten v2.0.3 — 0 errors, 0 warnings)
+- [ ] `cargo tauten proofs` (or `./scripts/verify-lean.sh` — Laws I–VI axiom audit + `TautenMachine.Calibrate`, `failures=0`)
+- [ ] `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test`
+- [ ] `CHANGELOG.md` updated for a user-visible change
+- [ ] `tauten-persisted.lock` updated via `cargo tauten persisted --record` if persisted ADTs changed

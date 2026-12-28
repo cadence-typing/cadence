@@ -2,19 +2,21 @@
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, UNIX_EPOCH};
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+use tauten::cap::{MonotonicClock, ReadDir, WallClock, WriteDir};
 
 use cadence::app::{App, AppEvent, Effect};
 use cadence::calculus::{Activity, error_posterior_bps};
-use cadence::config::{Config, default_config_path, default_db_path};
-use cadence::corpus::Corpus;
-use cadence::store::{Store, local_today_day};
+use cadence::config::{Config, SourcesConfig, default_config_path, default_db_path, expand_tilde};
+use cadence::corpus::{Corpus, SourceCap};
+use cadence::store::{Store, local_today_day_with_clock};
 use cadence::tui::{TerminalGuard, paint};
 
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 
+#[tauten::startup]
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -25,6 +27,59 @@ fn main() -> ExitCode {
     }
 }
 
+#[tauten::startup]
+fn mint_dir_and_file(path: &Path) -> Result<(WriteDir, String), String> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| format!("invalid file path: {}", path.display()))?
+        .to_string();
+    let dir = WriteDir::open(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    Ok((dir, file_name))
+}
+
+#[tauten::startup]
+fn mint_source_caps(paths: &[String]) -> Vec<SourceCap> {
+    let mut caps = Vec::new();
+    for raw in paths {
+        let resolved = expand_tilde(raw);
+        let Ok(meta) = std::fs::metadata(&resolved) else {
+            continue;
+        };
+        if meta.is_dir() {
+            if let Ok(dir) = ReadDir::open(&resolved) {
+                caps.push(SourceCap::Dir(dir));
+            }
+        } else if meta.is_file()
+            && let Some(parent) = resolved.parent()
+            && let Some(name) = resolved.file_name().and_then(|n| n.to_str())
+            && let Ok(dir) = ReadDir::open(parent)
+        {
+            caps.push(SourceCap::File {
+                dir,
+                file_name: name.to_string(),
+            });
+        }
+    }
+    caps
+}
+
+#[tauten::startup]
+fn mint_all_source_caps(
+    sources: &SourcesConfig,
+) -> (Vec<SourceCap>, Vec<SourceCap>, Vec<SourceCap>) {
+    (
+        mint_source_caps(&sources.code),
+        mint_source_caps(&sources.prose),
+        mint_source_caps(&sources.shell),
+    )
+}
+
+#[tauten::startup]
 fn run() -> Result<(), String> {
     let mut args = std::env::args().skip(1);
     let mut config_path = default_config_path();
@@ -54,10 +109,17 @@ fn run() -> Result<(), String> {
         }
     }
 
-    let config = Config::load_or_default(&config_path).map_err(|e| e.to_string())?;
-    let store = Store::open(&db_path).map_err(|e| e.to_string())?;
+    // Mint narrow capabilities once at the #[tauten::startup] boundary (TAU-S050).
+    let wall_clock = WallClock::system();
+    let monotonic_clock = MonotonicClock::system();
+    let (config_dir, config_file) = mint_dir_and_file(&config_path)?;
+    let (db_dir, db_file) = mint_dir_and_file(&db_path)?;
+
+    let config = Config::load_or_default_in(&config_dir.as_read_dir(), &config_file)
+        .map_err(|e| e.to_string())?;
+    let store = Store::open_in(&db_dir, &db_file).map_err(|e| e.to_string())?;
     let profile = store.load_snapshot().map_err(|e| e.to_string())?;
-    let today = local_today_day();
+    let today = local_today_day_with_clock(&wall_clock);
 
     match cmd.as_deref() {
         Some("stats") => {
@@ -70,7 +132,21 @@ fn run() -> Result<(), String> {
             Ok(())
         }
         Some(other) => Err(format!("unknown subcommand '{other}' (try --help)")),
-        None => run_tui(config, config_path, store, profile, today),
+        None => {
+            let (code_caps, prose_caps, shell_caps) = mint_all_source_caps(&config.sources);
+            let corpus = Corpus::load_from_caps(&code_caps, &prose_caps, &shell_caps);
+            run_tui(
+                config,
+                &config_dir,
+                &config_file,
+                store,
+                profile,
+                corpus,
+                today,
+                wall_clock,
+                monotonic_clock,
+            )
+        }
     }
 }
 
@@ -125,27 +201,31 @@ fn print_stats(config: &Config, profile: &cadence::store::ProfileSnapshot, today
     let _ = Activity::ALL;
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_tui(
     config: Config,
-    config_path: PathBuf,
+    config_dir: &WriteDir,
+    config_file: &str,
     mut store: Store,
     profile: cadence::store::ProfileSnapshot,
+    corpus: Corpus,
     today: u64,
+    wall_clock: WallClock,
+    monotonic_clock: MonotonicClock,
 ) -> Result<(), String> {
-    let corpus = Corpus::load(&config.sources);
-    let seed = SystemTime::now().duration_since(UNIX_EPOCH).map_or(1, |d| {
+    let seed = wall_clock.now().duration_since(UNIX_EPOCH).map_or(1, |d| {
         u64::try_from(d.as_nanos() & u128::from(u64::MAX)).unwrap_or(1)
     });
     let mut app = App::new(config, profile, corpus, today, seed);
     let mut guard = TerminalGuard::enter().map_err(|e| e.to_string())?;
     let support = guard.text_support();
 
-    let mut last_tick = Instant::now();
+    let mut last_tick = monotonic_clock.now();
 
     while !app.should_quit {
         if guard.signaled() {
             let effects = app.handle(AppEvent::Quit);
-            apply_effects(effects, &mut store, &config_path, &mut app)?;
+            apply_effects(effects, &mut store, config_dir, config_file, &mut app)?;
             break;
         }
         guard
@@ -155,21 +235,21 @@ fn run_tui(
         if event::poll(POLL_INTERVAL).map_err(|e| e.to_string())? {
             let ev = event::read().map_err(|e| e.to_string())?;
             if let Some(app_ev) = translate_event(ev) {
-                let now = Instant::now();
+                let now = monotonic_clock.now();
                 let delta_us =
                     u64::try_from(now.duration_since(last_tick).as_micros()).unwrap_or(u64::MAX);
                 last_tick = now;
                 let mut effects = app.handle(AppEvent::Tick { delta_us });
                 effects.extend(app.handle(app_ev));
-                apply_effects(effects, &mut store, &config_path, &mut app)?;
+                apply_effects(effects, &mut store, config_dir, config_file, &mut app)?;
             }
         } else {
-            let now = Instant::now();
+            let now = monotonic_clock.now();
             let delta_us =
                 u64::try_from(now.duration_since(last_tick).as_micros()).unwrap_or(u64::MAX);
             last_tick = now;
             let effects = app.handle(AppEvent::Tick { delta_us });
-            apply_effects(effects, &mut store, &config_path, &mut app)?;
+            apply_effects(effects, &mut store, config_dir, config_file, &mut app)?;
         }
     }
 
@@ -239,7 +319,8 @@ fn translate_event(ev: Event) -> Option<AppEvent> {
 fn apply_effects(
     effects: Vec<Effect>,
     store: &mut Store,
-    config_path: &Path,
+    config_dir: &WriteDir,
+    config_file: &str,
     app: &mut App,
 ) -> Result<(), String> {
     for effect in effects {
@@ -278,7 +359,8 @@ fn apply_effects(
                 app.replan_today();
             }
             Effect::SaveConfig(cfg) => {
-                cfg.save(config_path).map_err(|e| e.to_string())?;
+                cfg.save_in(config_dir, config_file)
+                    .map_err(|e| e.to_string())?;
             }
         }
     }

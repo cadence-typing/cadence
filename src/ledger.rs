@@ -28,7 +28,13 @@ pub enum Outcome {
     Error,
 }
 
+/// Non-empty skill key validated by Sovel refinement (`!value.is_empty()`).
+#[tauten::refined(!value.is_empty(), serde)]
+#[tauten::persisted]
+pub struct SkillKey(String);
+
 /// Typing correction policy.
+#[tauten::persisted]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum CorrectionMode {
@@ -67,6 +73,7 @@ pub enum UnitSpan {
 }
 
 /// Completed exercise summary forming a commutative monoid under `combine`.
+#[tauten::persisted]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ExerciseSummary {
     pub scored: u64,
@@ -98,6 +105,8 @@ impl ExerciseSummary {
 }
 
 /// Exact rational floor accuracy in basis points (`0..=10000`).
+#[tauten::pure]
+#[tauten::ensures(result <= 10_000)]
 #[must_use]
 pub const fn accuracy_bps(correct: u64, attempted: u64) -> u64 {
     if attempted == 0 {
@@ -109,6 +118,7 @@ pub const fn accuracy_bps(correct: u64, attempted: u64) -> u64 {
 }
 
 /// Exact net WPM in tenths (`wpm * 10`), where 1 word = 5 units and 1 min = 60,000,000 us.
+#[tauten::pure]
 #[must_use]
 pub const fn net_wpm_x10(correct_units: u64, active_us: u64) -> u64 {
     if active_us == 0 {
@@ -125,6 +135,7 @@ pub const fn net_wpm_x10(correct_units: u64, active_us: u64) -> u64 {
 
 /// Build target tokens, optionally marking leading structural indentation after `\n`
 /// (and leading spaces on line 0) as `TokenKind::Indent` (score-neutral per Law I).
+#[tauten::pure]
 #[must_use]
 pub fn build_tokens(text: &str, auto_indent: bool) -> Vec<TargetToken> {
     let mut tokens = Vec::with_capacity(text.len());
@@ -147,6 +158,8 @@ pub fn build_tokens(text: &str, auto_indent: bool) -> Vec<TargetToken> {
 }
 
 /// Advance cursor across consecutive `.Indent` tokens without touching outcomes.
+#[tauten::pure]
+#[tauten::ensures(result >= cursor)]
 #[must_use]
 pub fn skip_indent(target: &[TargetToken], mut cursor: usize) -> usize {
     while let Some(tok) = target.get(cursor) {
@@ -160,6 +173,8 @@ pub fn skip_indent(target: &[TargetToken], mut cursor: usize) -> usize {
 }
 
 /// Walk backward to the start of the previous word (mirrors `Calculus.Ledger.prevWordCursor`).
+#[tauten::pure]
+#[tauten::ensures(result <= cursor)]
 #[must_use]
 pub fn prev_word_cursor(target: &[TargetToken], cursor: usize) -> usize {
     if cursor == 0 {
@@ -178,7 +193,7 @@ pub fn prev_word_cursor(target: &[TargetToken], cursor: usize) -> usize {
 }
 
 /// Honest single-exercise typing ledger.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Ledger {
     target: Vec<TargetToken>,
     cursor: usize,
@@ -498,5 +513,129 @@ impl Ledger {
             }
         }
         out
+    }
+}
+
+/// Observable projection of [`Ledger`] used for `tauten::machine::Machine` conformance checks.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LedgerModelState {
+    pub cursor: usize,
+    pub scored: u64,
+    pub attempted: u64,
+    pub correct: u64,
+    pub first_outcomes: Vec<Option<Outcome>>,
+}
+
+/// Pure Law I ledger state machine verified by `#[derive(tauten::Conform)]`.
+#[derive(Debug, Clone, Copy, tauten::Conform)]
+pub struct LedgerMachine;
+
+impl tauten::machine::Machine for LedgerMachine {
+    type State = (Ledger, LedgerModelState);
+    type Event = LedgerEvent;
+    type Command = usize;
+
+    fn step(state: &Self::State, event: Self::Event) -> (Self::State, Vec<Self::Command>) {
+        let mut next = state.0.clone();
+        let before = next.observations().len();
+        next.step(event);
+        let emitted = next.observations().len().saturating_sub(before);
+        let proj = LedgerModelState {
+            cursor: next.cursor(),
+            scored: next.scored_units(),
+            attempted: next.first_attempted(),
+            correct: next.first_correct(),
+            first_outcomes: next.first_outcome.clone(),
+        };
+        ((next, proj), vec![emitted])
+    }
+
+    fn invariant(state: &Self::State) -> bool {
+        let (ref ledger, ref proj) = *state;
+        proj.cursor <= ledger.target().len()
+            && proj.correct <= proj.attempted
+            && proj.attempted <= proj.scored
+            && accuracy_bps(proj.correct, proj.attempted) <= 10_000
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauten::machine::{Conform, WorldDriver};
+
+    struct LedgerWorldDriver {
+        ledger: Ledger,
+        world_emitted: Vec<usize>,
+    }
+
+    impl LedgerWorldDriver {
+        fn new(ledger: Ledger) -> Self {
+            Self {
+                ledger,
+                world_emitted: Vec::new(),
+            }
+        }
+    }
+
+    impl WorldDriver<LedgerMachine> for LedgerWorldDriver {
+        fn state(&self) -> (Ledger, LedgerModelState) {
+            let proj = LedgerModelState {
+                cursor: self.ledger.cursor(),
+                scored: self.ledger.scored_units(),
+                attempted: self.ledger.first_attempted(),
+                correct: self.ledger.first_correct(),
+                first_outcomes: self.ledger.first_outcome.clone(),
+            };
+            (self.ledger.clone(), proj)
+        }
+
+        fn handle(&mut self, event: LedgerEvent) -> Result<(), String> {
+            let before = self.ledger.observations().len();
+            self.ledger.step(event);
+            let emitted = self.ledger.observations().len().saturating_sub(before);
+            self.world_emitted.push(emitted);
+            Ok(())
+        }
+
+        fn drain_world_log(&mut self) -> Vec<usize> {
+            std::mem::take(&mut self.world_emitted)
+        }
+    }
+
+    #[test]
+    fn ledger_machine_conformance_and_skill_key_refinement() {
+        assert!(SkillKey::try_new(String::new()).is_none());
+        let key = SkillKey::try_new("->".to_string()).unwrap();
+        assert_eq!(key.get(), "->");
+        assert_eq!(SkillKey::PREDICATE_LEAN, "(! (value.length = 0))");
+
+        let init_ledger = Ledger::new("fn a\n  x", true, CorrectionMode::Required, false);
+        let init_proj = LedgerModelState {
+            cursor: init_ledger.cursor(),
+            scored: init_ledger.scored_units(),
+            attempted: init_ledger.first_attempted(),
+            correct: init_ledger.first_correct(),
+            first_outcomes: init_ledger.first_outcome.clone(),
+        };
+        let events = [
+            LedgerEvent::Insert('f'),
+            LedgerEvent::Insert('z'), // miss on 'n'
+            LedgerEvent::Insert('n'), // fix
+            LedgerEvent::Insert(' '),
+            LedgerEvent::Insert('a'),
+            LedgerEvent::DeleteWord,
+            LedgerEvent::Insert('a'),
+            LedgerEvent::Insert('\n'),
+            LedgerEvent::Insert('x'),
+        ];
+
+        let mut driver = LedgerWorldDriver::new(init_ledger.clone());
+        let final_state =
+            LedgerMachine::verify_conformance((init_ledger, init_proj), &mut driver, &events)
+                .unwrap();
+        assert_eq!(final_state.1.scored, 6);
+        assert_eq!(final_state.1.attempted, 6);
+        assert_eq!(final_state.1.correct, 5);
     }
 }

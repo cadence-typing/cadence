@@ -864,7 +864,7 @@ fn paint_route_line(
         let combined = phase.summary.combine(sess.ledger.summary());
         let wpm = combined.net_wpm_x10();
         let acc = combined.accuracy_bps();
-        let goal_bps = u64::from(app.config.accuracy_target_pct) * 100;
+        let goal_bps = u64::from(app.config.accuracy_target_pct.get()) * 100;
         let acc_role = if acc >= goal_bps {
             Role::Secondary
         } else {
@@ -1208,7 +1208,7 @@ fn paint_summary(buffer: &mut Buffer, area: Rect, app: &App, palette: Palette) {
         let aw = s.net_wpm_x10();
         let aa = s.accuracy_bps();
         let bar = block_bar(aa, 10_000, 10);
-        let bar_role = if aa >= u64::from(app.config.accuracy_target_pct) * 100 {
+        let bar_role = if aa >= u64::from(app.config.accuracy_target_pct.get()) * 100 {
             activity_role(act)
         } else if aa >= 9_500 {
             Role::Warning
@@ -1248,13 +1248,13 @@ fn paint_summary(buffer: &mut Buffer, area: Rect, app: &App, palette: Palette) {
                 format!("{:>3}.{}%   ", aa / 100, (aa % 100) / 10),
                 Style::default()
                     .bg(palette.color(Role::Background))
-                    .fg(
-                        palette.color(if aa >= u64::from(app.config.accuracy_target_pct) * 100 {
+                    .fg(palette.color(
+                        if aa >= u64::from(app.config.accuracy_target_pct.get()) * 100 {
                             Role::Correct
                         } else {
                             Role::Warning
-                        }),
-                    ),
+                        },
+                    )),
             ),
             Span::styled(
                 delta_str,

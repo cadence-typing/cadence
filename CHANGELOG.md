@@ -2,6 +2,14 @@
 
 User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md). Prebuilt releases target Linux x86_64 (including WSL2).
 
+## [2.2.0] — tauten 2.0 (v2.0.3) architecture, Sovel refinements & Lean calibration (2026-12-28)
+
+- **Intra-crate `[components.*]` purity via `tauten.v2.toml`:** Replaced legacy 0.x `[package.metadata.tauten]` with compiler-backed MIR/HIR analysis (`ghcr.io/tauten-dev/tauten-cli:v2.0.3`), locking `calculus`, `ledger`, `activities`, `app`, and `tui` to `effects = []` with acyclic `allowed_deps` and `require_component_coverage = true` (#182).
+- **Lean-native proof calibration (`cargo tauten proofs`):** Added `proofs/Audit.lean` and `proofs/gate.sh` backed by `TautenMachine.Calibrate` (`ghcr.io/tauten-dev/tauten-lean:v2.0.3`), verifying all 47 theorems across Laws I–VI use standard Lean axioms only (zero `sorry`) and calibrating 20 claims with `failures=0` in a single Lean session (#182).
+- **Narrow startup capabilities (`tauten::cap` + `#[tauten::startup]`):** Minted `ReadDir`, `WriteDir`, `WallClock`, and `MonotonicClock` exclusively inside `#[tauten::startup]` in `src/main.rs` (`TAU-S050`/`TAU-S051`), confining config saves, SQLite storage, and local `[sources]` reads to capability roots (#183).
+- **Sovel refinements & contracts (`#[tauten::refined]`, `#[tauten::ensures]`, `#[tauten::persisted]`):** Adopted `BasisPoints`, `SrsRung`, `PaceTargetWpm`, `SkillKey`, `PromptId`, `DailyMinutes` (`5..=60`), and `AccuracyTargetPct` (`90..=100`) with `const fn lit`, validating Serde `Deserialize`, `PREDICATE_LEAN`, and transitive persisted schema lock `tauten-persisted.lock` (`TAU-P001`) (#182, #183).
+- **Crash-safe config publish & deterministic conformance tests:** Wired `tauten::durable::publish_atomic` (`write_temp -> sync_temp -> rename -> sync_dir`) into `Config::save_in`, plus `FakeFs` fault-injection tests, `SharedManualClock` calendar-day tests, and `tauten::machine::Machine` + `#[derive(tauten::Conform)]` world-driver replay tests for `Ledger` and `App` (#183).
+
 ## [2.1.0] — Wada Copper & Strop editorial TUI polish (2026-12-28)
 
 - **Six built-in Wada / Strop / Alder palettes** in [src/tui/theme.rs](src/tui/theme.rs): `copper` (default, matching Wada Copper Dark), `copper-light` (Alder paper), `hone`, `kiln`, `slate`, and `terminal`, with inline live color swatches in Settings and backward-compatible `"dark"`/`"light"` config aliases (#181).

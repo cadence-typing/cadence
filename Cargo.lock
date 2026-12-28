@@ -49,7 +49,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "cadence"
-version = "2.1.0"
+version = "2.2.0"
 dependencies = [
  "crossterm 0.29.0",
  "jiff",
@@ -61,6 +61,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "signal-hook",
+ "tauten",
  "tempfile",
  "toml",
  "unicode-width 0.2.0",
@@ -1044,6 +1045,30 @@ dependencies = [
  "quote",
  "unicode-ident",
 ]
+
+[[package]]
+name = "tauten"
+version = "2.0.3"
+source = "git+https://github.com/tauten-dev/tauten?tag=v2.0.3#ce37cf8f54fd6ac773e09c394606c3c930e4c1fd"
+dependencies = [
+ "tauten-macros",
+ "tauten-pool-kernel",
+]
+
+[[package]]
+name = "tauten-macros"
+version = "2.0.3"
+source = "git+https://github.com/tauten-dev/tauten?tag=v2.0.3#ce37cf8f54fd6ac773e09c394606c3c930e4c1fd"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "tauten-pool-kernel"
+version = "2.0.3"
+source = "git+https://github.com/tauten-dev/tauten?tag=v2.0.3#ce37cf8f54fd6ac773e09c394606c3c930e4c1fd"
 
 [[package]]
 name = "tempfile"

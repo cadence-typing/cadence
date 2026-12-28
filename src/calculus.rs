@@ -7,7 +7,65 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 
+/// Bounded basis points (`0..=10_000`), aligned with `Calculus.Skill.errorPosteriorBps_le_10000`
+/// and `Calculus.Ledger.accuracyBps_le_10000`.
+#[tauten::refined(value <= 10_000, serde)]
+#[tauten::persisted]
+pub struct BasisPoints(u64);
+
+impl BasisPoints {
+    pub const ZERO: Self = Self::lit::<0>();
+    pub const FULL: Self = Self::lit::<10_000>();
+
+    /// Clamp any raw `u64` into the valid `0..=10_000` basis-point range.
+    #[must_use]
+    pub const fn clamped(raw: u64) -> Self {
+        match Self::try_new(if raw > 10_000 { 10_000 } else { raw }) {
+            Some(v) => v,
+            None => Self::FULL,
+        }
+    }
+}
+
+/// Bounded spaced-repetition ladder rung (`0..=4`), aligned with `Calculus.SRS.rung_bounded`.
+#[tauten::refined(value <= 4, serde)]
+#[tauten::persisted]
+pub struct SrsRung(u64);
+
+impl SrsRung {
+    pub const ZERO: Self = Self::lit::<0>();
+    pub const MAX: Self = Self::lit::<4>();
+
+    /// Clamp any raw `u64` into the valid `0..=4` rung range.
+    #[must_use]
+    pub const fn clamped(raw: u64) -> Self {
+        match Self::try_new(if raw > 4 { 4 } else { raw }) {
+            Some(v) => v,
+            None => Self::MAX,
+        }
+    }
+}
+
+/// Strictly positive pace target in WPM (`>= 1`), aligned with `Calculus.Pace.stepPace_pos`.
+#[tauten::refined(value >= 1, serde)]
+#[tauten::persisted]
+pub struct PaceTargetWpm(u64);
+
+impl PaceTargetWpm {
+    pub const FLOOR: Self = Self::lit::<1>();
+
+    /// Clamp any raw `u64` to at least `1` WPM.
+    #[must_use]
+    pub const fn clamped(raw: u64) -> Self {
+        match Self::try_new(if raw == 0 { 1 } else { raw }) {
+            Some(v) => v,
+            None => Self::FLOOR,
+        }
+    }
+}
+
 /// The six first-class daily typing activities.
+#[tauten::persisted]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Activity {
@@ -146,6 +204,7 @@ impl fmt::Display for Activity {
 // ============================================================================
 
 /// Kind of typing skill in the unified skill space.
+#[tauten::persisted]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum SkillKind {
@@ -190,6 +249,8 @@ pub const COLD_THRESHOLD: u64 = 12;
 pub const EXPLORATION_SCALE: u64 = 400;
 
 /// Beta(1, 19) posterior error weakness in basis points (`0..=10000`).
+#[tauten::pure]
+#[tauten::ensures(result <= 10_000)]
 #[must_use]
 pub fn error_posterior_bps(attempts: u64, misses: u64) -> u64 {
     let m = misses.min(attempts);
@@ -203,7 +264,16 @@ pub fn error_posterior_bps(attempts: u64, misses: u64) -> u64 {
     u64::try_from(q).unwrap_or(10_000)
 }
 
+/// Typed Sovel refinement wrapper for [`error_posterior_bps`].
+#[tauten::pure]
+#[must_use]
+pub fn error_posterior_refined(attempts: u64, misses: u64) -> BasisPoints {
+    BasisPoints::clamped(error_posterior_bps(attempts, misses))
+}
+
 /// Integer exponential recency decay with half-life `7` sessions.
+#[tauten::pure]
+#[tauten::ensures(result <= weight)]
 #[must_use]
 pub fn decay_weight(weight: u64, age_sessions: u64) -> u64 {
     let halvings = age_sessions / HALF_LIFE_SESSIONS;
@@ -215,6 +285,7 @@ pub fn decay_weight(weight: u64, age_sessions: u64) -> u64 {
 }
 
 /// Strictly positive exploration bonus for under-sampled / newly imported skills.
+#[tauten::pure]
 #[must_use]
 pub fn exploration_bonus(attempts: u64) -> u64 {
     if attempts < COLD_THRESHOLD {
@@ -228,6 +299,7 @@ pub fn exploration_bonus(attempts: u64) -> u64 {
 }
 
 /// Unified priority score combining Beta error posterior, latency excess, and exploration floor.
+#[tauten::pure]
 #[must_use]
 pub fn priority_score(attempts: u64, misses: u64, latency_excess_bps: u64) -> u64 {
     error_posterior_bps(attempts, misses)
@@ -243,6 +315,8 @@ pub fn priority_score(attempts: u64, misses: u64, latency_excess_bps: u64) -> u6
 pub const MAX_RUNG: u64 = 4;
 
 /// Spaced interval in local calendar days for a rung.
+#[tauten::pure]
+#[tauten::ensures(result >= 1)]
 #[must_use]
 pub const fn interval_for(rung: u64) -> u64 {
     match rung {
@@ -255,11 +329,21 @@ pub const fn interval_for(rung: u64) -> u64 {
 }
 
 /// Spaced-repetition state for one item/lexeme.
+#[tauten::persisted]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SrsCard {
     pub rung: u64,
     pub due_day: u64,
     pub lapses: u64,
+}
+
+impl SrsCard {
+    /// View the card's rung as a Sovel-refined [`SrsRung`].
+    #[tauten::pure]
+    #[must_use]
+    pub const fn refined_rung(self) -> SrsRung {
+        SrsRung::clamped(self.rung)
+    }
 }
 
 /// Practice outcome for an SRS card.
@@ -270,6 +354,8 @@ pub enum SrsOutcome {
 }
 
 /// Advance an SRS card on local calendar day `today`.
+#[tauten::pure]
+#[tauten::ensures(result.rung <= MAX_RUNG)]
 #[must_use]
 pub fn step_card(card: SrsCard, today: u64, outcome: SrsOutcome) -> SrsCard {
     match outcome {
@@ -280,7 +366,11 @@ pub fn step_card(card: SrsCard, today: u64, outcome: SrsOutcome) -> SrsCard {
         },
         SrsOutcome::Clean => {
             if today < card.due_day {
-                card
+                SrsCard {
+                    rung: card.rung.min(MAX_RUNG),
+                    due_day: card.due_day,
+                    lapses: card.lapses,
+                }
             } else {
                 let next_rung = card.rung.saturating_add(1).min(MAX_RUNG);
                 SrsCard {
@@ -294,12 +384,16 @@ pub fn step_card(card: SrsCard, today: u64, outcome: SrsOutcome) -> SrsCard {
 }
 
 /// Daily review time cap (at most 1/3 of session seconds).
+#[tauten::pure]
+#[tauten::ensures(result.saturating_mul(3) <= session_seconds)]
 #[must_use]
 pub const fn review_budget(session_seconds: u64) -> u64 {
     session_seconds / 3
 }
 
 /// Fresh/targeted practice budget (at least 2/3 of session seconds).
+#[tauten::pure]
+#[tauten::ensures(result.saturating_add(review_budget(session_seconds)) == session_seconds)]
 #[must_use]
 pub const fn fresh_budget(session_seconds: u64) -> u64 {
     session_seconds.saturating_sub(review_budget(session_seconds))
@@ -334,6 +428,8 @@ fn dhondt_beats(a: AllocSlot, b: AllocSlot) -> bool {
 
 /// House-monotone D'Hondt apportionment of `budget` seconds across `specs`.
 /// Exact mirror of `Calculus.Schedule.apportion`.
+#[tauten::pure]
+#[tauten::ensures(result.len() == specs.len())]
 #[must_use]
 pub fn apportion(specs: &[ActivitySpec], budget: u64) -> Vec<AllocSlot> {
     let mut slots: Vec<AllocSlot> = specs
@@ -377,6 +473,8 @@ pub struct DeficitRow {
 }
 
 /// Update cumulative deficits after a completed session of `budget_sec` seconds.
+#[tauten::pure]
+#[tauten::ensures(result.len() == rows.len())]
 #[must_use]
 pub fn update_deficits(rows: &[DeficitRow], served: &[u64], budget_sec: u64) -> Vec<DeficitRow> {
     rows.iter()
@@ -396,7 +494,7 @@ pub fn update_deficits(rows: &[DeficitRow], served: &[u64], budget_sec: u64) -> 
                 deficit: clamped,
             }
         })
-        .collect()
+        .collect::<Vec<_>>()
 }
 
 /// Normalize activity weights into basis-point shares summing to exactly 10,000.
@@ -491,6 +589,8 @@ fn pick_best(cands: &[Candidate]) -> Option<Candidate> {
 
 /// Greedy selection honoring hard `repeat_gap` and `max_per_skill` with graceful fallback.
 /// Exact mirror of `Calculus.Select.selectBlock`.
+#[tauten::pure]
+#[tauten::ensures(result.len() <= count)]
 #[must_use]
 pub fn select_block(
     cands: &[Candidate],
@@ -552,6 +652,8 @@ impl PaceConfig {
 }
 
 /// Compute next target WPM using Law VI's bounded hysteresis (`+3% / -5%`, floor `1`).
+#[tauten::pure]
+#[tauten::ensures(result >= 1)]
 #[must_use]
 pub fn step_pace(target_wpm: u64, observed_wpm: u64, acc_bps: u64, cfg: PaceConfig) -> u64 {
     if target_wpm == 0 {
@@ -565,5 +667,53 @@ pub fn step_pace(target_wpm: u64, observed_wpm: u64, acc_bps: u64, cfg: PaceConf
         target_wpm.saturating_add(raise)
     } else {
         target_wpm
+    }
+}
+
+/// Typed Sovel refinement wrapper for [`step_pace`].
+#[tauten::pure]
+#[must_use]
+pub fn step_pace_refined(
+    target_wpm: PaceTargetWpm,
+    observed_wpm: u64,
+    acc_bps: BasisPoints,
+    cfg: PaceConfig,
+) -> PaceTargetWpm {
+    PaceTargetWpm::clamped(step_pace(
+        target_wpm.get(),
+        observed_wpm,
+        acc_bps.get(),
+        cfg,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sovel_refinements_align_with_lean_calculus_bounds() {
+        assert_eq!(BasisPoints::PREDICATE_LEAN, "(value ≤ 10000)");
+        assert_eq!(SrsRung::PREDICATE_LEAN, "(value ≤ 4)");
+        assert_eq!(PaceTargetWpm::PREDICATE_LEAN, "(value ≥ 1)");
+
+        assert_eq!(BasisPoints::lit::<9800>().get(), 9800);
+        assert!(BasisPoints::try_new(10_001).is_none());
+
+        assert_eq!(SrsRung::lit::<4>().get(), 4);
+        assert!(SrsRung::try_new(5).is_none());
+
+        assert_eq!(PaceTargetWpm::lit::<60>().get(), 60);
+        assert!(PaceTargetWpm::try_new(0).is_none());
+
+        let post = error_posterior_refined(10, 2);
+        assert!(post.get() <= 10_000);
+        let next = step_pace_refined(
+            PaceTargetWpm::lit::<60>(),
+            65,
+            BasisPoints::lit::<9900>(),
+            PaceConfig::from_target_pct(98),
+        );
+        assert!(next.get() > 60);
     }
 }

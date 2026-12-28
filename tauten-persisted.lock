@@ -1,0 +1,870 @@
+{
+  "format_version": 1,
+  "shapes": {
+    "cadence::calculus::SrsCard": {
+      "sha256": "05c320d71f0101b347ad65e7d115ef8bd2062e4d5d75eabf73804c3685862193",
+      "covered_adts": {
+        "cadence::calculus::SrsCard": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SrsCard",
+              "fields": [
+                {
+                  "name": "rung",
+                  "ty": "u64"
+                },
+                {
+                  "name": "due_day",
+                  "ty": "u64"
+                },
+                {
+                  "name": "lapses",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::config::Config": {
+      "sha256": "dc3eac261e0ffd3b2f9293b507910827a2bb035f018581b5808b51ad16baff2b",
+      "covered_adts": {
+        "cadence::calculus::Activity": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Prose",
+              "fields": []
+            },
+            {
+              "name": "Chords",
+              "fields": []
+            },
+            {
+              "name": "Code",
+              "fields": []
+            },
+            {
+              "name": "Shell",
+              "fields": []
+            },
+            {
+              "name": "Symbols",
+              "fields": []
+            },
+            {
+              "name": "Numpad",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::config::AccuracyTargetPct": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "AccuracyTargetPct",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u8"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::config::Config": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "Config",
+              "fields": [
+                {
+                  "name": "daily_minutes",
+                  "ty": "config::DailyMinutes",
+                  "adt_paths": [
+                    "cadence::config::DailyMinutes"
+                  ]
+                },
+                {
+                  "name": "activities",
+                  "ty": "std::vec::Vec<calculus::Activity>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::vec::Vec"
+                  ]
+                },
+                {
+                  "name": "accuracy_target_pct",
+                  "ty": "config::AccuracyTargetPct",
+                  "adt_paths": [
+                    "cadence::config::AccuracyTargetPct"
+                  ]
+                },
+                {
+                  "name": "correction_mode",
+                  "ty": "ledger::CorrectionMode",
+                  "adt_paths": [
+                    "cadence::ledger::CorrectionMode"
+                  ]
+                },
+                {
+                  "name": "theme",
+                  "ty": "config::ThemeName",
+                  "adt_paths": [
+                    "cadence::config::ThemeName"
+                  ]
+                },
+                {
+                  "name": "text_size",
+                  "ty": "config::TextSize",
+                  "adt_paths": [
+                    "cadence::config::TextSize"
+                  ]
+                },
+                {
+                  "name": "show_live_pace",
+                  "ty": "bool"
+                },
+                {
+                  "name": "sources",
+                  "ty": "config::SourcesConfig",
+                  "adt_paths": [
+                    "cadence::config::SourcesConfig"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::config::DailyMinutes": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "DailyMinutes",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u16"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::config::SourcesConfig": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SourcesConfig",
+              "fields": [
+                {
+                  "name": "code",
+                  "ty": "std::vec::Vec<std::string::String>",
+                  "adt_paths": [
+                    "std::alloc::Global",
+                    "std::string::String",
+                    "std::vec::Vec"
+                  ]
+                },
+                {
+                  "name": "prose",
+                  "ty": "std::vec::Vec<std::string::String>",
+                  "adt_paths": [
+                    "std::alloc::Global",
+                    "std::string::String",
+                    "std::vec::Vec"
+                  ]
+                },
+                {
+                  "name": "shell",
+                  "ty": "std::vec::Vec<std::string::String>",
+                  "adt_paths": [
+                    "std::alloc::Global",
+                    "std::string::String",
+                    "std::vec::Vec"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::config::TextSize": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Auto",
+              "fields": []
+            },
+            {
+              "name": "Large",
+              "fields": []
+            },
+            {
+              "name": "Normal",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::config::ThemeName": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Copper",
+              "fields": []
+            },
+            {
+              "name": "CopperLight",
+              "fields": []
+            },
+            {
+              "name": "Hone",
+              "fields": []
+            },
+            {
+              "name": "Kiln",
+              "fields": []
+            },
+            {
+              "name": "Slate",
+              "fields": []
+            },
+            {
+              "name": "Terminal",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::ledger::CorrectionMode": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Required",
+              "fields": []
+            },
+            {
+              "name": "Flow",
+              "fields": []
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::alloc::Global",
+        "std::string::String",
+        "std::vec::Vec"
+      ]
+    },
+    "cadence::ledger::ExerciseSummary": {
+      "sha256": "a4b675c42a214596bb992f471cf3c2b2e32cf58b8287bdda67de1e97b650f45d",
+      "covered_adts": {
+        "cadence::ledger::ExerciseSummary": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "ExerciseSummary",
+              "fields": [
+                {
+                  "name": "scored",
+                  "ty": "u64"
+                },
+                {
+                  "name": "attempted",
+                  "ty": "u64"
+                },
+                {
+                  "name": "correct",
+                  "ty": "u64"
+                },
+                {
+                  "name": "active_us",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::store::ProfileSnapshot": {
+      "sha256": "ff5b3f74abe83b069d5084a86ebc4d0504865890feae50f1a7560e0ebb62a1b2",
+      "covered_adts": {
+        "cadence::calculus::Activity": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Prose",
+              "fields": []
+            },
+            {
+              "name": "Chords",
+              "fields": []
+            },
+            {
+              "name": "Code",
+              "fields": []
+            },
+            {
+              "name": "Shell",
+              "fields": []
+            },
+            {
+              "name": "Symbols",
+              "fields": []
+            },
+            {
+              "name": "Numpad",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::calculus::SkillKind": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Chord",
+              "fields": []
+            },
+            {
+              "name": "Transition",
+              "fields": []
+            },
+            {
+              "name": "Lexeme",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::calculus::SrsCard": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SrsCard",
+              "fields": [
+                {
+                  "name": "rung",
+                  "ty": "u64"
+                },
+                {
+                  "name": "due_day",
+                  "ty": "u64"
+                },
+                {
+                  "name": "lapses",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::ledger::ExerciseSummary": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "ExerciseSummary",
+              "fields": [
+                {
+                  "name": "scored",
+                  "ty": "u64"
+                },
+                {
+                  "name": "attempted",
+                  "ty": "u64"
+                },
+                {
+                  "name": "correct",
+                  "ty": "u64"
+                },
+                {
+                  "name": "active_us",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::store::ProfileSnapshot": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "ProfileSnapshot",
+              "fields": [
+                {
+                  "name": "session_count",
+                  "ty": "u64"
+                },
+                {
+                  "name": "deficits",
+                  "ty": "std::collections::HashMap<calculus::Activity, i64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                },
+                {
+                  "name": "pace_targets",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                },
+                {
+                  "name": "skills",
+                  "ty": "std::collections::HashMap<(calculus::SkillKind, std::string::String), store::SkillRecord>",
+                  "adt_paths": [
+                    "cadence::calculus::SkillKind",
+                    "cadence::store::SkillRecord",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState",
+                    "std::string::String"
+                  ]
+                },
+                {
+                  "name": "srs_items",
+                  "ty": "std::vec::Vec<store::SrsRecord>",
+                  "adt_paths": [
+                    "cadence::store::SrsRecord",
+                    "std::alloc::Global",
+                    "std::vec::Vec"
+                  ]
+                },
+                {
+                  "name": "recent_sessions",
+                  "ty": "std::vec::Vec<store::SessionRecord>",
+                  "adt_paths": [
+                    "cadence::store::SessionRecord",
+                    "std::alloc::Global",
+                    "std::vec::Vec"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::store::SessionRecord": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SessionRecord",
+              "fields": [
+                {
+                  "name": "id",
+                  "ty": "u64"
+                },
+                {
+                  "name": "day",
+                  "ty": "u64"
+                },
+                {
+                  "name": "duration_sec",
+                  "ty": "u64"
+                },
+                {
+                  "name": "summary",
+                  "ty": "ledger::ExerciseSummary",
+                  "adt_paths": [
+                    "cadence::ledger::ExerciseSummary"
+                  ]
+                },
+                {
+                  "name": "per_activity_sec",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                },
+                {
+                  "name": "per_activity_wpm_x10",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                },
+                {
+                  "name": "per_activity_acc_bps",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::store::SkillRecord": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SkillRecord",
+              "fields": [
+                {
+                  "name": "key",
+                  "ty": "std::string::String",
+                  "adt_paths": [
+                    "std::string::String"
+                  ]
+                },
+                {
+                  "name": "kind",
+                  "ty": "calculus::SkillKind",
+                  "adt_paths": [
+                    "cadence::calculus::SkillKind"
+                  ]
+                },
+                {
+                  "name": "attempts",
+                  "ty": "u64"
+                },
+                {
+                  "name": "misses",
+                  "ty": "u64"
+                },
+                {
+                  "name": "mean_iki_us",
+                  "ty": "u64"
+                },
+                {
+                  "name": "last_session_seq",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::store::SrsRecord": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SrsRecord",
+              "fields": [
+                {
+                  "name": "item_key",
+                  "ty": "std::string::String",
+                  "adt_paths": [
+                    "std::string::String"
+                  ]
+                },
+                {
+                  "name": "activity",
+                  "ty": "calculus::Activity",
+                  "adt_paths": [
+                    "cadence::calculus::Activity"
+                  ]
+                },
+                {
+                  "name": "card",
+                  "ty": "calculus::SrsCard",
+                  "adt_paths": [
+                    "cadence::calculus::SrsCard"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::alloc::Global",
+        "std::collections::HashMap",
+        "std::hash::RandomState",
+        "std::string::String",
+        "std::vec::Vec"
+      ]
+    },
+    "cadence::store::SessionRecord": {
+      "sha256": "4715f2d3622316599965871a8b3b033f2e1d39692d3bf3debf78086f133a89d8",
+      "covered_adts": {
+        "cadence::calculus::Activity": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Prose",
+              "fields": []
+            },
+            {
+              "name": "Chords",
+              "fields": []
+            },
+            {
+              "name": "Code",
+              "fields": []
+            },
+            {
+              "name": "Shell",
+              "fields": []
+            },
+            {
+              "name": "Symbols",
+              "fields": []
+            },
+            {
+              "name": "Numpad",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::ledger::ExerciseSummary": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "ExerciseSummary",
+              "fields": [
+                {
+                  "name": "scored",
+                  "ty": "u64"
+                },
+                {
+                  "name": "attempted",
+                  "ty": "u64"
+                },
+                {
+                  "name": "correct",
+                  "ty": "u64"
+                },
+                {
+                  "name": "active_us",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::store::SessionRecord": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SessionRecord",
+              "fields": [
+                {
+                  "name": "id",
+                  "ty": "u64"
+                },
+                {
+                  "name": "day",
+                  "ty": "u64"
+                },
+                {
+                  "name": "duration_sec",
+                  "ty": "u64"
+                },
+                {
+                  "name": "summary",
+                  "ty": "ledger::ExerciseSummary",
+                  "adt_paths": [
+                    "cadence::ledger::ExerciseSummary"
+                  ]
+                },
+                {
+                  "name": "per_activity_sec",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                },
+                {
+                  "name": "per_activity_wpm_x10",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                },
+                {
+                  "name": "per_activity_acc_bps",
+                  "ty": "std::collections::HashMap<calculus::Activity, u64>",
+                  "adt_paths": [
+                    "cadence::calculus::Activity",
+                    "std::alloc::Global",
+                    "std::collections::HashMap",
+                    "std::hash::RandomState"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::alloc::Global",
+        "std::collections::HashMap",
+        "std::hash::RandomState"
+      ]
+    },
+    "cadence::store::SkillRecord": {
+      "sha256": "7034cccd5b056f9330bf4b26e3760fb892fc4d982bad0debfc2eba25eb575313",
+      "covered_adts": {
+        "cadence::calculus::SkillKind": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Chord",
+              "fields": []
+            },
+            {
+              "name": "Transition",
+              "fields": []
+            },
+            {
+              "name": "Lexeme",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::store::SkillRecord": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SkillRecord",
+              "fields": [
+                {
+                  "name": "key",
+                  "ty": "std::string::String",
+                  "adt_paths": [
+                    "std::string::String"
+                  ]
+                },
+                {
+                  "name": "kind",
+                  "ty": "calculus::SkillKind",
+                  "adt_paths": [
+                    "cadence::calculus::SkillKind"
+                  ]
+                },
+                {
+                  "name": "attempts",
+                  "ty": "u64"
+                },
+                {
+                  "name": "misses",
+                  "ty": "u64"
+                },
+                {
+                  "name": "mean_iki_us",
+                  "ty": "u64"
+                },
+                {
+                  "name": "last_session_seq",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::string::String"
+      ]
+    },
+    "cadence::store::SrsRecord": {
+      "sha256": "ba4306a96b3e1dd30ca054d7ec03aa71253b6c1b840a4c1dde104b277a8ef7e0",
+      "covered_adts": {
+        "cadence::calculus::Activity": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Prose",
+              "fields": []
+            },
+            {
+              "name": "Chords",
+              "fields": []
+            },
+            {
+              "name": "Code",
+              "fields": []
+            },
+            {
+              "name": "Shell",
+              "fields": []
+            },
+            {
+              "name": "Symbols",
+              "fields": []
+            },
+            {
+              "name": "Numpad",
+              "fields": []
+            }
+          ]
+        },
+        "cadence::calculus::SrsCard": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SrsCard",
+              "fields": [
+                {
+                  "name": "rung",
+                  "ty": "u64"
+                },
+                {
+                  "name": "due_day",
+                  "ty": "u64"
+                },
+                {
+                  "name": "lapses",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        },
+        "cadence::store::SrsRecord": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SrsRecord",
+              "fields": [
+                {
+                  "name": "item_key",
+                  "ty": "std::string::String",
+                  "adt_paths": [
+                    "std::string::String"
+                  ]
+                },
+                {
+                  "name": "activity",
+                  "ty": "calculus::Activity",
+                  "adt_paths": [
+                    "cadence::calculus::Activity"
+                  ]
+                },
+                {
+                  "name": "card",
+                  "ty": "calculus::SrsCard",
+                  "adt_paths": [
+                    "cadence::calculus::SrsCard"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::string::String"
+      ]
+    }
+  }
+}

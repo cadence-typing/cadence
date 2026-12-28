@@ -9,10 +9,24 @@ use crate::calculus::{Activity, Candidate, select_block};
 use crate::corpus::{Corpus, CorpusItem};
 use crate::store::ProfileSnapshot;
 
+/// Non-empty exercise prompt identifier validated by Sovel refinement (`!value.is_empty()`).
+#[tauten::refined(!value.is_empty(), serde)]
+pub struct PromptId(String);
+
+impl PromptId {
+    #[tauten::pure]
+    #[must_use]
+    pub fn from_or_fallback(raw: String, fallback: &str) -> Self {
+        Self::try_new(raw)
+            .or_else(|| Self::try_new(fallback.to_string()))
+            .unwrap_or_else(|| Self("prompt".to_string()))
+    }
+}
+
 /// One concrete exercise prompt ready for `Ledger`.
 #[derive(Debug, Clone)]
 pub struct ExercisePrompt {
-    pub id: String,
+    pub id: PromptId,
     pub activity: Activity,
     pub text: String,
     pub source_label: String,
@@ -73,7 +87,7 @@ impl ActivityGenerator {
     ) -> ExercisePrompt {
         if items.is_empty() {
             return ExercisePrompt {
-                id: format!("fallback-{}", activity.slug()),
+                id: PromptId::from_or_fallback(format!("fallback-{}", activity.slug()), "fallback"),
                 activity,
                 text: "Practice steadily with clean accuracy before speed.".to_string(),
                 source_label: "fallback".to_string(),
@@ -110,7 +124,7 @@ impl ActivityGenerator {
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| item.source.clone());
         ExercisePrompt {
-            id: item.id.clone(),
+            id: PromptId::from_or_fallback(item.id.clone(), "item"),
             activity,
             text: item.text.clone(),
             source_label: item.source.clone(),
@@ -188,7 +202,7 @@ impl ActivityGenerator {
             .collect();
         }
         let text = tokens.join(" ");
-        let id = format!("chords-{}", rng.random::<u32>());
+        let id = PromptId::from_or_fallback(format!("chords-{}", rng.random::<u32>()), "chords");
         ExercisePrompt {
             id,
             activity: Activity::Chords,
@@ -279,7 +293,7 @@ impl ActivityGenerator {
         };
 
         ExercisePrompt {
-            id: format!("symbols-{}", self.symbol_step),
+            id: PromptId::from_or_fallback(format!("symbols-{}", self.symbol_step), "symbols"),
             activity: Activity::Symbols,
             text,
             source_label: label.to_string(),
@@ -326,7 +340,7 @@ impl ActivityGenerator {
         };
 
         ExercisePrompt {
-            id: format!("numpad-{}", self.numpad_step),
+            id: PromptId::from_or_fallback(format!("numpad-{}", self.numpad_step), "numpad"),
             activity: Activity::Numpad,
             text,
             source_label: format!("numpad:{family}"),
@@ -335,6 +349,7 @@ impl ActivityGenerator {
     }
 }
 
+#[tauten::pure]
 fn build_skill_priority_map(profile: &ProfileSnapshot) -> HashMap<String, u64> {
     let baseline_iki = profile.median_iki_us();
     let mut map = HashMap::with_capacity(profile.skills.len());
@@ -347,6 +362,7 @@ fn build_skill_priority_map(profile: &ProfileSnapshot) -> HashMap<String, u64> {
 }
 
 /// Score a candidate text by the average/peak unified skill priority of its chords & transitions.
+#[tauten::pure]
 fn score_text(text: &str, skill_scores: &HashMap<String, u64>) -> (u64, String) {
     let mut best_skill = String::new();
     let mut best_score = 0u64;
@@ -389,6 +405,7 @@ fn score_text(text: &str, skill_scores: &HashMap<String, u64>) -> (u64, String) 
     (avg.saturating_add(best_score / 2), best_skill)
 }
 
+#[tauten::pure]
 fn hash_skill(skill: &str) -> usize {
     let mut h: usize = 5381;
     for b in skill.bytes() {
@@ -397,6 +414,7 @@ fn hash_skill(skill: &str) -> usize {
     h
 }
 
+#[tauten::pure]
 fn capitalize(word: &str) -> String {
     let mut chars = word.chars();
     match chars.next() {
