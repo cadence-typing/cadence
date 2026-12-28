@@ -1,0 +1,10 @@
+name = "cadence-calculus"
+version = "0.2.0"
+defaultTargets = ["Calculus", "cadence-calc"]
+
+[[lean_lib]]
+name = "Calculus"
+
+[[lean_exe]]
+name = "cadence-calc"
+root = "Main"
