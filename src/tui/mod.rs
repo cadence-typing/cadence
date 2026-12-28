@@ -51,13 +51,13 @@ impl TerminalGuard {
             EnableBracketedPaste,
             EnableFocusChange
         ) {
-            let _ = disable_raw_mode();
+            drop(disable_raw_mode());
             return Err(err);
         }
         let (columns, rows) = match crossterm::terminal::size() {
             Ok(sz) => sz,
             Err(err) => {
-                let _ = restore_raw(&mut stdout);
+                drop(restore_raw(&mut stdout));
                 return Err(err);
             }
         };
@@ -110,24 +110,26 @@ impl TerminalGuard {
         for id in self.signal_ids.drain(..) {
             unregister(id);
         }
-        let _ = self.presenter.restore_rows();
-        restore_raw(&mut io::stdout())
+        let rows_res = self.presenter.restore_rows();
+        let raw_res = restore_raw(&mut io::stdout());
+        rows_res.and(raw_res)
     }
 }
 
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
-        let _ = self.restore();
+        drop(self.restore());
     }
 }
 
 fn restore_raw(stdout: &mut Stdout) -> io::Result<()> {
-    let _ = execute!(
+    let exec_res = execute!(
         stdout,
         Show,
         DisableBracketedPaste,
         DisableFocusChange,
         LeaveAlternateScreen
     );
-    disable_raw_mode()
+    let mode_res = disable_raw_mode();
+    exec_res.and(mode_res)
 }

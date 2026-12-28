@@ -196,7 +196,18 @@ impl App {
                     self.start_session(vec![(activity, 180)]);
                 }
             }
-            _ => {}
+            AppEvent::Char(_)
+            | AppEvent::Backspace
+            | AppEvent::DeleteWord
+            | AppEvent::Tab
+            | AppEvent::Esc
+            | AppEvent::Up
+            | AppEvent::Down
+            | AppEvent::Left
+            | AppEvent::Right
+            | AppEvent::Tick { .. }
+            | AppEvent::FocusLost
+            | AppEvent::Quit => {}
         }
     }
 
@@ -262,7 +273,17 @@ impl App {
                 AppEvent::Char('q') => {
                     self.finish_session(effects);
                 }
-                _ => {}
+                AppEvent::Char(_)
+                | AppEvent::Backspace
+                | AppEvent::DeleteWord
+                | AppEvent::Tab
+                | AppEvent::Up
+                | AppEvent::Down
+                | AppEvent::Left
+                | AppEvent::Right
+                | AppEvent::Tick { .. }
+                | AppEvent::FocusLost
+                | AppEvent::Quit => {}
             }
             return;
         }
@@ -312,7 +333,12 @@ impl App {
             AppEvent::Tab => {
                 sess.ledger.step(LedgerEvent::AutoIndent);
             }
-            _ => {}
+            AppEvent::Up
+            | AppEvent::Down
+            | AppEvent::Left
+            | AppEvent::Right
+            | AppEvent::FocusLost
+            | AppEvent::Quit => {}
         }
     }
 
@@ -506,7 +532,17 @@ impl App {
             AppEvent::Enter | AppEvent::Esc => self.screen = Screen::Today,
             AppEvent::Char('p') => self.screen = Screen::Progress,
             AppEvent::Char('q') => self.should_quit = true,
-            _ => {}
+            AppEvent::Char(_)
+            | AppEvent::Backspace
+            | AppEvent::DeleteWord
+            | AppEvent::Tab
+            | AppEvent::Up
+            | AppEvent::Down
+            | AppEvent::Left
+            | AppEvent::Right
+            | AppEvent::Tick { .. }
+            | AppEvent::FocusLost
+            | AppEvent::Quit => {}
         }
     }
 
@@ -514,7 +550,17 @@ impl App {
         match event {
             AppEvent::Enter | AppEvent::Esc => self.screen = Screen::Today,
             AppEvent::Char('q') => self.should_quit = true,
-            _ => {}
+            AppEvent::Char(_)
+            | AppEvent::Backspace
+            | AppEvent::DeleteWord
+            | AppEvent::Tab
+            | AppEvent::Up
+            | AppEvent::Down
+            | AppEvent::Left
+            | AppEvent::Right
+            | AppEvent::Tick { .. }
+            | AppEvent::FocusLost
+            | AppEvent::Quit => {}
         }
     }
 
@@ -538,7 +584,13 @@ impl App {
             AppEvent::Right | AppEvent::Enter | AppEvent::Char(' ') | AppEvent::Char('l') => {
                 self.adjust_setting(true, effects);
             }
-            _ => {}
+            AppEvent::Char(_)
+            | AppEvent::Backspace
+            | AppEvent::DeleteWord
+            | AppEvent::Tab
+            | AppEvent::Tick { .. }
+            | AppEvent::FocusLost
+            | AppEvent::Quit => {}
         }
     }
 

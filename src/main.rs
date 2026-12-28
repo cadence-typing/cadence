@@ -187,10 +187,12 @@ fn translate_event(ev: Event) -> Option<AppEvent> {
             ..
         }) => {
             if modifiers.contains(KeyModifiers::CONTROL) {
-                return match code {
-                    KeyCode::Char('c') => Some(AppEvent::Quit),
-                    KeyCode::Char('w') | KeyCode::Backspace => Some(AppEvent::DeleteWord),
-                    _ => None,
+                return if code == KeyCode::Char('c') {
+                    Some(AppEvent::Quit)
+                } else if code == KeyCode::Char('w') || code == KeyCode::Backspace {
+                    Some(AppEvent::DeleteWord)
+                } else {
+                    None
                 };
             }
             if modifiers.contains(KeyModifiers::ALT) && code == KeyCode::Backspace {
@@ -206,10 +208,31 @@ fn translate_event(ev: Event) -> Option<AppEvent> {
                 KeyCode::Left => Some(AppEvent::Left),
                 KeyCode::Right => Some(AppEvent::Right),
                 KeyCode::Char(ch) => Some(AppEvent::Char(ch)),
-                _ => None,
+                KeyCode::Home
+                | KeyCode::End
+                | KeyCode::PageUp
+                | KeyCode::PageDown
+                | KeyCode::BackTab
+                | KeyCode::Delete
+                | KeyCode::Insert
+                | KeyCode::F(_)
+                | KeyCode::Null
+                | KeyCode::CapsLock
+                | KeyCode::ScrollLock
+                | KeyCode::NumLock
+                | KeyCode::PrintScreen
+                | KeyCode::Pause
+                | KeyCode::Menu
+                | KeyCode::KeypadBegin
+                | KeyCode::Media(_)
+                | KeyCode::Modifier(_) => None,
             }
         }
-        _ => None,
+        Event::FocusGained
+        | Event::Key(_)
+        | Event::Mouse(_)
+        | Event::Paste(_)
+        | Event::Resize(..) => None,
     }
 }
 

@@ -20,7 +20,8 @@ Cadence v2 is a solo personal daily typing practice TUI backed by a native **Lea
   1. `./scripts/verify-lean.sh` (`lake build` + zero-`sorry` axiom audit)
   2. `cargo fmt --check`
   3. `cargo clippy --all-targets -- -D warnings`
-  4. `cargo test` (unit tests, Lean differential tests, TUI buffer tests, and real PTY smoke test)
+  4. `cargo tauten check` (`v0.12.0+`, 0 errors, 0 warnings, 0 baseline)
+  5. `cargo test` (unit tests, Lean differential tests, TUI buffer tests, and real PTY smoke test)
 
 ## Issues, milestones, and RFCs
 

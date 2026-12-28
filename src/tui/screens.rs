@@ -788,7 +788,10 @@ fn span_expected(span: UnitSpan) -> char {
 fn display_char(span: UnitSpan) -> char {
     let ch = match span {
         UnitSpan::Wrong { expected, .. } => expected,
-        other => span_expected(other),
+        UnitSpan::Correct { expected }
+        | UnitSpan::Cursor { expected, .. }
+        | UnitSpan::Pending { expected } => expected,
+        UnitSpan::AutoIndent { ch } => ch,
     };
     match ch {
         '\n' => '↵',

@@ -7,6 +7,9 @@ repository = "https://github.com/cadence-typing/cadence"
 publish = false
 description = "Personal daily typing practice TUI backed by a Lean 4 Calculus of Practice."
 
+[package.metadata.tauten]
+tier = "edge"
+
 [lints.rust]
 warnings = "deny"
 unsafe_code = "forbid"
