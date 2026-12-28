@@ -11,31 +11,66 @@ use serde::{Deserialize, Serialize};
 use crate::calculus::{Activity, PaceConfig};
 use crate::ledger::CorrectionMode;
 
-/// Built-in terminal palette selection.
+/// Built-in terminal palette selection (Sanzo Wada / Strop / Alder family).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "kebab-case")]
 pub enum ThemeName {
-    Dark,
-    Light,
+    #[serde(alias = "dark")]
+    Copper,
+    #[serde(alias = "light")]
+    CopperLight,
+    Hone,
+    Kiln,
+    Slate,
     Terminal,
 }
 
 impl ThemeName {
     #[must_use]
+    pub const fn short_name(self) -> &'static str {
+        match self {
+            Self::Copper => "Copper",
+            Self::CopperLight => "Copper Light",
+            Self::Hone => "Hone",
+            Self::Kiln => "Kiln",
+            Self::Slate => "Slate",
+            Self::Terminal => "Terminal",
+        }
+    }
+
+    #[must_use]
     pub const fn label(self) -> &'static str {
         match self {
-            Self::Dark => "dark (Alder charcoal)",
-            Self::Light => "light (Alder paper)",
-            Self::Terminal => "terminal (native)",
+            Self::Copper => "Copper (Wada dark)",
+            Self::CopperLight => "Copper Light (Alder)",
+            Self::Hone => "Hone (graphite · amber)",
+            Self::Kiln => "Kiln (charcoal · terracotta)",
+            Self::Slate => "Slate (low-chroma · brass)",
+            Self::Terminal => "Terminal (native)",
         }
     }
 
     #[must_use]
     pub const fn next(self) -> Self {
         match self {
-            Self::Dark => Self::Light,
-            Self::Light => Self::Terminal,
-            Self::Terminal => Self::Dark,
+            Self::Copper => Self::CopperLight,
+            Self::CopperLight => Self::Hone,
+            Self::Hone => Self::Kiln,
+            Self::Kiln => Self::Slate,
+            Self::Slate => Self::Terminal,
+            Self::Terminal => Self::Copper,
+        }
+    }
+
+    #[must_use]
+    pub const fn prev(self) -> Self {
+        match self {
+            Self::Copper => Self::Terminal,
+            Self::CopperLight => Self::Copper,
+            Self::Hone => Self::CopperLight,
+            Self::Kiln => Self::Hone,
+            Self::Slate => Self::Kiln,
+            Self::Terminal => Self::Slate,
         }
     }
 }
@@ -65,6 +100,15 @@ impl TextSize {
             Self::Auto => Self::Large,
             Self::Large => Self::Normal,
             Self::Normal => Self::Auto,
+        }
+    }
+
+    #[must_use]
+    pub const fn prev(self) -> Self {
+        match self {
+            Self::Auto => Self::Normal,
+            Self::Large => Self::Auto,
+            Self::Normal => Self::Large,
         }
     }
 }
@@ -107,7 +151,7 @@ impl Default for Config {
             activities: Activity::ALL.to_vec(),
             accuracy_target_pct: 98,
             correction_mode: CorrectionMode::Required,
-            theme: ThemeName::Dark,
+            theme: ThemeName::Copper,
             text_size: TextSize::Auto,
             show_live_pace: true,
             sources: SourcesConfig::default(),
@@ -256,7 +300,7 @@ mod tests {
             daily_minutes: 20,
             accuracy_target_pct: 97,
             show_live_pace: false,
-            theme: ThemeName::Light,
+            theme: ThemeName::CopperLight,
             text_size: TextSize::Large,
             correction_mode: CorrectionMode::Flow,
             activities: vec![Activity::Code, Activity::Shell],
@@ -277,5 +321,11 @@ mod tests {
         assert_eq!(cfg.daily_minutes, 5);
         assert_eq!(cfg.accuracy_target_pct, 90);
         assert_eq!(cfg.activities.len(), 6);
+
+        // Legacy v2.0.0 "dark"/"light" theme aliases still deserialize cleanly.
+        let legacy: Config = toml::from_str("theme = \"dark\"\n").unwrap();
+        assert_eq!(legacy.theme, ThemeName::Copper);
+        let legacy_light: Config = toml::from_str("theme = \"light\"\n").unwrap();
+        assert_eq!(legacy_light.theme, ThemeName::CopperLight);
     }
 }

@@ -2,6 +2,13 @@
 
 User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md). Prebuilt releases target Linux x86_64 (including WSL2).
 
+## [2.1.0] — Wada Copper & Strop editorial TUI polish (2026-12-28)
+
+- **Six built-in Wada / Strop / Alder palettes** in [src/tui/theme.rs](src/tui/theme.rs): `copper` (default, matching Wada Copper Dark), `copper-light` (Alder paper), `hone`, `kiln`, `slate`, and `terminal`, with inline live color swatches in Settings and backward-compatible `"dark"`/`"light"` config aliases (#181).
+- **Borderless editorial Today screen:** proportional Law IV color schedule ribbon, rotated-out tomorrow indicator, Strop left selection rail (`▎`), raised weakest-skill pills, and solid Wada Copper primary CTA (#181).
+- **Quiet Practice 2× canvas:** compact route line (`✓ prose · ● code · ○ shell`), 1-row copper progress rail, Strop-style vertical indent guides (`│`) on score-neutral code auto-indents, and solid mode-badge modeline (#181).
+- **Visual Summary & Progress:** top-ruled hero stat cards, Unicode block accuracy bars with truthful Law VI pace deltas (`↑`/`=`/`↓`), SRS miss chips, and a two-column Progress split with 7-session WPM sparklines (`▁▂▃▄▅▆▇`), Law IV deficit balance meters, and Beta-posterior skill heat bars (#181).
+
 ## [2.0.0] — Clean-slate v2: Six daily activities & native Lean 4 Calculus of Practice (2026-12-28)
 
 Clean-slate reboot for personal daily practice (v1 is preserved at git tag `v1-final`). Cadence v2 uses clean profile files (`~/.config/cadence/v2.toml` and `~/.local/share/cadence/v2.sqlite`) so v1 profiles are never touched.

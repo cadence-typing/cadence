@@ -94,7 +94,8 @@ pub struct SessionState {
 pub struct SessionSummaryView {
     pub total: ExerciseSummary,
     pub duration_sec: u64,
-    pub per_activity: Vec<(Activity, u64, ExerciseSummary, u64)>,
+    /// `(activity, seconds, summary, prev_pace_target, next_pace_target)`
+    pub per_activity: Vec<(Activity, u64, ExerciseSummary, u64, u64)>,
     pub missed_words: Vec<String>,
 }
 
@@ -478,7 +479,13 @@ impl App {
                 next_pace.insert(phase.activity, updated_target);
             }
             per_activity_commit.push((phase.activity, sec, phase_summary));
-            per_activity_view.push((phase.activity, sec, phase_summary, updated_target));
+            per_activity_view.push((
+                phase.activity,
+                sec,
+                phase_summary,
+                cur_target,
+                updated_target,
+            ));
         }
 
         // Update Law IV multi-day cumulative deficits across all enabled activities.
@@ -617,10 +624,18 @@ impl App {
                 };
             }
             3 => {
-                self.config.theme = self.config.theme.next();
+                self.config.theme = if forward {
+                    self.config.theme.next()
+                } else {
+                    self.config.theme.prev()
+                };
             }
             4 => {
-                self.config.text_size = self.config.text_size.next();
+                self.config.text_size = if forward {
+                    self.config.text_size.next()
+                } else {
+                    self.config.text_size.prev()
+                };
             }
             5 => {
                 self.config.show_live_pace = !self.config.show_live_pace;
