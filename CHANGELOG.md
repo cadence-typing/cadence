@@ -1,6 +1,15 @@
 # Changelog
 
-User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md); requirement-level evidence lives in [STATUS.md](STATUS.md). Every release so far is an **unsigned development preview** for Linux x86_64 (including WSL2).
+User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md). Prebuilt releases target Linux x86_64 (including WSL2).
+
+## [2.0.0] — Clean-slate v2: Six daily activities & native Lean 4 Calculus of Practice (2026-12-28)
+
+Clean-slate reboot for personal daily practice (v1 is preserved at git tag `v1-final`). Cadence v2 uses clean profile files (`~/.config/cadence/v2.toml` and `~/.local/share/cadence/v2.sqlite`) so v1 profiles are never touched.
+
+- **Six first-class daily activities feeding one unified skill model:** Prose & Punctuation, Words & Weak Chords (including Shift capitalization & punctuation transitions), Code (Rust, Python, TypeScript, Lean 4, SQL, TOML), Shell & CLI (`git`, `rg`, `cargo`, `docker`, `jq`, pipes, flags, redirects), Number & Symbol Row (ISO timestamps, semver, hex, shifted symbols, brackets, paths), and Numpad (5-family Enter-submitted cycle).
+- **Daily typing ergonomics:** Score-neutral auto-indentation on `Enter`/`Tab` in multiline code (Law I), `Ctrl+W` / `Alt+Backspace` word deletion without erasing first-attempt history, and `[sources]` local directory/file chunking directly into daily rotation & SRS.
+- **Native Lean 4 Calculus of Practice (`lean/Calculus/`):** 47 verified theorems across Laws I–VI (honest write-once ledger & auto-indent neutrality, Beta skill posterior with cold-skill exploration floor, vacation-safe SRS capped at 1/3 session, house-monotone D'Hondt fair deficit scheduler, diversity-constrained selection, and bounded pace hysteresis), compiled in seconds with zero `sorry` and differentially verified against Rust via `cadence-calc`.
+- **Minimal architecture (~7.2k LOC total):** Single Cargo package preserving the 2× native `DECDHL` writing canvas and Alder palettes, synchronous 3-table SQLite WAL storage, and 100% wired settings (zero dead knobs, zero snippet retirement, zero background save/config workers).
 
 ## [0.1.0-rc.6] — Practise Python and TypeScript, and see your progress by language
 
