@@ -76,6 +76,6 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Enforce the Cadence dependency order with Tauten](2026-12-16-enforced-layers.md) | accepted | complete | [#118](https://github.com/cadence-typing/cadence/issues/118) |
 | — | [Show the next action in the terminal and on the website](2026-12-16-session-and-site.md) | accepted | complete | [#119](https://github.com/cadence-typing/cadence/issues/119) · [site #1](https://github.com/cadence-typing/cadence-typing.github.io/issues/1) |
 | — | [Refresh the locked JSON reader and Serde family](2026-12-16-serde-refresh.md) | accepted | complete | [#120](https://github.com/cadence-typing/cadence/issues/120) |
-| — | [Cadence v2 clean-slate architecture](2026-12-28-v2-architecture-and-clean-slate.md) | accepted | in-progress | [#168](https://github.com/cadence-typing/cadence/issues/168) |
-| — | [The Lean 4 Calculus of Typing Practice (Laws I-VI)](2026-12-28-v2-lean-calculus-of-practice.md) | accepted | in-progress | [#169](https://github.com/cadence-typing/cadence/issues/169) |
-| — | [Six daily typing activities, local `[sources]` corpus sync, and synchronous Schema v1 storage](2026-12-28-v2-daily-activities-corpus-and-storage.md) | accepted | in-progress | [#174](https://github.com/cadence-typing/cadence/issues/174) |
+| — | [Cadence v2 clean-slate architecture](2026-12-28-v2-architecture-and-clean-slate.md) | accepted | complete | [#168](https://github.com/cadence-typing/cadence/issues/168) |
+| — | [The Lean 4 Calculus of Typing Practice (Laws I-VI)](2026-12-28-v2-lean-calculus-of-practice.md) | accepted | complete | [#169](https://github.com/cadence-typing/cadence/issues/169) |
+| — | [Six daily typing activities, local `[sources]` corpus sync, and synchronous Schema v1 storage](2026-12-28-v2-daily-activities-corpus-and-storage.md) | accepted | complete | [#174](https://github.com/cadence-typing/cadence/issues/174) |

@@ -2,7 +2,7 @@
 rfc: "2026-12-28-v2-architecture-and-clean-slate"
 title: "Cadence v2 clean-slate architecture: native Lean 4 calculus and minimal personal TUI"
 status: accepted
-implementation: in-progress
+implementation: complete
 authors:
   - tknawara
   - antigravity

@@ -2,7 +2,7 @@
 rfc: "2026-12-28-v2-lean-calculus-of-practice"
 title: "The Lean 4 Calculus of Typing Practice (Laws I-VI)"
 status: accepted
-implementation: in-progress
+implementation: complete
 authors:
   - tknawara
   - antigravity

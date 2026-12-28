@@ -2,7 +2,7 @@
 rfc: "2026-12-28-v2-daily-activities-corpus-and-storage"
 title: "Six daily typing activities, local [sources] corpus sync, and synchronous Schema v1 storage"
 status: accepted
-implementation: in-progress
+implementation: complete
 authors:
   - tknawara
   - antigravity
