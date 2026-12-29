@@ -4,13 +4,12 @@
 //! Commits between exercises take <0.5 ms synchronously in WAL mode.
 
 use std::collections::HashMap;
-use std::fs;
-use std::path::{Component, Path};
+use std::path::Path;
 use std::time::SystemTime;
 
-use jiff::{Timestamp, Zoned, tz::TimeZone};
-use rusqlite::{Connection, params};
-use tauten::cap::{WallClock, WriteDir};
+use jiff::{Timestamp, tz::TimeZone};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, Transaction, params};
+use tauten::cap::WriteDir;
 
 use crate::calculus::{
     Activity, SkillKind, SrsCard, SrsOutcome, decay_weight, priority_score, step_card,
@@ -139,6 +138,10 @@ impl ProfileSnapshot {
 pub enum StoreError {
     Io(std::io::Error),
     Sql(rusqlite::Error),
+    Rollback {
+        write: rusqlite::Error,
+        rollback: Box<rusqlite::Error>,
+    },
 }
 
 impl std::fmt::Display for StoreError {
@@ -146,6 +149,9 @@ impl std::fmt::Display for StoreError {
         match self {
             Self::Io(e) => write!(f, "storage I/O error: {e}"),
             Self::Sql(e) => write!(f, "sqlite error: {e}"),
+            Self::Rollback { write, rollback } => {
+                write!(f, "sqlite error: {write}; rollback failed: {rollback}")
+            }
         }
     }
 }
@@ -158,6 +164,25 @@ impl From<rusqlite::Error> for StoreError {
     }
 }
 
+/// A write must be explicitly committed or rolled back, including on SQL errors.
+#[tauten::must_finish]
+struct PendingWrite<'db>(Transaction<'db>);
+
+impl PendingWrite<'_> {
+    fn finish(self, result: rusqlite::Result<()>) -> Result<(), StoreError> {
+        match result {
+            Ok(()) => self.0.commit().map_err(StoreError::Sql),
+            Err(write) => match self.0.rollback() {
+                Ok(()) => Err(StoreError::Sql(write)),
+                Err(rollback) => Err(StoreError::Rollback {
+                    write,
+                    rollback: Box::new(rollback),
+                }),
+            },
+        }
+    }
+}
+
 /// Synchronous local SQLite WAL store.
 pub struct Store {
     conn: Connection,
@@ -167,22 +192,18 @@ impl Store {
     /// Open or initialize the 3-table Schema v1 database confined inside a startup-minted [`WriteDir`].
     pub fn open_in(dir: &WriteDir, file_name: &str) -> Result<Self, StoreError> {
         let rel = Path::new(file_name);
-        let mut comps = rel.components();
-        match (comps.next(), comps.next()) {
-            (Some(Component::Normal(_)), None) => Self::open(&dir.root().join(rel)),
-            _ => Err(StoreError::Io(std::io::Error::new(
+        if rel.file_name() != Some(file_name.as_ref()) {
+            return Err(StoreError::Io(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
                 format!("database filename escapes capability root: {file_name}"),
-            ))),
+            )));
         }
+        // WriteDir::open already created the parent at startup.
+        let flags = OpenFlags::default() | OpenFlags::SQLITE_OPEN_NOFOLLOW;
+        Self::initialize(Connection::open_with_flags(dir.root().join(rel), flags)?)
     }
 
-    /// Open or initialize the 3-table Schema v1 database.
-    pub fn open(path: &Path) -> Result<Self, StoreError> {
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(StoreError::Io)?;
-        }
-        let conn = Connection::open(path)?;
+    fn initialize(conn: Connection) -> Result<Self, StoreError> {
         conn.execute_batch(
             "PRAGMA journal_mode = WAL;
              PRAGMA synchronous = NORMAL;
@@ -220,41 +241,9 @@ impl Store {
         Ok(Self { conn })
     }
 
-    /// Open an in-memory database (for tests).
-    pub fn open_in_memory() -> Result<Self, StoreError> {
-        let conn = Connection::open_in_memory()?;
-        conn.execute_batch(
-            "CREATE TABLE sessions (
-                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                 day INTEGER NOT NULL,
-                 duration_sec INTEGER NOT NULL,
-                 scored_units INTEGER NOT NULL,
-                 attempted_units INTEGER NOT NULL,
-                 correct_units INTEGER NOT NULL,
-                 active_us INTEGER NOT NULL,
-                 activity_stats TEXT NOT NULL,
-                 deficits TEXT NOT NULL,
-                 pace_targets TEXT NOT NULL
-             );
-             CREATE TABLE skills (
-                 kind TEXT NOT NULL,
-                 skill_key TEXT NOT NULL,
-                 attempts INTEGER NOT NULL,
-                 misses INTEGER NOT NULL,
-                 mean_iki_us INTEGER NOT NULL,
-                 last_session_seq INTEGER NOT NULL,
-                 PRIMARY KEY (kind, skill_key)
-             );
-             CREATE TABLE srs_items (
-                 item_key TEXT NOT NULL,
-                 activity TEXT NOT NULL,
-                 rung INTEGER NOT NULL,
-                 due_day INTEGER NOT NULL,
-                 lapses INTEGER NOT NULL,
-                 PRIMARY KEY (item_key, activity)
-             );",
-        )?;
-        Ok(Self { conn })
+    #[cfg(test)]
+    fn open_in_memory() -> Result<Self, StoreError> {
+        Self::initialize(Connection::open_in_memory()?)
     }
 
     /// Load the complete personal profile snapshot (fast: typically <1 ms).
@@ -371,6 +360,16 @@ impl Store {
         Ok(snap)
     }
 
+    fn write(
+        &mut self,
+        apply: impl FnOnce(&Transaction<'_>) -> rusqlite::Result<()>,
+    ) -> Result<(), StoreError> {
+        let pending = PendingWrite(self.conn.transaction()?);
+        // Keep `?` inside the callback so no failure can skip finish.
+        let result = apply(&pending.0);
+        pending.finish(result)
+    }
+
     /// Synchronously persist skill observations and SRS updates from a finished exercise.
     pub fn record_exercise(
         &mut self,
@@ -380,7 +379,17 @@ impl Store {
         observations: &[SkillObservation],
         lexemes: &[(String, bool)],
     ) -> Result<(), StoreError> {
-        let tx = self.conn.transaction()?;
+        self.write(|tx| {
+            Self::update_skills(tx, session_seq, observations)?;
+            Self::update_srs(tx, activity, today, lexemes)
+        })
+    }
+
+    fn update_skills(
+        tx: &Transaction<'_>,
+        session_seq: u64,
+        observations: &[SkillObservation],
+    ) -> rusqlite::Result<()> {
         for obs in observations {
             let kind_s = obs.kind.as_str();
             let existing: Option<(i64, i64, i64)> = tx
@@ -389,7 +398,7 @@ impl Store {
                     params![kind_s, &obs.key],
                     |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
                 )
-                .ok();
+                .optional()?;
             let (prev_att, prev_miss, prev_iki) = existing.unwrap_or((0, 0, 0));
             let att = u64::try_from(prev_att.max(0))
                 .unwrap_or(0)
@@ -428,6 +437,15 @@ impl Store {
             )?;
         }
 
+        Ok(())
+    }
+
+    fn update_srs(
+        tx: &Transaction<'_>,
+        activity: Activity,
+        today: u64,
+        lexemes: &[(String, bool)],
+    ) -> rusqlite::Result<()> {
         let act_s = activity.slug();
         for (word, clean) in lexemes {
             let existing: Option<(i64, i64, i64)> = tx
@@ -436,7 +454,7 @@ impl Store {
                     params![word, act_s],
                     |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
                 )
-                .ok();
+                .optional()?;
 
             let next_card = match existing {
                 Some((r, due, lap)) => {
@@ -485,7 +503,6 @@ impl Store {
                 )?;
             }
         }
-        tx.commit()?;
         Ok(())
     }
 
@@ -502,50 +519,36 @@ impl Store {
         let stats_raw = encode_activity_stats(per_activity);
         let def_raw = encode_i64_map(deficits);
         let pace_raw = encode_u64_map(pace_targets);
-        self.conn.execute(
-            "INSERT INTO sessions (day, duration_sec, scored_units, attempted_units, correct_units,
-                                   active_us, activity_stats, deficits, pace_targets)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-            params![
-                i64::try_from(day).unwrap_or(0),
-                i64::try_from(duration_sec).unwrap_or(0),
-                i64::try_from(summary.scored).unwrap_or(0),
-                i64::try_from(summary.attempted).unwrap_or(0),
-                i64::try_from(summary.correct).unwrap_or(0),
-                i64::try_from(summary.active_us).unwrap_or(0),
-                stats_raw,
-                def_raw,
-                pace_raw,
-            ],
-        )?;
-        Ok(())
+        self.write(|tx| {
+            tx.execute(
+                "INSERT INTO sessions (day, duration_sec, scored_units, attempted_units, correct_units,
+                                       active_us, activity_stats, deficits, pace_targets)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                params![
+                    i64::try_from(day).unwrap_or(0),
+                    i64::try_from(duration_sec).unwrap_or(0),
+                    i64::try_from(summary.scored).unwrap_or(0),
+                    i64::try_from(summary.attempted).unwrap_or(0),
+                    i64::try_from(summary.correct).unwrap_or(0),
+                    i64::try_from(summary.active_us).unwrap_or(0),
+                    stats_raw,
+                    def_raw,
+                    pace_raw,
+                ],
+            )?;
+            Ok(())
+        })
     }
 }
 
-/// Local calendar day number (days since 1970-01-01 in local timezone) derived from a
-/// startup-minted [`WallClock`] capability.
+/// Days since 1970-01-01 in the local time zone captured at startup.
+#[tauten::pure]
 #[must_use]
-pub fn local_today_day_with_clock(clock: &WallClock) -> u64 {
-    day_from_system_time(clock.now())
-}
-
-/// Local calendar day number (days since 1970-01-01 in local timezone) for any `SystemTime`.
-#[must_use]
-pub fn day_from_system_time(now: SystemTime) -> u64 {
+pub fn day_from_system_time(now: SystemTime, zone: TimeZone) -> u64 {
     let ts = Timestamp::try_from(now).unwrap_or(Timestamp::UNIX_EPOCH);
-    let zoned = ts.to_zoned(TimeZone::system());
+    let zoned = ts.to_zoned(zone);
     let epoch = jiff::civil::date(1970, 1, 1);
     let days = epoch.until(zoned.date()).map_or(0, |span| span.get_days());
-    u64::try_from(days.max(0)).unwrap_or(0)
-}
-
-/// Local calendar day number (days since 1970-01-01 in local timezone).
-#[must_use]
-pub fn local_today_day() -> u64 {
-    let now = Zoned::now();
-    let date = now.date();
-    let epoch = jiff::civil::date(1970, 1, 1);
-    let days = epoch.until(date).map_or(0, |span| span.get_days());
     u64::try_from(days.max(0)).unwrap_or(0)
 }
 
@@ -696,15 +699,78 @@ mod tests {
         assert_eq!(snap.due_items(20_001, Some(Activity::Code)).len(), 1);
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn profile_cannot_escape_the_write_dir() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = WriteDir::open(tmp.path().join("profile")).unwrap();
+        let other = tmp.path().join("other.sqlite");
+        std::os::unix::fs::symlink(&other, dir.root().join("link.sqlite")).unwrap();
+        assert!(Store::open_in(&dir, "../other.sqlite").is_err());
+        assert!(Store::open_in(&dir, "link.sqlite").is_err());
+        assert!(!other.exists());
+    }
+
+    #[test]
+    fn failed_review_rolls_back_skill_updates_and_releases_the_transaction() {
+        let mut store = Store::open_in_memory().unwrap();
+        store
+            .conn
+            .execute_batch(
+                "CREATE TRIGGER reject_review BEFORE INSERT ON srs_items
+                 BEGIN SELECT RAISE(ABORT, 'review rejected'); END;",
+            )
+            .unwrap();
+        let observations = [SkillObservation {
+            key: "::".into(),
+            kind: SkillKind::Transition,
+            correct: false,
+            iki_us: 240_000,
+        }];
+        let error = store
+            .record_exercise(
+                Activity::Code,
+                1,
+                1,
+                &observations,
+                &[("Vec::new()".into(), false)],
+            )
+            .unwrap_err();
+        assert!(error.to_string().contains("review rejected"));
+        let snapshot = store.load_snapshot().unwrap();
+        assert!(snapshot.skills.is_empty());
+        assert!(snapshot.srs_items.is_empty());
+        store
+            .record_exercise(Activity::Code, 1, 1, &observations, &[])
+            .unwrap();
+        assert_eq!(store.load_snapshot().unwrap().skills.len(), 1);
+    }
+
+    #[test]
+    fn malformed_review_is_not_treated_as_a_missing_row() {
+        let mut store = Store::open_in_memory().unwrap();
+        store
+            .conn
+            .execute_batch("INSERT INTO srs_items VALUES ('word', 'prose', 'bad', 1, 0)")
+            .unwrap();
+        let result = store.record_exercise(Activity::Prose, 1, 1, &[], &[("word".into(), false)]);
+        assert!(matches!(
+            result,
+            Err(StoreError::Sql(rusqlite::Error::InvalidColumnType(..)))
+        ));
+    }
+
     #[test]
     fn shared_manual_clock_advances_calendar_days_deterministically() {
         use std::time::Duration;
         use tauten::durable::SharedManualClock;
 
         let clock = SharedManualClock::at_secs(1_767_225_600); // 2026-01-01T00:00:00Z
-        let d0 = day_from_system_time(clock.now());
+        let d0 = day_from_system_time(clock.now(), TimeZone::UTC);
+        let west = TimeZone::fixed(jiff::tz::offset(-5));
+        assert_eq!(day_from_system_time(clock.now(), west), d0 - 1);
         clock.advance(Duration::from_secs(86_400));
-        let d1 = day_from_system_time(clock.now());
+        let d1 = day_from_system_time(clock.now(), TimeZone::UTC);
         assert_eq!(d1, d0 + 1);
     }
 }

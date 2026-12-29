@@ -13,12 +13,12 @@ This Lake package contains the proved **Calculus of Practice** (Laws I–VI, 47 
 | `Calculus/Select.lean` (Law V) | `src/calculus.rs` (`select_block`) | `cadence-calc select ...` |
 | `Calculus/Pace.lean` (Law VI) | `src/calculus.rs` (`step_pace`) | `cadence-calc pace ...` |
 
-### Why `lean/Calculus/` is maintained manually alongside `cadence-calc` and `TautenMachine.Calibrate`
+### What Tauten v2.1.0 checks
 
-We evaluated `cargo tauten emit-lean -- -p cadence --lib` (tauten v2.0.3). Because Cadence is intentionally a single Cargo crate containing Serde derives and imperative `&mut`/loop code in `Ledger::step`, `apportion`, and `select_block`, `emit-lean` emits only expression-only helpers (`Activity::*`, `SkillKind::as_str`, `review_budget`).
+`Calculus/` is an independent mathematical model. `emit-lean` does not translate the whole Rust implementation (including loops and mutation), and the full output contains colliding Serde declarations. We use only three standalone predicates emitted from `#[tauten::refined]` in `src/calculus.rs`.
 
-Instead of splitting Cadence into extra crates or weakening the mathematical laws, Cadence locks Rust and Lean together with **three independent layers**:
+1. **Compiler check.** `cargo-tauten check` enforces pure components and `#[tauten::pure]`. In the CLI image, [`bash proofs/emit.sh`](../proofs/emit.sh) extracts exactly one check each for `BasisPoints`, `SrsRung` and `PaceTargetWpm`. CI and release compare these declarations verbatim with [the snapshot](../proofs/Audit/Refinements.lean).
+2. **Proofs.** [`Audit.Bounds`](../proofs/Audit/Bounds.lean) derives acceptance of accuracy, posterior, card-step and pace results from Laws I, II, III and VI and proves rejection of the first invalid values. [`Audit.lean`](../proofs/Audit.lean) checks all 47 calculus and 5 refinement theorems for standard axioms only (`propext`, `Classical.choice`, `Quot.sound`). `TautenMachine.Calibrate` tests 20 claims about the native calculus against mutations, not the emitted predicates.
+3. **Differential execution.** `cargo test` compares Rust and `lean/.lake/build/bin/cadence-calc` on test inputs. This is not a proof of implementation equivalence.
 
-1. **Compiler-enforced purity & refinements (`tauten.v2.toml` + `tauten` v2.0.3):** `cadence::calculus` (`allowed_deps = []`) and `cadence::ledger` (`allowed_deps = ["calculus"]`) are statically verified pure (`effects = []`) by `tauten-analyzer-kernel`, with Sovel `#[tauten::refined]` types (`BasisPoints`, `SrsRung`, `PaceTargetWpm`, `SkillKey`) whose `PREDICATE_LEAN` bounds mirror the Lean theorems.
-2. **Differential execution (`tests/lean_differential.rs`):** `cargo test` runs `src/calculus.rs` and `src/ledger.rs` directly against the compiled Lean 4 executable `lean/.lake/build/bin/cadence-calc`.
-3. **In-Lean axiom audit + mutation calibration (`proofs/Audit.lean` via `cargo tauten proofs`):** Every audited theorem is verified to depend only on Lean's standard axioms (`propext`, `Classical.choice`, `Quot.sound`, zero `sorry`) and calibrated in a single Lean session by `TautenMachine.Calibrate` (`ghcr.io/tauten-dev/tauten-lean:v2.0.3`).
+Run both [verification commands](../README.md#quickstart) from the repository root. The proof image consumes the snapshot; it does not regenerate it. For an intentional predicate change, run `bash proofs/emit.sh --record` in `ghcr.io/tauten-dev/tauten-cli:v2.1.0`, review the diff, then rerun both checks. Do not hand-edit the generated Lean.

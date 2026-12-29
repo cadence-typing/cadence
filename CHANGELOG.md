@@ -2,6 +2,12 @@
 
 User-visible changes per release. Design decisions live in the [RFC registry](docs/rfcs/README.md). Prebuilt releases target Linux x86_64 (including WSL2).
 
+## [2.3.0] — Safer profile writes and Tauten v2.1.0 (2026-12-29)
+
+- Exercise and session writes now commit or roll back explicitly. Unreadable skill or review rows stop the write instead of being treated as missing. Config saves refuse to overwrite an existing temporary file (#185).
+- **Upgrading:** No SQLite migration is required. If your database is a symlink, pass the real file path with `--db PATH`. Local source directory scans skip symlinks. Scoring and practice laws are unchanged.
+- CI and release now use Tauten v2.1.0 to check effects, structural budgets, production panic sites and all 19 persisted roots. Five new Lean theorems check the emitted Rust bounds for basis points, SRS rungs and pace targets (#185).
+
 ## [2.2.0] — tauten 2.0 (v2.0.3) architecture, Sovel refinements & Lean calibration (2026-12-28)
 
 - **Intra-crate `[components.*]` purity via `tauten.v2.toml`:** Replaced legacy 0.x `[package.metadata.tauten]` with compiler-backed MIR/HIR analysis (`ghcr.io/tauten-dev/tauten-cli:v2.0.3`), locking `calculus`, `ledger`, `activities`, `app`, and `tui` to `effects = []` with acyclic `allowed_deps` and `require_component_coverage = true` (#182).

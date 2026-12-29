@@ -1,18 +1,17 @@
 import Lean
-import Calculus
+import Audit.Bounds
 import TautenMachine.Calibrate
 
 /-!
 # Axiom Audit & Single-Session In-Lean Calibration for Cadence v2 Calculus of Practice
 
 Checks:
-1. Every theorem in Laws I–VI (`Calculus.Ledger`, `Calculus.Skill`, `Calculus.SRS`,
-   `Calculus.Schedule`, `Calculus.Select`, `Calculus.Pace`) uses ONLY Lean's
+1. The theorems of Laws I–VI and the emitted refinement bounds use ONLY Lean's
    standard three axioms (`propext`, `Classical.choice`, `Quot.sound` — zero `sorry`,
    zero `native_decide`, zero `ofReduceBool`).
 2. Runs `Tauten.Calibrate.runCalibration` across Cadence's Calculus definitions
-   and theorems in a single Lean kernel session, verifying that every proved law
-   is non-vacuous and catches well-typed semantic perturbations.
+   and selected theorems in a single Lean kernel session to check for vacuity
+   and detect well-typed semantic perturbations.
 -/
 
 open Lean Elab Command Tauten.Calibrate
@@ -76,20 +75,26 @@ private def auditedTheorems : List Name := [
   `Calculus.Pace.sameBasis_trans,
 ]
 
+private def refinementTheorems : List Name := [
+  ``Cadence.accuracy_accepted,
+  ``Cadence.posterior_accepted,
+  ``Cadence.rung_preserved,
+  ``Cadence.pace_accepted,
+  ``Cadence.first_invalid_rejected,
+]
+
 run_cmd do
-  for thm in auditedTheorems do
+  for thm in auditedTheorems ++ refinementTheorems do
+    unless (← getEnv).contains thm do
+      throwError "missing audited theorem: {thm}"
     let axioms ← liftCoreM (Lean.collectAxioms thm)
     let bad := axioms.toList.filter fun a => !allowedAxioms.contains a
     unless bad.isEmpty do
       throwError "theorem {thm} uses disallowed axiom(s): {bad}"
-  IO.println s!"AXIOM AUDIT PASSED: {auditedTheorems.length} theorems verified (standard axioms only, zero sorry)."
+  IO.println s!"AXIOM AUDIT PASSED: {auditedTheorems.length} calculus + {refinementTheorems.length} refinement theorems (standard axioms only, zero sorry)."
 
--- Calibrated claims across Laws I–VI (20 claims, 38 theorems).
--- Note: all 47 theorems above are axiom-audited; the remaining 9 theorems
--- (`autoIndent_neutral`, `runEvents_preserves_firstOutcome`, `summary_combine_{assoc,comm,empty_left}`,
--- `mistake_resets_rung`, `fifo_rank_drops`, `skipped_activity_gains_deficit`, `sameBasis_*`)
--- target custom-struct / polymorphic-product arms outside TautenMachine.Calibrate v2.0.3's
--- built-in perturbation vocabulary and are still kernel-checked and axiom-audited above.
+-- Calibration covers 20 claims across Laws I–VI, not the emitted predicates.
+-- The entire theorem list above is axiom-audited independently of calibration.
 private def calculusSpecs : List ClaimSpec := [
   -- Law I: Honest Measurement Algebra
   { fn := `Calculus.Ledger.setFirst,

@@ -474,6 +474,7 @@ pub struct DeficitRow {
 
 /// Update cumulative deficits after a completed session of `budget_sec` seconds.
 #[tauten::pure]
+#[tauten::requires(rows.len() == served.len())]
 #[tauten::ensures(result.len() == rows.len())]
 #[must_use]
 pub fn update_deficits(rows: &[DeficitRow], served: &[u64], budget_sec: u64) -> Vec<DeficitRow> {

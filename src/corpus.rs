@@ -5,12 +5,10 @@
 //! startup and chunked into clean multi-line code blocks, prose paragraphs,
 //! and realistic shell commands that feed directly into daily practice.
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
+use cap_std::fs::Dir;
 use tauten::cap::ReadDir;
-
-use crate::config::{SourcesConfig, expand_tilde};
 
 /// Startup-minted read-only capability for a configured local `[sources]` directory or file.
 #[derive(Debug, Clone)]
@@ -27,7 +25,8 @@ const CODE_PYTHON_TSV: &str = include_str!("../corpus/code-python-v1.tsv");
 const CODE_TS_TSV: &str = include_str!("../corpus/code-typescript-v1.tsv");
 
 const MAX_FILES_PER_SOURCE: usize = 120;
-const MAX_FILE_BYTES: u64 = 64 * 1024;
+/// Bound both individual configured files and files discovered in directories.
+pub const MAX_FILE_BYTES: u64 = 64 * 1024;
 const MAX_LOCAL_CHUNKS: usize = 400;
 
 /// Built-in Lean 4, SQL, and TOML code snippets (ASCII-clean, realistic idioms).
@@ -169,24 +168,6 @@ impl Corpus {
             local_shell_count: 0,
         }
     }
-
-    /// Load shipped banks + scan configured local `[sources]`.
-    #[must_use]
-    pub fn load(sources: &SourcesConfig) -> Self {
-        let mut base = Self::embedded();
-
-        let local_code = scan_local_code(&sources.code);
-        let local_prose = scan_local_prose(&sources.prose);
-        let local_shell = scan_local_shell(&sources.shell);
-        base.local_code_count = local_code.len();
-        base.local_prose_count = local_prose.len();
-        base.local_shell_count = local_shell.len();
-
-        base.code.extend(local_code);
-        base.prose.extend(local_prose);
-        base.shell.extend(local_shell);
-        base
-    }
 }
 
 fn parse_words(raw: &str) -> Vec<String> {
@@ -279,57 +260,6 @@ fn looks_like_secret(s: &str) -> bool {
         || upper.contains("TOKEN=GHP_")
 }
 
-fn collect_files(paths: &[String], allowed_exts: &[&str]) -> Vec<PathBuf> {
-    let mut files = Vec::new();
-    for raw in paths {
-        let root = expand_tilde(raw);
-        walk_path(&root, allowed_exts, &mut files, 0);
-        if files.len() >= MAX_FILES_PER_SOURCE {
-            break;
-        }
-    }
-    files.sort();
-    files.truncate(MAX_FILES_PER_SOURCE);
-    files
-}
-
-fn walk_path(path: &Path, allowed_exts: &[&str], out: &mut Vec<PathBuf>, depth: usize) {
-    if depth > 6 || out.len() >= MAX_FILES_PER_SOURCE {
-        return;
-    }
-    let Ok(meta) = fs::metadata(path) else {
-        return;
-    };
-    if meta.is_file() {
-        if meta.len() <= MAX_FILE_BYTES && matches_ext(path, allowed_exts) {
-            out.push(path.to_path_buf());
-        }
-        return;
-    }
-    if meta.is_dir() {
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-            return;
-        };
-        if depth > 0
-            && matches!(
-                name,
-                ".git" | "target" | "node_modules" | ".lake" | "dist" | "__pycache__"
-            )
-        {
-            return;
-        }
-        let Ok(entries) = fs::read_dir(path) else {
-            return;
-        };
-        for entry in entries.flatten() {
-            walk_path(&entry.path(), allowed_exts, out, depth.saturating_add(1));
-            if out.len() >= MAX_FILES_PER_SOURCE {
-                break;
-            }
-        }
-    }
-}
-
 fn matches_ext(path: &Path, allowed_exts: &[&str]) -> bool {
     if allowed_exts.is_empty() {
         return true;
@@ -345,43 +275,44 @@ fn read_cap_files(caps: &[SourceCap], allowed_exts: &[&str]) -> Vec<(String, Str
         if loaded.len() >= MAX_FILES_PER_SOURCE {
             break;
         }
-        match cap {
-            SourceCap::File { dir, file_name } => {
-                let p = Path::new(file_name);
-                if matches_ext(p, allowed_exts)
-                    && let Ok(content) = dir.read_to_string(p)
-                    && (content.len() as u64) <= MAX_FILE_BYTES
-                {
-                    loaded.push((file_name.clone(), content));
-                }
+        let (dir, paths) = match cap {
+            SourceCap::File { dir, file_name }
+                if matches_ext(Path::new(file_name), allowed_exts) =>
+            {
+                (dir, vec![PathBuf::from(file_name)])
             }
-            SourceCap::Dir(dir) => {
-                let mut rels = Vec::new();
-                walk_confined_dir(dir.root(), Path::new(""), allowed_exts, &mut rels, 0);
-                rels.sort();
-                for rel in rels {
-                    if loaded.len() >= MAX_FILES_PER_SOURCE {
-                        break;
-                    }
-                    if let Ok(content) = dir.read_to_string(&rel)
-                        && (content.len() as u64) <= MAX_FILE_BYTES
-                    {
-                        let label = rel
-                            .file_name()
-                            .and_then(|n| n.to_str())
-                            .unwrap_or("local")
-                            .to_string();
-                        loaded.push((label, content));
-                    }
-                }
+            SourceCap::File { .. } => continue,
+            SourceCap::Dir(dir) => (dir, discover_files(dir, allowed_exts)),
+        };
+        for rel in paths {
+            if loaded.len() >= MAX_FILES_PER_SOURCE {
+                break;
+            }
+            if let Ok(content) = dir.read_to_string(&rel)
+                && (content.len() as u64) <= MAX_FILE_BYTES
+            {
+                let label = rel.file_name().and_then(|n| n.to_str()).unwrap_or("local");
+                loaded.push((label.to_string(), content));
             }
         }
     }
     loaded
 }
 
+// Tauten's ReadDir can read a relative file, but cannot enumerate one.
+// Bind traversal to the same root at startup; never walk an ambient path.
+#[tauten::startup]
+fn discover_files(root: &ReadDir, allowed_exts: &[&str]) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    if let Ok(dir) = Dir::open_ambient_dir(root.root(), cap_std::ambient_authority()) {
+        walk_confined_dir(&dir, Path::new("."), allowed_exts, &mut files, 0);
+        files.sort();
+    }
+    files
+}
+
 fn walk_confined_dir(
-    root: &Path,
+    root: &Dir,
     rel: &Path,
     allowed_exts: &[&str],
     out: &mut Vec<PathBuf>,
@@ -390,23 +321,18 @@ fn walk_confined_dir(
     if depth > 6 || out.len() >= MAX_FILES_PER_SOURCE {
         return;
     }
-    let full = if rel.as_os_str().is_empty() {
-        root.to_path_buf()
-    } else {
-        root.join(rel)
-    };
-    let Ok(meta) = fs::metadata(&full) else {
+    let Ok(meta) = root.symlink_metadata(rel) else {
         return;
     };
     if meta.is_file() {
-        if meta.len() <= MAX_FILE_BYTES && matches_ext(&full, allowed_exts) {
+        if meta.len() <= MAX_FILE_BYTES && matches_ext(rel, allowed_exts) {
             out.push(rel.to_path_buf());
         }
         return;
     }
     if meta.is_dir() {
         if depth > 0
-            && let Some(name) = full.file_name().and_then(|n| n.to_str())
+            && let Some(name) = rel.file_name().and_then(|n| n.to_str())
             && matches!(
                 name,
                 ".git" | "target" | "node_modules" | ".lake" | "dist" | "__pycache__"
@@ -414,7 +340,7 @@ fn walk_confined_dir(
         {
             return;
         }
-        let Ok(entries) = fs::read_dir(&full) else {
+        let Ok(entries) = root.read_dir(rel) else {
             return;
         };
         for entry in entries.flatten() {
@@ -543,28 +469,6 @@ fn chunk_shell_contents(files: &[(String, String)]) -> Vec<CorpusItem> {
     chunks
 }
 
-fn scan_local_code(paths: &[String]) -> Vec<CorpusItem> {
-    let files = collect_files(
-        paths,
-        &[
-            "rs", "py", "ts", "tsx", "js", "lean", "sql", "toml", "go", "c", "h",
-        ],
-    );
-    let mut loaded = Vec::new();
-    for file in files {
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let label = file
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("local")
-            .to_string();
-        loaded.push((label, content));
-    }
-    chunk_code_contents(&loaded)
-}
-
 fn dedent_lines(lines: &[&str]) -> String {
     let min_indent = lines
         .iter()
@@ -579,44 +483,26 @@ fn dedent_lines(lines: &[&str]) -> String {
         .join("\n")
 }
 
-fn scan_local_prose(paths: &[String]) -> Vec<CorpusItem> {
-    let files = collect_files(paths, &["md", "txt", "org"]);
-    let mut loaded = Vec::new();
-    for file in files {
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let label = file
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("notes")
-            .to_string();
-        loaded.push((label, content));
-    }
-    chunk_prose_contents(&loaded)
-}
-
-fn scan_local_shell(paths: &[String]) -> Vec<CorpusItem> {
-    let files = collect_files(paths, &["sh", "bash", "zsh", "txt"]);
-    let mut loaded = Vec::new();
-    for file in files {
-        let Ok(content) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let label = file
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("shell")
-            .to_string();
-        loaded.push((label, content));
-    }
-    chunk_shell_contents(&loaded)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
     use tempfile::TempDir;
+
+    #[cfg(unix)]
+    #[test]
+    fn discovery_does_not_descend_through_links_or_build_directories() {
+        let tmp = TempDir::new().unwrap();
+        let root = tmp.path().join("project");
+        fs::create_dir_all(root.join("target")).unwrap();
+        fs::write(root.join("target/generated.rs"), "ignored").unwrap();
+        fs::write(tmp.path().join("outside.rs"), "ignored").unwrap();
+        std::os::unix::fs::symlink(tmp.path(), root.join("link")).unwrap();
+        fs::write(root.join("source.rs"), "selected").unwrap();
+        let caps = [SourceCap::Dir(ReadDir::open(root).unwrap())];
+        let files = read_cap_files(&caps, &["rs"]);
+        assert_eq!(files, [("source.rs".into(), "selected".into())]);
+    }
 
     #[test]
     fn corpus_loads_embedded_and_local_sources() {
@@ -640,11 +526,8 @@ mod tests {
         )
         .unwrap();
 
-        let corpus = Corpus::load(&SourcesConfig {
-            code: vec![dir.path().to_string_lossy().into_owned()],
-            prose: vec![dir.path().to_string_lossy().into_owned()],
-            shell: vec![dir.path().to_string_lossy().into_owned()],
-        });
+        let caps = [SourceCap::Dir(ReadDir::open(dir.path()).unwrap())];
+        let corpus = Corpus::load_from_caps(&caps, &caps, &caps);
         assert!(corpus.words.len() > 1000);
         assert!(corpus.prose.len() > 50);
         assert!(corpus.code.len() > 50);

@@ -2,12 +2,12 @@
 //!
 //! Every field here actively drives runtime behavior. Zero dead settings.
 
-use std::fs::{self, File};
-use std::io;
-use std::path::{Path, PathBuf};
+use std::io::{self, Write};
+use std::path::Path;
 
+use cap_std::fs::{Dir, OpenOptions};
 use serde::{Deserialize, Serialize};
-use tauten::cap::{ReadDir, WriteDir};
+use tauten::cap::WriteDir;
 use tauten::durable::{PublishStorage, StorageError, publish_atomic};
 
 use crate::calculus::{Activity, PaceConfig};
@@ -294,92 +294,89 @@ impl Config {
             self.activities.sort_by_key(|a| a.id());
         }
     }
+}
 
-    /// Load config confined to a startup-minted [`ReadDir`], returning defaults if absent.
-    pub fn load_or_default_in(dir: &ReadDir, file_name: &str) -> Result<Self, ConfigError> {
-        let candidate = dir.root().join(file_name);
-        if !candidate.exists() {
-            return Ok(Self::default());
+/// One config file, bound at startup. Tauten 2.1's WriteDir doesn't expose
+/// rename or fsync, so retain a directory handle rooted at that capability.
+pub struct ConfigFile {
+    storage: WriteDirPublishStorage,
+    name: String,
+    temp_name: String,
+}
+
+impl ConfigFile {
+    #[tauten::startup]
+    pub fn open(root: &WriteDir, name: String) -> io::Result<Self> {
+        if Path::new(&name).file_name() != Some(name.as_ref()) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "expected a config filename",
+            ));
         }
-        let raw = dir
-            .read_to_string(file_name)
-            .map_err(|e| ConfigError::Io(io::Error::other(e.to_string())))?;
-        let mut cfg: Self = toml::from_str(&raw).map_err(|e| ConfigError::Parse(e.to_string()))?;
+        let dir = Dir::open_ambient_dir(root.root(), cap_std::ambient_authority())?;
+        Ok(Self {
+            storage: WriteDirPublishStorage { dir },
+            temp_name: format!("{name}.{}.tmp", std::process::id()),
+            name,
+        })
+    }
+
+    pub fn load_or_default(&self) -> Result<Config, ConfigError> {
+        let raw = match self.storage.dir.read_to_string(&self.name) {
+            Ok(raw) => raw,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Config::default()),
+            Err(e) => return Err(ConfigError::Io(e)),
+        };
+        let mut cfg: Config =
+            toml::from_str(&raw).map_err(|e| ConfigError::Parse(e.to_string()))?;
         cfg.normalize();
         Ok(cfg)
     }
 
-    /// Crash-safe atomic config save confined to a startup-minted [`WriteDir`] via
-    /// `tauten::durable::publish_atomic` (`write_temp -> sync_temp -> rename -> sync_dir`).
-    pub fn save_in(&self, dir: &WriteDir, file_name: &str) -> Result<(), ConfigError> {
+    pub fn save(&self, config: &Config) -> Result<(), ConfigError> {
         let encoded =
-            toml::to_string_pretty(self).map_err(|e| ConfigError::Serialize(e.to_string()))?;
-        let temp_name = format!("{file_name}.tmp");
-        let storage = WriteDirPublishStorage { dir };
-        publish_atomic(&storage, &temp_name, file_name, encoded.as_bytes())
-            .map_err(|e| ConfigError::Io(io::Error::other(e.to_string())))
-    }
-
-    /// Load config from `path`, returning defaults if the file does not exist yet.
-    pub fn load_or_default(path: &Path) -> Result<Self, ConfigError> {
-        match fs::read_to_string(path) {
-            Ok(raw) => {
-                let mut cfg: Self =
-                    toml::from_str(&raw).map_err(|e| ConfigError::Parse(e.to_string()))?;
-                cfg.normalize();
-                Ok(cfg)
-            }
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Self::default()),
-            Err(e) => Err(ConfigError::Io(e)),
-        }
-    }
-
-    /// Synchronously save config atomically via temp file + fsync + rename.
-    pub fn save(&self, path: &Path) -> Result<(), ConfigError> {
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).map_err(ConfigError::Io)?;
-        }
-        let encoded =
-            toml::to_string_pretty(self).map_err(|e| ConfigError::Serialize(e.to_string()))?;
-        let tmp = path.with_extension("toml.tmp");
-        fs::write(&tmp, encoded).map_err(ConfigError::Io)?;
-        if let Ok(f) = File::open(&tmp) {
-            let _ = f.sync_all();
-        }
-        fs::rename(&tmp, path).map_err(ConfigError::Io)?;
-        Ok(())
+            toml::to_string_pretty(config).map_err(|e| ConfigError::Serialize(e.to_string()))?;
+        publish_atomic(
+            &self.storage,
+            &self.temp_name,
+            &self.name,
+            encoded.as_bytes(),
+        )
+        .map_err(|e| ConfigError::Io(io::Error::other(e.to_string())))
     }
 }
 
 /// [`PublishStorage`] adapter backed by a startup-minted [`WriteDir`] capability.
-struct WriteDirPublishStorage<'a> {
-    dir: &'a WriteDir,
+struct WriteDirPublishStorage {
+    dir: Dir,
 }
 
-impl PublishStorage for WriteDirPublishStorage<'_> {
+impl PublishStorage for WriteDirPublishStorage {
     fn write_temp(&self, temp_name: &str, bytes: &[u8]) -> Result<(), StorageError> {
+        // Never truncate a pre-existing link, even one pointing at the live config.
         self.dir
-            .write(temp_name, bytes)
+            .open_with(temp_name, OpenOptions::new().write(true).create_new(true))
+            .and_then(|mut file| file.write_all(bytes))
             .map_err(|e| StorageError::Io(e.to_string()))
     }
 
     fn sync_temp(&self, temp_name: &str) -> Result<(), StorageError> {
-        let path = self.dir.root().join(temp_name);
-        let file = File::open(&path).map_err(|e| StorageError::Io(e.to_string()))?;
-        file.sync_all().map_err(|e| StorageError::Io(e.to_string()))
+        self.dir
+            .open(temp_name)
+            .and_then(|file| file.sync_all())
+            .map_err(|e| StorageError::Io(e.to_string()))
     }
 
     fn rename(&self, temp_name: &str, target_name: &str) -> Result<(), StorageError> {
-        let src = self.dir.root().join(temp_name);
-        let dst = self.dir.root().join(target_name);
-        fs::rename(&src, &dst).map_err(|e| StorageError::Io(e.to_string()))
+        self.dir
+            .rename(temp_name, &self.dir, target_name)
+            .map_err(|e| StorageError::Io(e.to_string()))
     }
 
     fn sync_dir(&self) -> Result<(), StorageError> {
-        let dir_handle =
-            File::open(self.dir.root()).map_err(|e| StorageError::Io(e.to_string()))?;
-        dir_handle
-            .sync_all()
+        self.dir
+            .open(".")
+            .and_then(|dir| dir.sync_all())
             .map_err(|e| StorageError::Io(e.to_string()))
     }
 
@@ -388,46 +385,6 @@ impl PublishStorage for WriteDirPublishStorage<'_> {
             .read(name)
             .map_err(|e| StorageError::Io(e.to_string()))
     }
-}
-
-/// Default config path (`~/.config/cadence/v2.toml`).
-#[must_use]
-pub fn default_config_path() -> PathBuf {
-    if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME")
-        && !xdg.is_empty()
-    {
-        return PathBuf::from(xdg).join("cadence/v2.toml");
-    }
-    home_dir().join(".config/cadence/v2.toml")
-}
-
-/// Default SQLite profile path (`~/.local/share/cadence/v2.sqlite`).
-#[must_use]
-pub fn default_db_path() -> PathBuf {
-    if let Some(xdg) = std::env::var_os("XDG_DATA_HOME")
-        && !xdg.is_empty()
-    {
-        return PathBuf::from(xdg).join("cadence/v2.sqlite");
-    }
-    home_dir().join(".local/share/cadence/v2.sqlite")
-}
-
-/// Expand leading `~/` against `$HOME`.
-#[must_use]
-pub fn expand_tilde(raw: &str) -> PathBuf {
-    if let Some(rest) = raw.strip_prefix("~/") {
-        home_dir().join(rest)
-    } else if raw == "~" {
-        home_dir()
-    } else {
-        PathBuf::from(raw)
-    }
-}
-
-fn home_dir() -> PathBuf {
-    std::env::var_os("HOME")
-        .filter(|v| !v.is_empty())
-        .map_or_else(|| PathBuf::from("."), PathBuf::from)
 }
 
 #[cfg(test)]
@@ -454,8 +411,11 @@ mod tests {
                 shell: vec![],
             },
         };
-        cfg.save_in(&write_dir, "v2.toml").unwrap();
-        let loaded = Config::load_or_default_in(&write_dir.as_read_dir(), "v2.toml").unwrap();
+        assert!(ConfigFile::open(&write_dir, "../v2.toml".into()).is_err());
+        let file = ConfigFile::open(&write_dir, "v2.toml".into()).unwrap();
+        assert_eq!(file.load_or_default().unwrap(), Config::default());
+        file.save(&cfg).unwrap();
+        let loaded = file.load_or_default().unwrap();
         assert_eq!(cfg, loaded);
 
         cfg.daily_minutes = DailyMinutes::clamped(1);
@@ -480,6 +440,26 @@ mod tests {
         assert_eq!(legacy.theme, ThemeName::Copper);
         let legacy_light: Config = toml::from_str("theme = \"light\"\n").unwrap();
         assert_eq!(legacy_light.theme, ThemeName::CopperLight);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn publish_never_truncates_the_live_config_through_a_temp_link() {
+        let dir = TempDir::new().unwrap();
+        let root = WriteDir::open(dir.path()).unwrap();
+        let file = ConfigFile::open(&root, "v2.toml".into()).unwrap();
+        file.save(&Config::default()).unwrap();
+        let temp = dir.path().join(&file.temp_name);
+        std::os::unix::fs::symlink("v2.toml", &temp).unwrap();
+        let updated = Config {
+            daily_minutes: DailyMinutes::lit::<30>(),
+            ..Config::default()
+        };
+        assert!(file.save(&updated).is_err());
+        assert_eq!(file.load_or_default().unwrap(), Config::default());
+        std::fs::remove_file(temp).unwrap();
+        file.save(&updated).unwrap();
+        assert_eq!(file.load_or_default().unwrap(), updated);
     }
 
     #[test]

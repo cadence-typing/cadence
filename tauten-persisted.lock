@@ -1,6 +1,100 @@
 {
   "format_version": 1,
   "shapes": {
+    "cadence::calculus::Activity": {
+      "sha256": "0369c839830043ed1619697ad6dadb991645111c5d2453c125518ef5ca3de40f",
+      "covered_adts": {
+        "cadence::calculus::Activity": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Prose",
+              "fields": []
+            },
+            {
+              "name": "Chords",
+              "fields": []
+            },
+            {
+              "name": "Code",
+              "fields": []
+            },
+            {
+              "name": "Shell",
+              "fields": []
+            },
+            {
+              "name": "Symbols",
+              "fields": []
+            },
+            {
+              "name": "Numpad",
+              "fields": []
+            }
+          ]
+        }
+      }
+    },
+    "cadence::calculus::BasisPoints": {
+      "sha256": "fbe8d065a82fa7e2f459307b868a86f89f7200ca902676595d1e4b447e2d2f4c",
+      "covered_adts": {
+        "cadence::calculus::BasisPoints": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "BasisPoints",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::calculus::PaceTargetWpm": {
+      "sha256": "17142bdbb87ac2452f7045ce80e1a75cc967025591287c3415c4a346e0057cb4",
+      "covered_adts": {
+        "cadence::calculus::PaceTargetWpm": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "PaceTargetWpm",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::calculus::SkillKind": {
+      "sha256": "f058046f83ee70727a104871e5498c67f92ccf5bdba9582d0fefaaa86680bdea",
+      "covered_adts": {
+        "cadence::calculus::SkillKind": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Chord",
+              "fields": []
+            },
+            {
+              "name": "Transition",
+              "fields": []
+            },
+            {
+              "name": "Lexeme",
+              "fields": []
+            }
+          ]
+        }
+      }
+    },
     "cadence::calculus::SrsCard": {
       "sha256": "05c320d71f0101b347ad65e7d115ef8bd2062e4d5d75eabf73804c3685862193",
       "covered_adts": {
@@ -21,6 +115,44 @@
                 {
                   "name": "lapses",
                   "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::calculus::SrsRung": {
+      "sha256": "11465f3e93f6be3b64c59ea29254c83d28d09c7f7d10cd57bd64a83b64d94a13",
+      "covered_adts": {
+        "cadence::calculus::SrsRung": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SrsRung",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u64"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::config::AccuracyTargetPct": {
+      "sha256": "fdd6fe4ed0af5f1e25ec8a53db616c5f961705e603040c2a325fe3a378443123",
+      "covered_adts": {
+        "cadence::config::AccuracyTargetPct": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "AccuracyTargetPct",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u8"
                 }
               ]
             }
@@ -256,6 +388,146 @@
         "std::vec::Vec"
       ]
     },
+    "cadence::config::DailyMinutes": {
+      "sha256": "f49bc7a7702ab2050a04c7f16ef35f75051e1cc885581407ab9db04d7ced85ff",
+      "covered_adts": {
+        "cadence::config::DailyMinutes": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "DailyMinutes",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "u16"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "cadence::config::SourcesConfig": {
+      "sha256": "0920a6f6ae958a7ce6649ee9641ed0830b137298b09312720b579ff56e278e3d",
+      "covered_adts": {
+        "cadence::config::SourcesConfig": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SourcesConfig",
+              "fields": [
+                {
+                  "name": "code",
+                  "ty": "std::vec::Vec<std::string::String>",
+                  "adt_paths": [
+                    "std::alloc::Global",
+                    "std::string::String",
+                    "std::vec::Vec"
+                  ]
+                },
+                {
+                  "name": "prose",
+                  "ty": "std::vec::Vec<std::string::String>",
+                  "adt_paths": [
+                    "std::alloc::Global",
+                    "std::string::String",
+                    "std::vec::Vec"
+                  ]
+                },
+                {
+                  "name": "shell",
+                  "ty": "std::vec::Vec<std::string::String>",
+                  "adt_paths": [
+                    "std::alloc::Global",
+                    "std::string::String",
+                    "std::vec::Vec"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::alloc::Global",
+        "std::string::String",
+        "std::vec::Vec"
+      ]
+    },
+    "cadence::config::TextSize": {
+      "sha256": "3f09ce88040912a852c194eec45ed7bc655bd546c930c6321d1cdf87f60bb16c",
+      "covered_adts": {
+        "cadence::config::TextSize": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Auto",
+              "fields": []
+            },
+            {
+              "name": "Large",
+              "fields": []
+            },
+            {
+              "name": "Normal",
+              "fields": []
+            }
+          ]
+        }
+      }
+    },
+    "cadence::config::ThemeName": {
+      "sha256": "073b66c9e88d94553473df70aaf24b7ea2dedb8ac57a800630ef782ec2aeb9e2",
+      "covered_adts": {
+        "cadence::config::ThemeName": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Copper",
+              "fields": []
+            },
+            {
+              "name": "CopperLight",
+              "fields": []
+            },
+            {
+              "name": "Hone",
+              "fields": []
+            },
+            {
+              "name": "Kiln",
+              "fields": []
+            },
+            {
+              "name": "Slate",
+              "fields": []
+            },
+            {
+              "name": "Terminal",
+              "fields": []
+            }
+          ]
+        }
+      }
+    },
+    "cadence::ledger::CorrectionMode": {
+      "sha256": "aa156576bfa94a55c84519f47f168e56950693a35505fddbfa9ef8b01af920af",
+      "covered_adts": {
+        "cadence::ledger::CorrectionMode": {
+          "kind": "enum",
+          "variants": [
+            {
+              "name": "Required",
+              "fields": []
+            },
+            {
+              "name": "Flow",
+              "fields": []
+            }
+          ]
+        }
+      }
+    },
     "cadence::ledger::ExerciseSummary": {
       "sha256": "a4b675c42a214596bb992f471cf3c2b2e32cf58b8287bdda67de1e97b650f45d",
       "covered_adts": {
@@ -286,6 +558,31 @@
           ]
         }
       }
+    },
+    "cadence::ledger::SkillKey": {
+      "sha256": "0a39ee91b4a21b53c9ba743367a4766fdf0660cd70df8792b5c23a9b1065be59",
+      "covered_adts": {
+        "cadence::ledger::SkillKey": {
+          "kind": "struct",
+          "variants": [
+            {
+              "name": "SkillKey",
+              "fields": [
+                {
+                  "name": "0",
+                  "ty": "std::string::String",
+                  "adt_paths": [
+                    "std::string::String"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "unfollowed_external": [
+        "std::string::String"
+      ]
     },
     "cadence::store::ProfileSnapshot": {
       "sha256": "ff5b3f74abe83b069d5084a86ebc4d0504865890feae50f1a7560e0ebb62a1b2",

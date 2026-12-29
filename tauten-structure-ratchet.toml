@@ -1,0 +1,27 @@
+[cognitive_complexity]
+"cadence::app::App::handle_practice" = 22
+"cadence::corpus::chunk_code_contents" = 30
+"cadence::ledger::Ledger::step" = 38
+"cadence::tui::screens::paint_canvas" = 23
+"cadence::tui::screens::paint_progress" = 24
+"cadence::tui::screens::paint_settings" = 64
+"cadence::tui::screens::paint_summary" = 22
+"cadence::tui::screens::paint_today" = 53
+
+[nesting_depth]
+"cadence::corpus::chunk_code_contents" = 5
+
+[file_prod_sloc]
+"src/app.rs" = 602
+"src/calculus.rs" = 543
+"src/store.rs" = 565
+"src/tui/screens.rs" = 1816
+
+[adts."cadence::app::App"]
+fields = 13
+
+[adts."cadence::ledger::Ledger"]
+inherent_methods = 18
+
+[adts."cadence::tui::theme::SemanticRole"]
+variants = 17

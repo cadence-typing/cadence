@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # End-to-end Lean 4 proof & calibration gate for Cadence v2 (`cargo tauten proofs`).
 #
-# Runs natively inside `ghcr.io/tauten-dev/tauten-lean:v2.0.3` (which pre-bundles
+# Runs natively inside `ghcr.io/tauten-dev/tauten-lean:v2.1.0` (which pre-bundles
 # Lean 4.35, Aeneas, and `/opt/tauten-machine`) or transparently delegates to
 # Docker when invoked from a host without `/opt/tauten-machine`.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-IMAGE="${CADENCE_LEAN_IMAGE:-ghcr.io/tauten-dev/tauten-lean:v2.0.3}"
+IMAGE="${CADENCE_LEAN_IMAGE:-ghcr.io/tauten-dev/tauten-lean:v2.1.0}"
 
 if [[ ! -d /opt/tauten-machine || ! -x "$(command -v lake || true)" ]]; then
   exec docker run --rm \

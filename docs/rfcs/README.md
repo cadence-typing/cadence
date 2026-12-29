@@ -79,3 +79,4 @@ Creation order. New proposals use `—` in the Legacy column.
 | — | [Cadence v2 clean-slate architecture](2026-12-28-v2-architecture-and-clean-slate.md) | accepted | complete | [#168](https://github.com/cadence-typing/cadence/issues/168) |
 | — | [The Lean 4 Calculus of Typing Practice (Laws I-VI)](2026-12-28-v2-lean-calculus-of-practice.md) | accepted | complete | [#169](https://github.com/cadence-typing/cadence/issues/169) |
 | — | [Six daily typing activities, local `[sources]` corpus sync, and synchronous Schema v1 storage](2026-12-28-v2-daily-activities-corpus-and-storage.md) | accepted | complete | [#174](https://github.com/cadence-typing/cadence/issues/174) |
+| — | [Tauten 2.1: capability boundaries and emitted refinements](2026-12-29-tauten-2-1-boundaries.md) | accepted | complete | [#185](https://github.com/cadence-typing/cadence/issues/185) |

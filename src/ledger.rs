@@ -159,7 +159,8 @@ pub fn build_tokens(text: &str, auto_indent: bool) -> Vec<TargetToken> {
 
 /// Advance cursor across consecutive `.Indent` tokens without touching outcomes.
 #[tauten::pure]
-#[tauten::ensures(result >= cursor)]
+#[tauten::requires(cursor <= target.len())]
+#[tauten::ensures(result >= cursor && result <= target.len())]
 #[must_use]
 pub fn skip_indent(target: &[TargetToken], mut cursor: usize) -> usize {
     while let Some(tok) = target.get(cursor) {
@@ -174,6 +175,7 @@ pub fn skip_indent(target: &[TargetToken], mut cursor: usize) -> usize {
 
 /// Walk backward to the start of the previous word (mirrors `Calculus.Ledger.prevWordCursor`).
 #[tauten::pure]
+#[tauten::requires(cursor <= target.len())]
 #[tauten::ensures(result <= cursor)]
 #[must_use]
 pub fn prev_word_cursor(target: &[TargetToken], cursor: usize) -> usize {

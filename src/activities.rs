@@ -372,9 +372,10 @@ fn score_text(text: &str, skill_scores: &HashMap<String, u64>) -> (u64, String) 
     // Default cold-skill score ensures unseen chords/transitions always have positive pull (Law II).
     let cold_default = crate::calculus::priority_score(0, 0, 0);
 
-    let chars: Vec<char> = text.chars().collect();
-    for (i, &ch) in chars.iter().enumerate() {
+    let mut previous = None;
+    for ch in text.chars() {
         if ch.is_whitespace() {
+            previous = None;
             continue;
         }
         let key = ch.to_string();
@@ -385,19 +386,16 @@ fn score_text(text: &str, skill_scores: &HashMap<String, u64>) -> (u64, String) 
             best_score = sc;
             best_skill = key;
         }
-        if i > 0 {
-            let prev = chars[i - 1];
-            if !prev.is_whitespace() {
-                let mut bi = String::with_capacity(2);
-                bi.push(prev);
-                bi.push(ch);
-                let bsc = skill_scores.get(&bi).copied().unwrap_or(cold_default);
-                total = total.saturating_add(bsc);
-                count = count.saturating_add(1);
-                if bsc > best_score {
-                    best_score = bsc;
-                    best_skill = bi;
-                }
+        if let Some(prev) = previous.replace(ch) {
+            let mut bi = String::with_capacity(2);
+            bi.push(prev);
+            bi.push(ch);
+            let bsc = skill_scores.get(&bi).copied().unwrap_or(cold_default);
+            total = total.saturating_add(bsc);
+            count = count.saturating_add(1);
+            if bsc > best_score {
+                best_score = bsc;
+                best_skill = bi;
             }
         }
     }
@@ -431,13 +429,19 @@ fn capitalize(word: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::SourcesConfig;
     use rand::SeedableRng;
     use rand_chacha::ChaCha8Rng;
 
     #[test]
+    fn score_text_counts_adjacent_transitions_but_not_across_whitespace() {
+        let scores = HashMap::from([("a".into(), 2), ("b".into(), 4), ("ab".into(), 12)]);
+        assert_eq!(score_text("ab", &scores), (12, "ab".into()));
+        assert_eq!(score_text(" a\nb ", &scores), (5, "b".into()));
+    }
+
+    #[test]
     fn all_six_activities_generate_realistic_prompts() {
-        let corpus = Corpus::load(&SourcesConfig::default());
+        let corpus = Corpus::embedded();
         let profile = ProfileSnapshot::default();
         let mut generator = ActivityGenerator::new();
         let mut rng = ChaCha8Rng::seed_from_u64(42);

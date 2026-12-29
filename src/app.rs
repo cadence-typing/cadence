@@ -657,12 +657,11 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::SourcesConfig;
 
     #[test]
     fn daily_session_flow_commits_and_updates_deficits() {
         let cfg = Config::default();
-        let corpus = Corpus::load(&SourcesConfig::default());
+        let corpus = Corpus::embedded();
         let mut app = App::new(cfg, ProfileSnapshot::default(), corpus, 20_000, 7);
 
         assert_eq!(app.screen, Screen::Today);
@@ -704,7 +703,7 @@ mod tests {
     #[test]
     fn settings_changes_immediately_update_config_and_emit_save() {
         let cfg = Config::default();
-        let corpus = Corpus::load(&SourcesConfig::default());
+        let corpus = Corpus::embedded();
         let mut app = App::new(cfg, ProfileSnapshot::default(), corpus, 20_000, 1);
 
         app.handle(AppEvent::Char('s'));

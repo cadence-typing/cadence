@@ -1947,14 +1947,14 @@ fn wrap_rows(spans: &[UnitSpan], width: usize) -> Vec<Range<usize>> {
 mod tests {
     use super::*;
     use crate::app::{App, AppEvent};
-    use crate::config::{Config, SourcesConfig, ThemeName};
+    use crate::config::{Config, ThemeName};
     use crate::corpus::Corpus;
     use crate::store::ProfileSnapshot;
 
     #[test]
     fn tui_renders_all_five_editorial_studies_and_six_palettes() {
         let cfg = Config::default();
-        let corpus = Corpus::load(&SourcesConfig::default());
+        let corpus = Corpus::embedded();
         let mut app = App::new(cfg, ProfileSnapshot::default(), corpus, 20_000, 9);
 
         let area = Rect::new(0, 0, 100, 30);

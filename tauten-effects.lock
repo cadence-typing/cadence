@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "by_crate": {
+    "cadence": [
+      "fs.read",
+      "fs.write",
+      "clock",
+      "env"
+    ]
+  },
+  "by_component": {
+    "activities": [],
+    "app": [],
+    "calculus": [],
+    "cli": [
+      "fs.read",
+      "fs.write",
+      "clock",
+      "env"
+    ],
+    "config": [
+      "fs.write"
+    ],
+    "corpus": [
+      "fs.read"
+    ],
+    "ledger": [],
+    "store": [
+      "fs.write"
+    ],
+    "tui": []
+  }
+}

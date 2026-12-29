@@ -17,7 +17,7 @@ Every enabled activity participates in a fair multi-day deficit schedule (Law IV
 
 ## The Lean 4 Calculus of Practice (`lean/Calculus/` & `proofs/`)
 
-47 verified theorems compiled natively with Lean 4 (`lake build`, zero `sorry`, standard axioms only), audited and machine-calibrated via **`TautenMachine.Calibrate`** (`proofs/Audit.lean`, `cargo tauten proofs`):
+Lean checks 47 theorems across six laws. The [proof gate](proofs/Audit.lean) audits their axioms (zero `sorry`, standard axioms only) and runs `TautenMachine.Calibrate` on 20 claims:
 
 | Law | Module | What is proved |
 |---|---|---|
@@ -28,26 +28,31 @@ Every enabled activity participates in a fair multi-day deficit schedule (Law IV
 | **Law V** | [Select.lean](lean/Calculus/Select.lean) | Repeat-gap & per-skill saturation enforcement, per-step constrained argmax optimality, graceful fallback totality |
 | **Law VI** | [Pace.lean](lean/Calculus/Pace.lean) | Bounded `+3% / -5%` pace hysteresis (floor 1 WPM), accuracy-first gating, steady middle band, comparability equivalence relation |
 
-`lean/Main.lean` compiles to `cadence-calc`, and `tests/lean_differential.rs` differentially verifies the Rust runtime directly against the Lean 4 executable.
+[Five more theorems](proofs/Audit/Bounds.lean) connect the laws to Tauten’s translations of the Rust checks for basis points, SRS rungs and pace targets. This proves the bounds, not equivalence of the algorithms. [`tests/lean_differential.rs`](tests/lean_differential.rs) compares Rust results with the native `cadence-calc` oracle.
 
-## Architecture & tauten 2.0 (`v2.0.3`)
+## Architecture & Tauten v2.1.0
 
-Single-crate purity and capability boundaries are compiler-checked via [`tauten.v2.toml`](tauten.v2.toml) (`cargo tauten check`, `ghcr.io/tauten-dev/tauten-cli:v2.0.3`):
+[`tauten.v2.toml`](tauten.v2.toml) defines the boundaries inside the single Cargo package:
 
-- **Intra-crate `[components.*]` purity:** `calculus`, `ledger`, `activities`, `app`, and `tui` are locked to `effects = []` with acyclic `allowed_deps` (`0` module cycles, `0` unsafe sites).
-- **Narrow startup capabilities (`TAU-S050`/`TAU-S051`):** `ReadDir`, `WriteDir`, `WallClock`, and `MonotonicClock` are minted once inside `#[tauten::startup]` in `src/main.rs` and passed into `config`, `corpus`, `store`, and the TUI loop.
-- **Sovel refinements & persisted schema lock (`TAU-P001`):** `BasisPoints`, `SrsRung`, `PaceTargetWpm`, `SkillKey`, `PromptId`, `DailyMinutes`, and `AccuracyTargetPct` use `#[tauten::refined(..., serde)]` aligned with `lean/Calculus/`, while `tauten-persisted.lock` locks all transitive persisted ADTs.
+- **Purity:** `calculus`, `ledger`, `activities`, `app` and `tui` have `effects = []`. Tauten also checks `#[tauten::pure]` directly. [`tauten-effects.lock`](tauten-effects.lock) tracks inferred effects by component.
+- **Startup and storage:** Startup reads the environment and mints directory and clock capabilities. The event loop gets a monotonic clock, one config file and a store. Each exercise or session write must commit or roll back (`#[tauten::must_finish]`).
+- **Persistence:** `#[tauten::persisted]` selects 19 roots for the [transitive type lock](tauten-persisted.lock). Startup and persisted markers live in Rust, not duplicate TOML lists.
+- **Structure:** Tauten checks complexity, nesting, file size, type size and panic sites. [Existing structural overages](tauten-structure-ratchet.toml) can only shrink; there are no panic allowances in the ratchet.
 
 ## Quickstart
 
 ```bash
-# Run tauten 2.0 compiler-backed MIR boundary, startup, and persisted lock checks
+# Compiler checks, effects lock and Rust → Lean snapshot comparison
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/workspace" -w /workspace \
-  ghcr.io/tauten-dev/tauten-cli:v2.0.3 cargo-tauten check
+  ghcr.io/tauten-dev/tauten-cli:v2.1.0 bash -ec '
+    cargo-tauten check -- --locked
+    cargo-tauten effects --no-extract --lock
+    bash proofs/emit.sh
+  '
 
 # Build & verify Lean 4 proofs + axiom audit + TautenMachine.Calibrate + cadence-calc
 ./scripts/verify-lean.sh
-# (or inside tauten-lean:v2.0.3: `cargo-tauten proofs`)
+# (or inside ghcr.io/tauten-dev/tauten-lean:v2.1.0: `cargo-tauten proofs`)
 
 # Run formatting, Clippy, unit tests, Lean differential tests, and PTY smoke test
 cargo fmt --check
@@ -81,4 +86,4 @@ prose = ["~/notes"]
 shell = ["~/.config/cadence/cli-snippets.sh"]
 ```
 
-Local history is stored synchronously in SQLite WAL mode at `~/.local/share/cadence/v2.sqlite` (3 tables: `sessions`, `skills`, `srs_items`).
+Directory scans skip symlinks. Local history stays in SQLite WAL mode at `~/.local/share/cadence/v2.sqlite` (`sessions`, `skills`, `srs_items`). The database must be a regular file, not a symlink. To store it elsewhere, use `--db PATH`.
